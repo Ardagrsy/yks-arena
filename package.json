@@ -1,0 +1,16 @@
+{
+  "name": "yks-arena",
+  "version": "1.0.0",
+  "description": "YKS ARENA - Rekabetçi YKS soru çözme, düello, lig ve klan uygulaması",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
