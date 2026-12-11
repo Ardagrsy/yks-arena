@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>YKS ARENA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050B14">
+<script>
+window.bootLog = function (t) {
+  var b = document.getElementById('boot');
+  if (!t) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'boot';
+    b.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99998;background:rgba(0,0,0,.8);color:#8f8;padding:8px 12px;border-radius:8px;font:12px sans-serif;max-width:90%';
+    document.documentElement.appendChild(b); }
+  b.textContent = t;
+};
+bootLog('1/5 Sayfa yüklendi');
+window.addEventListener('error', function (e) {
+  if (e.target && e.target.src && /supabase/.test(e.target.src)) return;
+  var msg = e.target && e.target.src ? 'Yüklenemedi: ' + e.target.src : (e.message || 'bilinmeyen hata') + (e.lineno ? ' (satır ' + e.lineno + ')' : '');
+  var old = document.getElementById('errbox'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'errbox';
+  d.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:99999;background:#400;color:#fff;padding:12px;border-radius:10px;font:12px sans-serif;word-break:break-all';
+  d.textContent = 'Hata: ' + msg;
+  document.documentElement.appendChild(d);
+}, true);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050B14;
+  --nav-bg: rgba(5, 11, 20, 0.95);
+  --card-bg: rgba(13, 23, 42, 0.85);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --or: #FF7A00;
+  --or-glow: rgba(255, 122, 0, 0.3);
+  --gold: #FFD700;
+  --tx: #FFFFFF;
+  --mu: #8E9EBB;
+  --ok: #35D49A;
+  --no: #FF5C6C;
+  --font: 'Montserrat', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font); background-color: var(--bg); color: var(--tx);
+  background-image: radial-gradient(circle at 50% 100%, rgba(255, 122, 0, 0.15) 0%, transparent 60%), radial-gradient(circle at 50% 0%, rgba(26, 43, 76, 0.8) 0%, #050B14 70%);
+  background-repeat: no-repeat; background-attachment: fixed;
+  min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; width: 100%; max-width: 100vw;
+}
+
+input[type="file"], input[type="file"]::-webkit-file-upload-button { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; opacity: 0 !important; position: absolute !important; z-index: -9999 !important; pointer-events: none !important; }
+
+.bg-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -1; background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 160px 120px, #fff, rgba(0,0,0,0)); background-repeat: repeat; background-size: 200px 200px; opacity: 0.3; }
+
+/* Header */
+.header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; position: relative; z-index: 10; }
+.header-logo { font-size: 20px; font-weight: 900; font-style: italic; }
+.header-logo span { color: var(--or); }
+.header-actions { display: flex; gap: 10px; }
+.icon-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; position: relative; }
+.icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.badge { position: absolute; top: -2px; right: -2px; background: #FF3D00; color: #fff; font-size: 10px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
+
+/* Giriş Ekranı */
+.auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.auth-box { width: 100%; max-width: 400px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 24px; padding: 32px 24px; backdrop-filter: blur(20px); }
+.auth-title { font-size: 32px; font-weight: 900; text-align: center; font-style: italic; margin-bottom: 8px; }
+.auth-title span { color: var(--or); }
+.input-field { width: 100%; background: #050B14; border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 16px; color: #fff; font-size: 15px; font-family: inherit; margin-bottom: 12px; }
+.btn-primary { background: var(--or); color: #fff; border: none; padding: 16px; border-radius: 12px; font-weight: 800; font-size: 16px; width: 100%; cursor: pointer; box-shadow: 0 4px 20px var(--or-glow); }
+
+/* Profil Kartı */
+.profile-header { margin: 0 20px 20px; border-radius: 20px; padding: 24px; background: linear-gradient(145deg, rgba(20, 35, 65, 0.95), rgba(10, 18, 35, 0.95)); border: 1px solid rgba(255, 157, 0, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.4); position: relative; display: flex; gap: 16px; align-items: flex-start; overflow: hidden; }
+.profile-header::before { content: ''; position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255, 157, 0, 0.15) 0%, transparent 70%); pointer-events: none; }
+.avatar-container { position: relative; width: 90px; height: 90px; flex-shrink: 0; z-index: 2; }
+.avatar-img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; box-shadow: 0 0 15px rgba(255,215,0,0.3); background: #000; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: var(--or); }
+.avatar-crown { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 32px; text-shadow: 0 0 15px var(--gold); }
+.avatar-cam { position: absolute; bottom: 0; right: 0; background: #fff; color: #000; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); border: 2px solid var(--bg); }
+.avatar-cam svg { width: 16px; height: 16px; fill: #000; }
+.profile-info { flex: 1; z-index: 2; }
+.profile-name { display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800; }
+.profile-name svg { width: 18px; fill: #00D2FF; }
+.profile-username { color: var(--mu); font-size: 13px; margin-top: 2px; }
+.clan-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 8px; margin-top: 12px; font-size: 11px; font-weight: 700; color: var(--gold); cursor: pointer; }
+.join-date { display: flex; align-items: center; gap: 6px; color: var(--mu); font-size: 11px; margin-top: 12px; }
+.join-date svg { width: 14px; fill: var(--mu); }
+.btn-edit { position: absolute; top: 20px; right: 20px; background: transparent; border: 1px solid var(--or); color: var(--or); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; z-index: 3; }
+.btn-edit svg { width: 14px; fill: currentColor; }
+
+/* İstatistikler */
+.stats-row { display: flex; justify-content: space-between; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; margin: 0 20px 20px; padding: 16px 10px; }
+.stat-item { text-align: center; flex: 1; border-right: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+.stat-item:last-child { border-right: none; }
+.stat-val { font-size: 16px; font-weight: 800; color: #fff; margin-top: 6px; }
+.stat-lbl { font-size: 10px; color: var(--mu); font-weight: 600; margin-top: 2px; }
+
+/* Lig Kartı */
+.league-card { margin: 0 20px 20px; background: linear-gradient(90deg, rgba(35, 20, 10, 0.95), rgba(10, 18, 35, 0.95)); border: 1px solid rgba(255, 122, 0, 0.3); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer; }
+.league-icon { font-size: 36px; }
+.league-info { flex: 1; }
+.league-title { color: var(--or); font-size: 18px; font-weight: 900; font-style: italic; }
+.league-sub { color: var(--mu); font-size: 11px; margin-top: 4px; }
+.progress-bg { height: 6px; background: #000; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--or); width: 0%; border-radius: 3px; }
+
+/* Bölüm Başlığı */
+.section-title { display: flex; justify-content: space-between; align-items: center; margin: 0 20px 12px; font-size: 16px; font-weight: 800; font-style: italic; color: #fff; }
+.section-title span { font-size: 11px; color: var(--mu); font-style: normal; cursor: pointer; }
+
+/* Başarımlar */
+.badges-row { display: flex; gap: 12px; margin: 0 20px 24px; overflow-x: auto; padding-bottom: 8px; }
+.badge-item { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 70px; cursor: pointer; }
+.badge-icon { width: 60px; height: 60px; background: linear-gradient(135deg, #2A1B10, #100A05); border: 2px solid rgba(255, 157, 0, 0.5); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 0 10px rgba(255, 157, 0, 0.15); }
+.badge-icon.locked { filter: grayscale(1); opacity: 0.5; border-color: #333; }
+.badge-name { font-size: 10px; font-weight: 700; text-align: center; color: #fff; }
+.badge-status { font-size: 9px; color: var(--ok); font-weight: 700; }
+
+/* Menü Listesi */
+.menu-list { margin: 0 20px 20px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; font-weight: 600; cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-left { display: flex; align-items: center; gap: 12px; color: #fff; }
+.menu-left svg { width: 20px; fill: var(--mu); }
+.menu-right { color: var(--mu); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+
+/* KLAN TASARIMI */
+.clan-top { text-align: center; padding: 10px 20px 20px; }
+.clan-icon-big { width: 60px; height: 60px; background: linear-gradient(135deg, var(--or), #FFB067); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; box-shadow: 0 0 20px var(--or-glow); }
+.clan-title { font-size: 24px; font-weight: 900; font-style: italic; color: #fff; }
+.clan-sub { font-size: 12px; color: var(--mu); margin-top: 4px; }
+.tabs { display: flex; margin: 0 20px 20px; background: #0A1222; border-radius: 12px; padding: 4px; }
+.tab { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 700; color: var(--mu); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+.tab.active { background: var(--or); color: #fff; }
+.clan-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin: 0 20px 12px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: 0.2s; }
+.clan-card:active { transform: scale(0.98); }
+.clan-logo { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; flex-shrink: 0; }
+.clan-info { flex: 1; }
+.clan-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.clan-slogan { font-size: 11px; color: var(--mu); margin-top: 2px; }
+.clan-stats { display: flex; gap: 12px; margin-top: 6px; font-size: 11px; color: var(--or); font-weight: 600; }
+.clan-stats span { display: flex; align-items: center; gap: 4px; }
+.join-btn { background: var(--or); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.my-clan-header { text-align: center; margin-bottom: 20px; }
+.my-clan-header .clan-icon-big { width: 80px; height: 80px; font-size: 40px; }
+.my-clan-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 20px 20px; }
+.my-stat-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; text-align: center; }
+.my-stat-val { font-size: 18px; font-weight: 800; color: var(--or); }
+.my-stat-lbl { font-size: 10px; color: var(--mu); margin-top: 4px; }
+.chat-container { display: flex; flex-direction: column; height: 400px; background: #0A1222; border-radius: 16px; margin: 0 20px 20px; border: 1px solid var(--card-border); overflow: hidden; }
+.chat-area { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+.msg.me { flex-direction: row-reverse; }
+.msg-bubble { background: var(--card-bg); padding: 10px 14px; border-radius: 14px 14px 14px 4px; max-width: 80%; font-size: 13px; line-height: 1.4; word-break: break-word; border: 1px solid var(--card-border); }
+.msg.me .msg-bubble { background: var(--or); border-radius: 14px 14px 4px 14px; color: #fff; border: none; }
+.chat-input { display: flex; gap: 8px; padding: 10px; background: var(--bg); border-top: 1px solid var(--card-border); }
+.chat-input input { flex: 1; margin: 0; padding: 10px 14px; min-height: 42px; }
+.chat-input button { background: var(--or); border: none; color: #fff; width: 42px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.logo-opt { width: 100%; aspect-ratio: 1; background: #000; border: 1px solid var(--card-border); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
+.logo-opt.selected { border: 2px solid var(--or); background: rgba(255,122,0,0.1); }
+
+/* LİG TASARIMI */
+.league-top { text-align: center; padding: 10px 20px 20px; }
+.league-icon-big { width: 60px; height: 60px; background: linear-gradient(135deg, var(--or), #FFB067); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; box-shadow: 0 0 20px var(--or-glow); }
+.league-title-main { font-size: 24px; font-weight: 900; font-style: italic; color: #fff; }
+.league-sub-main { font-size: 12px; color: var(--mu); margin-top: 4px; }
+.countdown-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; text-align: center; margin: 0 20px 20px; }
+.countdown-val { font-size: 20px; font-weight: 800; color: var(--or); margin-top: 4px; }
+.my-league-card { margin: 0 20px 20px; background: linear-gradient(135deg, rgba(255, 157, 0, 0.2), rgba(10, 18, 35, 0.95)); border: 1px solid var(--or); border-radius: 16px; padding: 20px; text-align: center; }
+.my-league-title { font-size: 22px; font-weight: 900; color: var(--or); font-style: italic; }
+.my-league-group { font-size: 13px; color: var(--mu); margin-top: 4px; }
+.my-league-stats { display: flex; justify-content: space-around; margin-top: 16px; }
+.my-league-stat-val { font-size: 18px; font-weight: 800; color: #fff; }
+.my-league-stat-lbl { font-size: 10px; color: var(--mu); margin-top: 2px; }
+.rank-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.rank-row:last-child { border-bottom: none; }
+.rank-row.me { background: rgba(255, 122, 0, 0.1); border-left: 3px solid var(--or); }
+.rank-num { font-size: 16px; font-weight: 800; color: var(--mu); width: 28px; text-align: center; }
+.rank-num.top1 { color: var(--gold); }
+.rank-num.top2 { color: #C0C0C0; }
+.rank-num.top3 { color: #CD7F32; }
+.rank-name { flex: 1; font-size: 14px; font-weight: 600; color: #fff; }
+.rank-pts { font-size: 14px; font-weight: 800; color: var(--or); }
+
+
+/* YARIŞMALAR */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 20px 20px; }
+.cat-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 18px 14px; cursor: pointer; transition: transform .15s; min-height: 140px; display: flex; flex-direction: column; gap: 6px; }
+.cat-card:active { transform: scale(0.96); }
+.cat-card.off { opacity: 0.55; }
+.cat-ico { font-size: 30px; }
+.cat-name { font-size: 13px; font-weight: 800; color: #fff; }
+.cat-desc { font-size: 11px; color: var(--mu); line-height: 1.4; flex: 1; }
+.cat-tag { font-size: 10px; font-weight: 800; color: var(--or); }
+.xp-bar { height: 6px; background: #000; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.xp-bar div { height: 100%; background: var(--or); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip { padding: 9px 14px; border-radius: 20px; background: #0A1222; border: 1px solid var(--card-border); color: var(--mu); font-size: 12px; font-weight: 700; cursor: pointer; }
+.chip.sel { background: var(--or); color: #fff; border-color: var(--or); }
+.lbl { color: var(--mu); font-size: 12px; margin: 0 0 8px; display: block; font-weight: 600; }
+.mt-scores { display: flex; align-items: center; justify-content: space-between; margin: 0 20px 14px; gap: 8px; }
+.mt-p { flex: 1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; text-align: center; }
+.mt-p b { display: block; font-size: 20px; color: var(--or); }
+.mt-p span { font-size: 11px; color: var(--mu); }
+.mt-vs { font-weight: 900; font-style: italic; color: var(--gold); font-size: 13px; text-align: center; }
+.mt-q { margin: 0 20px 14px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.opt { display: block; width: calc(100% - 40px); margin: 0 20px 10px; padding: 15px 16px; border-radius: 12px; background: #0A1222; border: 1px solid var(--card-border); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: transform .1s; }
+.opt:active { transform: scale(0.98); }
+.opt.ok { background: rgba(53,212,154,0.2); border-color: var(--ok); }
+.opt.no { background: rgba(255,92,108,0.2); border-color: var(--no); }
+.opt.dim { opacity: 0.45; }
+.expl { margin: 4px 20px 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); font-size: 12px; color: var(--mu); line-height: 1.5; }
+.res-big { text-align: center; padding: 10px 20px; }
+.res-big h1 { font-size: 30px; font-weight: 900; font-style: italic; }
+
+.opt.sel { background: rgba(255,122,0,0.2); border-color: var(--or); }
+@keyframes pulse { 50% { transform: scale(1.15); } }
+.pulse { animation: pulse 1s infinite; }
+
+/* Alt Menü */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 100; width: 100%; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mu); font-size: 10px; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+.nav-item.active { color: var(--or); }
+.nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+.nav-item.active svg { filter: drop-shadow(0 0 8px var(--or-glow)); }
+
+/* Modallar */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 300; display: none; align-items: flex-end; backdrop-filter: blur(5px); }
+.modal-overlay.open { display: flex; }
+.modal-content { width: 100%; background: #0F1523; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 24px; border-top: 1px solid var(--card-border); animation: slideUp 0.3s ease-out; max-height: 85vh; overflow-y: auto; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* Tam Sayfa Ayarlar */
+.settings-page { display: none; padding: 20px; }
+.settings-page.active { display: block; }
+</style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+<div id="app"></div>
+<div id="modal" class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-content" id="modal-content"></div></div>
+<div id="toast" style="position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 24px;border-radius:20px;font-weight:700;opacity:0;transition:0.3s;pointer-events:none;z-index:99999;font-size:13px;max-width:92%;text-align:center;"></div>
+
+<!-- Gizli Dosya Yükleyici (Kesinlikle Ekranda Görünmez) -->
+<input type="file" id="avatar-uploader" accept="image/*" onchange="handleAvatarChange(event)">
+
+<script type="text/plain" id="main-src">
+const SUPABASE_URL = 'https://asmqlxnlftwshlprdfus.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzbXFseG5sZnR3c2hscHJkZnVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTg4NjMsImV4cCI6MjExMjQ3NDg2M30.QakpHRJAM-0c5R2efUIbU1vE8huhXje6Vfs7cbwk2ik';
+bootLog('2/5 Betik çalışıyor');
+if (!window.supabase) bootLog('HATA: Supabase kütüphanesi yüklenemedi (internet bağlantısı?)');
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+bootLog('3/5 Supabase hazır');
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let currentUser = null, currentProfile = null;
+let activeTab = "profile"; // profile, settings, home, duels, leagues, clan
+let currentClan = null;
+let clanTab = "discover";
+let leagueTab = "individual"; // individual, club
+let chatSub = null;
+let allClans = [];
+let isCreating = false;
+let selectedLogo = "🛡️";
+let leagueData = null;
+let leagueAt = 0, leagueTimer = null;
+let clubData = null, clubAt = 0;
+let xpPer = 1000;
+let duelView = 'home', mt = null, mtTimer = null, mtResult = null;
+let duelSetup = { exam: '', subject: '', difficulty: 'karisik', count: 10, bot: 'orta', time: 30, jokers: 1 };
+const SUBJECTS = ['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türkçe','Tarih','Coğrafya','Felsefe','Din Kültürü'];
+
+const ICO = {
+  home: `<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>`,
+  swords: `<svg viewBox="0 0 24 24"><path d="M6.92 5H5l9 9 1-.94-8.08-8.06zM4.83 15.17l-2.83 2.83L3.41 19.41 6.24 16.58zM15.92 14.06l-1 1 3.54 3.54 1.41-1.41-3.95-3.13z"/></svg>`,
+  trophy: `<svg viewBox="0 0 24 24"><path d="M20 6h-2V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v3c0 2.76 2.24 5 5 5h.28c.84 1.87 2.68 3.13 4.72 3.42V20H8v2h8v-2h-3.99v-1.58c2.04-.29 3.88-1.55 4.72-3.42H17c2.76 0 5-2.24 5-5V8c0-1.1-.9-2-2-2zM6 13c-1.66 0-3-1.34-3-3V8h3v5zm12 0V8h3v2c0 1.66-1.34 3-3 3z"/></svg>`,
+  chat: `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>`,
+  user: `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" width="14"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>`,
+  friends: `<svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" width="16" fill="var(--mu)"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" width="20" fill="#fff"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>`,
+  send: `<svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`
+};
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg; el.style.opacity = "1";
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.opacity = "0"; }, 6000);
+}
+
+// --- BAŞLANGIÇ ---
+async function init() {
+  $("app").innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;color:#fff;font-weight:bold;font-family:sans-serif;">Yükleniyor...</div>`;
+  const { data } = await sbClient.auth.getSession();
+  bootLog('4/5 Oturum: ' + (data.session ? 'var' : 'yok'));
+  if (data.session) {
+    currentUser = data.session.user;
+    await loadProfile();
+    bootLog('5/5 Profil yüklendi');
+    loadRewardCfg();
+    renderApp();
+  } else {
+    renderAuth();
+  }
+  setTimeout(() => bootLog(''), 2500);
+}
+
+async function loadProfile() {
+  const { data, error } = await sbClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+  if (data) currentProfile = data;
+  else {
+    const meta = currentUser.user_metadata || {};
+    const { data: created } = await sbClient.from('profiles').insert({
+      id: currentUser.id, username: meta.username || 'oyuncu', display_name: meta.display_name || 'Oyuncu'
+    }).select().single();
+    if (created) currentProfile = created;
+  }
+}
+
+// --- GİRİŞ / KAYIT ---
+function renderAuth() {
+  $("app").innerHTML = `
+    <div class="auth-screen">
+      <div class="auth-box">
+        <h1 class="auth-title"><span>YKS</span> ARENA</h1>
+        <input id="a_email" class="input-field" type="email" placeholder="E-posta">
+        <input id="a_pass" class="input-field" type="password" placeholder="Şifre">
+        <button class="btn-primary" onclick="login()">Giriş Yap</button>
+        <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="register()">Kayıt Ol</button>
+      </div>
+    </div>`;
+}
+async function login() {
+  const { error } = await sbClient.auth.signInWithPassword({ email: $("a_email").value, password: $("a_pass").value });
+  if (error) toast(error.message); else init();
+}
+async function register() {
+  const email = $("a_email").value, pass = $("a_pass").value;
+  if(!email || !pass) return toast("E-posta ve şifre girin.");
+  const { error } = await sbClient.auth.signUp({ email, password: pass });
+  if (error) toast(error.message); else { toast("Kayıt başarılı, giriş yapın."); }
+}
+
+// --- ANA RENDER ---
+function renderApp() {
+  if (activeTab === "clan" && clanTab === "myclan" && currentClan) {
+    if ($("chat-area")) return; 
+  }
+
+  if (activeTab === "settings") {
+    $("app").innerHTML = renderSettingsPage();
+    return;
+  }
+
+  if (activeTab === "clan" && clanTab !== "create") loadClanData(); 
+  if (activeTab === "leagues") { loadLeagueData(); if (leagueTab === "club") loadClubData(); }
+  if (activeTab === "duels" && duelView === "home" && !dActiveChecked) checkActiveDuel();
+
+  const content = activeTab === "profile" ? renderProfilePage() : 
+                  activeTab === "clan" ? renderClanPage() : 
+                  activeTab === "leagues" ? renderLeaguePage() :
+                  activeTab === "duels" ? renderDuelsPage() :
+                  renderPlaceholder();
+
+  $("app").innerHTML = `
+    <div class="header">
+      ${activeTab === "profile" ? `<div class="icon-btn" onclick="toast('Geri')">${ICO.back}</div>` : `<div style="width:40px;"></div>`}
+      <div class="header-logo"><span>YKS</span> ARENA</div>
+      <div class="header-actions">
+        ${activeTab === "profile" ? `
+          <div class="icon-btn" onclick="toast('Bildirimleriniz yok.')">${ICO.bell}</div>
+          <div class="icon-btn" onclick="activeTab='settings';renderApp()">${ICO.gear}</div>
+        ` : `<button onclick="sbClient.auth.signOut().then(()=>init())" style="background:transparent;border:1px solid #FF3D00;color:#FF3D00;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">Çıkış</button>`}
+      </div>
+    </div>
+    ${content}
+    <div class="bottom-nav">
+      <div class="nav-item ${activeTab==='home'?'active':''}" onclick="activeTab='home';renderApp()">${ICO.home} Ana Sayfa</div>
+      <div class="nav-item ${activeTab==='duels'?'active':''}" onclick="activeTab='duels';renderApp()">${ICO.swords} Yarışmalar</div>
+      <div class="nav-item ${activeTab==='leagues'?'active':''}" onclick="activeTab='leagues';renderApp()">${ICO.trophy} Ligler</div>
+      <div class="nav-item ${activeTab==='clan'?'active':''}" onclick="activeTab='clan';renderApp()">${ICO.shield} Klanlar</div>
+      <div class="nav-item ${activeTab==='profile'?'active':''}" onclick="activeTab='profile';renderApp()">${ICO.user} Profil</div>
+    </div>
+  `;
+
+  if (activeTab === "clan" && clanTab === "myclan" && currentClan) {
+    setupChat(currentClan.id);
+  }
+  if (activeTab === "leagues") startLeagueTimer();
+  if (activeTab === "duels" && duelView === "match") startMatchTimer();
+  if (activeTab === "duels" && duelView === "dmatch") startDTick();
+  if (activeTab === "duels" && duelView === "gmatch") startGTick();
+}
+
+// --- PROFİL SAYFASI (AYNEN KORUNDU) ---
+function renderProfilePage() {
+  const name = currentProfile?.display_name || "Oyuncu";
+  const username = currentProfile?.username || "kullanici";
+  const av = currentProfile?.avatar_url ? `<img src="${currentProfile.avatar_url}" class="avatar-img">` : `<div class="avatar-img">${name.slice(0,1).toUpperCase()}</div>`;
+  
+  const xp = currentProfile?.xp || 0;
+  const level = currentProfile?.level || 1;
+  const coins = currentProfile?.coins || 0;
+
+  return `
+    <div class="profile-header">
+      <div class="avatar-container">
+        <div class="avatar-crown">👑</div>
+        ${av}
+        <div class="avatar-cam" onclick="$('avatar-uploader').click()">${ICO.camera}</div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name">${esc(name)} <span style="color:#00D2FF;font-size:14px;">✔</span></div>
+        <div class="profile-username">@${esc(username)}</div>
+        <div class="clan-badge" onclick="activeTab='clan';renderApp()">${ICO.shield} ${currentClan ? esc(currentClan.name) : 'Klan Yok'} <span style="color:var(--mu);font-size:10px;margin-left:4px;">${currentClan ? 'Aç' : 'Katıl'}</span></div>
+        <div class="join-date">${ICO.calendar} Katılım: ${new Date(currentUser.created_at).toLocaleDateString('tr-TR')}</div>
+      </div>
+      <button class="btn-edit" onclick="openEditProfile()">${ICO.edit} Profili Düzenle</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">⭐</div><div class="stat-val">${xp}</div><div class="stat-lbl">Toplam XP</div></div>
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--or);font-size:16px;font-weight:800;">Lv.</div><div class="stat-val">${level}</div><div class="stat-lbl">${xp % xpPer} / ${xpPer} XP</div></div>
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">🏆</div><div class="stat-val">${leagueData ? leagueData.cups : 0}</div><div class="stat-lbl">Kazanılan</div></div>
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--ok);font-size:20px;">✔</div><div class="stat-val">0</div><div class="stat-lbl">Doğru</div></div>
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--no);font-size:20px;">✖</div><div class="stat-val">0</div><div class="stat-lbl">Yanlış</div></div>
+      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">🪙</div><div class="stat-val">${coins}</div><div class="stat-lbl">Coin</div></div>
+    </div>
+
+    <div class="league-card" onclick="activeTab='leagues';renderApp()">
+      <div class="league-icon">🛡️</div>
+      <div class="league-info">
+        <div style="color:var(--mu);font-size:11px;">Mevcut Lig</div>
+        <div class="league-title">${leagueData ? esc(leagueData.tier) : 'Bronz Lig III'}</div>
+        <div class="league-sub">Bir üst lige yükselmek için: Grubunda ilk 3'e gir</div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${Math.min(100, (xp/2500)*100)}%"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">🏅 Başarımlar <span onclick="openAllBadges()">Tümünü Gör ></span></div>
+    <div class="badges-row">
+      <div class="badge-item" onclick="openBadgeDetail('İlk Zafer','İlk yarışmayı kazan.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">İlk Zafer</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+      <div class="badge-item" onclick="openBadgeDetail('10 Gün Aralıksız','10 gün boyunca aktif ol.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">10 Gün</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+      <div class="badge-item" onclick="openBadgeDetail('1000 Doğru','1000 doğru cevaba ulaş.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">1000 Doğru</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+      <div class="badge-item" onclick="openBadgeDetail('Klan Üyesi','Bir klana katıl.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">Klan Üyesi</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+      <div class="badge-item" onclick="openBadgeDetail('Seviye 25','25. seviyeye ulaş.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">Seviye 25</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+      <div class="badge-item" onclick="openBadgeDetail('Efsanevi Zihin','Özel başarı şartını tamamla.')"><div class="badge-icon locked">🔒</div><div class="badge-name" style="color:var(--mu)">Efsanevi</div><div class="badge-status" style="color:var(--mu)">Kilitli</div></div>
+    </div>
+
+    <div class="section-title">👥 Sosyal Profil</div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openFriends()"><div class="menu-left">${ICO.friends} Arkadaşlarım</div><div class="menu-right">0 ${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="activeTab='clan';renderApp()"><div class="menu-left">${ICO.shield} Klanım</div><div class="menu-right">${currentClan ? esc(currentClan.name) : 'Yok'} ${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="openHistory()"><div class="menu-left">${ICO.trophy} Yarışma Geçmişi</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="shareProfile()"><div class="menu-left">🔗 Profil Paylaş</div><div class="menu-right">${ICO.chevron}</div></div>
+    </div>
+
+    <div class="section-title">⚙️ Hesap Ayarları</div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="activeTab='settings';renderApp()"><div class="menu-left">🔒 Gizlilik ve Ayarlar</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="openChangePassword()"><div class="menu-left">🔑 Şifre Değiştir</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="confirmLogout()"><div class="menu-left" style="color:var(--no)">🚪 Çıkış Yap</div><div class="menu-right">${ICO.chevron}</div></div>
+    </div>
+  `;
+}
+
+// --- LİG SİSTEMİ (sunucu tarafı: Supabase league_view fonksiyonu) ---
+async function loadLeagueData(force) {
+  if (!force && leagueData && Date.now() - leagueAt < 15000) return;
+  if (!force && !leagueData && Date.now() - leagueAt < 3000) return;
+  leagueAt = Date.now();
+  const { data, error } = await sbClient.rpc('league_view');
+  if (error) { toast('Lig yüklenemedi: ' + error.message); return; }
+  leagueData = data;
+  if (activeTab === 'leagues') renderApp();
+}
+
+function startLeagueTimer() {
+  clearInterval(leagueTimer);
+  const tick = () => {
+    const el = $('lg-count');
+    const D = leagueTab === 'club' ? clubData : leagueData;
+    if (!el || !D || !D.ends_at) { clearInterval(leagueTimer); return; }
+    const s = Math.max(0, Math.floor((new Date(D.ends_at) - Date.now()) / 1000));
+    el.textContent = `${Math.floor(s/86400)} GÜN ${Math.floor(s%86400/3600)} SAAT ${Math.floor(s%3600/60)} DAKİKA`;
+    if (s === 0) {
+      clearInterval(leagueTimer);
+      if (leagueTab === 'club') loadClubData(true); else { leagueAt = 0; loadLeagueData(true); }
+    }
+  };
+  tick(); leagueTimer = setInterval(tick, 30000);
+}
+
+function renderLeaguePage() {
+  const L = leagueData;
+  if (!L) return `<div style="padding:40px;text-align:center;color:#fff;">Lig verileri yükleniyor...</div>`;
+  const top = `
+    <div class="league-top"><div class="league-icon-big">🏆</div>
+      <div class="league-title-main">LİGLER</div>
+      <div class="league-sub-main">Rakiplerini geç, zirveye yüksel!</div></div>
+    <div class="tabs">
+      <div class="tab ${leagueTab==='individual'?'active':''}" onclick="leagueTab='individual';renderApp()">Bireysel</div>
+      <div class="tab ${leagueTab==='club'?'active':''}" onclick="leagueTab='club';renderApp()">Kulüp</div></div>`;
+  if (leagueTab === 'club') {
+    return top + renderClubPage();
+  }
+  const R = L.rankings, me = R.find(x => x.user_id === L.me) || {};
+  const canUp = L.tier_id < 18, canDown = L.tier_id > 1;
+  let hint;
+  if (L.status === 'waiting') hint = `Grup dolunca sezon başlayacak (${L.member_count}/20).`;
+  else if (me.rank <= 3 && canUp) hint = 'Yükselme bölgesindesin!';
+  else if (me.rank >= 16 && canDown) hint = 'Düşme bölgesindesin, puan topla!';
+  else if (canUp && R[2]) hint = `Yükselme bölgesi için ${Math.max(1, R[2].points - me.points + 1)} puan daha gerek.`;
+  else hint = 'Ligde kalma bölgesindesin.';
+
+  const head = L.status === 'waiting' ? `
+    <div class="countdown-box"><div style="font-size:11px;color:var(--mu);">GRUP OLUŞUYOR</div>
+      <div class="countdown-val">${L.member_count} / 20 OYUNCU</div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${L.member_count*5}%"></div></div>
+      <div style="font-size:11px;color:var(--mu);margin-top:8px;">20 gerçek oyuncu tamamlanınca sezon başlar.</div></div>` : `
+    <div class="countdown-box"><div style="font-size:11px;color:var(--mu);">SEZONUN BİTMESİNE</div>
+      <div class="countdown-val" id="lg-count">...</div></div>`;
+
+  const rows = R.map(m => {
+    const z = L.status !== 'active' ? '' :
+      (m.rank <= 3 && canUp) ? 'border-left:3px solid #35D49A;' :
+      (m.rank >= 16 && canDown) ? 'border-left:3px solid #FF5C6C;' : '';
+    const medal = ['🥇','🥈','🥉'][m.rank-1];
+    return `<div class="rank-row ${m.user_id===L.me?'me':''}" style="${z}">
+      <div class="rank-num ${m.rank<=3?'top'+m.rank:''}">${medal || '#'+m.rank}</div>
+      <div style="width:32px;height:32px;border-radius:50%;background:#1A2B4C;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mu);">${esc((m.name||'?').slice(0,1).toUpperCase())}</div>
+      <div class="rank-name">${esc(m.name || 'Oyuncu')}</div>
+      <div class="rank-pts">${m.points} Puan</div></div>`;
+  }).join('');
+
+  const res = { up: '⬆️ Yükseldi', down: '⬇️ Düştü', stay: '➡️ Kaldı' };
+  const hist = L.history.length ? L.history.map(h => `
+    <div class="rank-row"><div class="rank-name">${esc(h.tier)} · Grup #${String(h.group).padStart(3,'0')}</div>
+    <div style="font-size:12px;color:var(--mu);">${h.rank}. sıra · ${h.points} puan · ${res[h.result]}</div></div>`).join('')
+    : `<div style="padding:16px;color:var(--mu);font-size:12px;">Henüz biten sezon yok.</div>`;
+
+  return top + head + `
+    <div class="my-league-card">
+      <div class="my-league-title">${esc(L.tier).toUpperCase()}</div>
+      <div class="my-league-group">Grup #${String(L.group_number).padStart(3,'0')}</div>
+      <div class="my-league-stats">
+        <div><div class="my-league-stat-val">${L.status==='active' ? me.rank+' / 20' : '-'}</div><div class="my-league-stat-lbl">Sıralaman</div></div>
+        <div><div class="my-league-stat-val">${me.points||0}</div><div class="my-league-stat-lbl">Sezon Puanın</div></div>
+        <div><div class="my-league-stat-val">${L.cups}</div><div class="my-league-stat-lbl">Kupa</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--or);margin-top:14px;font-weight:700;">${hint}</div>
+    </div>
+    <div class="section-title">Haftalık Lig Sıralaması</div>
+    <div class="menu-list">${rows}</div>
+    <div class="section-title">Geçmiş Sezonlar</div>
+    <div class="menu-list">${hist}</div>`;
+}
+
+// --- KULÜP LİGİ (sunucu tarafı: Supabase club_view fonksiyonu) ---
+async function loadClubData(force) {
+  if (!force && clubData && Date.now() - clubAt < 15000) return;
+  if (!force && !clubData && Date.now() - clubAt < 3000) return;
+  clubAt = Date.now();
+  const { data, error } = await sbClient.rpc('club_view');
+  if (error) { toast('Kulüp ligi yüklenemedi: ' + error.message); return; }
+  clubData = data;
+  if (activeTab === 'leagues' && leagueTab === 'club') renderApp();
+}
+
+function renderClubPage() {
+  const C = clubData;
+  if (!C) return `<div style="padding:40px;text-align:center;color:#fff;">Kulüp ligi yükleniyor...</div>`;
+  if (C.no_clan) return `<div style="padding:30px 20px;text-align:center;color:var(--mu);">
+    <p style="margin-bottom:16px;">Kulüp liginde yarışmak için bir klana üye olmalısın.</p>
+    <button class="btn-primary" onclick="activeTab='clan';renderApp()">Klanlara Git</button></div>`;
+  const R = C.rankings, me = R.find(x => x.clan_id === C.clan_id) || {};
+  const canUp = C.tier_id < 18, canDown = C.tier_id > 1;
+  let hint;
+  if (C.status === 'waiting') hint = `Grup dolunca sezon başlayacak (${C.member_count}/20 kulüp).`;
+  else if (me.rank <= 3 && canUp) hint = 'Kulübün yükselme bölgesinde!';
+  else if (me.rank >= 16 && canDown) hint = 'Kulübün düşme bölgesinde, puan toplayın!';
+  else if (canUp && R[2]) hint = `Yükselme için ${Math.max(1, R[2].points - me.points + 1)} puan daha gerek.`;
+  else hint = 'Kulübün ligde kalma bölgesinde.';
+
+  const head = C.status === 'waiting' ? `
+    <div class="countdown-box"><div style="font-size:11px;color:var(--mu);">GRUP OLUŞUYOR</div>
+      <div class="countdown-val">${C.member_count} / 20 KULÜP</div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${C.member_count*5}%"></div></div>
+      <div style="font-size:11px;color:var(--mu);margin-top:8px;">20 gerçek kulüp tamamlanınca sezon başlar.</div></div>` : `
+    <div class="countdown-box"><div style="font-size:11px;color:var(--mu);">SEZONUN BİTMESİNE</div>
+      <div class="countdown-val" id="lg-count">...</div></div>`;
+
+  const rows = R.map(m => {
+    const z = C.status !== 'active' ? '' :
+      (m.rank <= 3 && canUp) ? 'border-left:3px solid #35D49A;' :
+      (m.rank >= 16 && canDown) ? 'border-left:3px solid #FF5C6C;' : '';
+    const medal = ['🥇','🥈','🥉'][m.rank-1];
+    return `<div class="rank-row ${m.clan_id===C.clan_id?'me':''}" style="${z}">
+      <div class="rank-num ${m.rank<=3?'top'+m.rank:''}">${medal || '#'+m.rank}</div>
+      <div style="width:32px;height:32px;border-radius:10px;background:#1A2B4C;display:flex;align-items:center;justify-content:center;font-size:18px;">${esc(m.logo || '🛡️')}</div>
+      <div class="rank-name">${esc(m.name)}<div style="font-size:10px;color:var(--mu);font-weight:600;">👥 ${m.members} üye</div></div>
+      <div class="rank-pts">${m.points} Puan</div></div>`;
+  }).join('');
+
+  const contrib = C.is_leader ? `
+    <div class="section-title">Üye Katkıları (Lider)</div>
+    <div class="menu-list">${C.contrib.length ? C.contrib.map(k => `
+      <div class="rank-row"><div class="rank-name">${esc(k.name || 'Oyuncu')}</div><div class="rank-pts">${k.points} Puan</div></div>`).join('')
+      : `<div style="padding:16px;color:var(--mu);font-size:12px;">Bu sezon henüz katkı yok.</div>`}</div>
+    <div style="margin:-10px 20px 20px;font-size:10px;color:var(--mu);">Kulüp puanı, en çok katkı veren 10 üyenin puan toplamıdır.</div>` : '';
+
+  const res = { up: '⬆️ Yükseldi', down: '⬇️ Düştü', stay: '➡️ Kaldı' };
+  const hist = C.history.length ? C.history.map(h => `
+    <div class="rank-row"><div class="rank-name">${esc(h.tier)} · Grup #${String(h.group).padStart(3,'0')}</div>
+    <div style="font-size:12px;color:var(--mu);">${h.rank}. sıra · ${h.points} puan · ${res[h.result]}</div></div>`).join('')
+    : `<div style="padding:16px;color:var(--mu);font-size:12px;">Henüz biten sezon yok.</div>`;
+
+  return head + `
+    <div class="my-league-card">
+      <div style="font-size:34px;">${esc(C.clan_logo || '🛡️')}</div>
+      <div class="my-league-title">${esc(C.clan_name)}</div>
+      <div class="my-league-group">${esc(C.tier)} · Grup #${String(C.group_number).padStart(3,'0')}</div>
+      <div class="my-league-stats">
+        <div><div class="my-league-stat-val">${C.status==='active' ? me.rank+' / 20' : '-'}</div><div class="my-league-stat-lbl">Sıralama</div></div>
+        <div><div class="my-league-stat-val">${me.points||0}</div><div class="my-league-stat-lbl">Sezon Puanı</div></div>
+        <div><div class="my-league-stat-val">${C.cups}</div><div class="my-league-stat-lbl">Kupa</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--or);margin-top:14px;font-weight:700;">${hint}</div>
+    </div>
+    <div class="section-title">Haftalık Kulüp Sıralaması</div>
+    <div class="menu-list">${rows}</div>
+    ${contrib}
+    <div class="section-title">Geçmiş Sezonlar</div>
+    <div class="menu-list">${hist}</div>`;
+}
+
+// --- YARIŞMALAR (puan, ödül ve cevap kontrolü sunucuda) ---
+async function loadRewardCfg() {
+  const { data } = await sbClient.from('reward_config').select('*').eq('key', 'xp_per_level').maybeSingle();
+  if (data && data.value > 0) xpPer = data.value;
+}
+function duelGo(v) { duelView = v; renderApp(); }
+function setDuel(k, v) { duelSetup[k] = v; renderApp(); }
+function avatarHtml(size) {
+  const n = (currentProfile && currentProfile.display_name) || 'O';
+  return currentProfile && currentProfile.avatar_url
+    ? `<img src="${currentProfile.avatar_url}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">`
+    : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#000;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--or);">${esc(n.slice(0,1).toUpperCase())}</div>`;
+}
+function backBtn(to) { return `<div style="padding:0 20px 14px;"><div class="icon-btn" onclick="duelGo('${to}')">${ICO.back}</div></div>`; }
+function chips(key, items) {
+  return `<div class="chips">${items.map(([v, l]) => `<div class="chip ${String(duelSetup[key]) === String(v) ? 'sel' : ''}" onclick="setDuel('${key}','${v}')">${l}</div>`).join('')}</div>`;
+}
+
+function renderDuelsPage() {
+  const p = currentProfile || {}, xp = p.xp || 0, lvl = p.level || 1, coins = p.coins || 0;
+  if (duelView === 'match') return renderMatch();
+  if (duelView === 'search') return renderSearch();
+  if (duelView === 'dready') return renderDReady();
+  if (duelView === 'dmatch') return renderDMatch();
+  if (duelView === 'gsearch') return renderGSearch();
+  if (duelView === 'globby') return renderGLobby();
+  if (duelView === 'gmatch') return renderGMatch();
+  if (duelView === 'groom') return renderGRoom();
+  if (duelView === 'gloading') return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Maça bağlanılıyor...</div>`;
+  if (duelView === 'dloading') return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Maça bağlanılıyor...</div>`;
+  if (duelView === 'result') return renderResult();
+  if (duelView === 'solo') return backBtn('home') + `
+    <div class="section-title">Bireysel Yarışmalar</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="duelKind='pvp';duelGo('setup')"><div class="cat-ico">⚔️</div><div class="cat-name">1'E 1 DÜELLO</div><div class="cat-desc">Gerçek rakiple online düello. Sınırsız!</div><div class="cat-tag">OYNA ></div></div>
+      <div class="cat-card" onclick="duelKind='ffa';duelGo('setup')"><div class="cat-ico">👥</div><div class="cat-name">4 KİŞİLİK</div><div class="cat-desc">Gerçek oyunculara karşı herkese karşı yarışma.</div><div class="cat-tag">OYNA ></div></div>
+      <div class="cat-card" onclick="duelKind='survival';duelGo('setup')"><div class="cat-ico">❤️</div><div class="cat-name">HAYATTA KALMA</div><div class="cat-desc">Zorlaşan sorular, yanlış yapan elenir.</div><div class="cat-tag">OYNA ></div></div>
+      <div class="cat-card" onclick="duelKind='bot';duelGo('setup')"><div class="cat-ico">🤖</div><div class="cat-name">BİLGİSAYARA KARŞI</div><div class="cat-desc">Kolay, orta veya zor bota karşı oyna.</div><div class="cat-tag">OYNA ></div></div>
+    </div>`;
+  if (duelView === 'setup') {
+    const s = duelSetup;
+    return backBtn('solo') + `
+    <div class="section-title">${{ pvp: "1'E 1 DÜELLO", ffa: '4 KİŞİLİK', survival: 'HAYATTA KALMA', bot: 'Bilgisayara Karşı' }[duelKind]}</div>
+    <div style="margin:0 20px;">
+      <span class="lbl">Sınav</span>${chips('exam', [['', 'Tümü'], ['TYT', 'TYT'], ['AYT', 'AYT']])}
+      <span class="lbl">Ders</span>${chips('subject', [['', 'Tüm Dersler'], ...SUBJECTS.map(x => [x, x])])}
+      ${duelKind === 'survival' ? '' : `<span class="lbl">Zorluk</span>${chips('difficulty', [['karisik', 'Karışık'], ['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']])}
+      <span class="lbl">Soru Sayısı</span>${chips('count', [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}`}
+      ${duelKind === 'bot' ? `<span class="lbl">Rakip (Bilgisayar)</span>${chips('bot', [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']])}` : ''}
+      <p style="font-size:11px;color:var(--mu);margin-bottom:14px;">${{ pvp: 'Seviyene yakın gerçek bir oyuncu aranır. Düello sayısı sınırsızdır ve Coin harcanmaz.',
+        ffa: 'Gerçek oyuncular bulununca maç başlar. Sıralamana göre XP ve Coin kazanırsın. Jokerler Coin ile kullanılır.',
+        survival: 'Sorular kolaydan zora gider. Yanlış cevap veya süre aşımı seni eler, son kalan kazanır. Jokerler Coin ile kullanılır.',
+        bot: 'Rakip gerçek bir oyuncu değil, bilgisayardır. Ödüller gerçek maçlardan düşüktür ve lig puanı kazandırmaz.' }[duelKind]}</p>
+      <button class="btn-primary" id="start-btn" onclick="${duelKind === 'bot' ? 'startBotMatch()' : duelKind === 'pvp' ? 'startDuelSearch()' : `startGroupSearch('${duelKind}')`}">${duelKind === 'bot' ? 'Maçı Başlat' : 'Rakip Ara'}</button>
+    </div>`;
+  }
+  const cards = `
+    <div class="cat-grid">
+      <div class="cat-card" onclick="duelGo('solo')"><div class="cat-ico">🏆</div><div class="cat-name">BİREYSEL YARIŞMALAR</div><div class="cat-desc">Bilgisayara karşı oyna, XP ve Coin kazan.</div><div class="cat-tag">GİR ></div></div>
+      <div class="cat-card off"><div class="cat-ico">🛡️</div><div class="cat-name">KLAN SAVAŞLARI</div><div class="cat-desc">Klanınla rakip klana karşı savaş.</div><div class="cat-tag">Faz 4'te açılacak</div></div>
+      <div class="cat-card off"><div class="cat-ico">🥇</div><div class="cat-name">TURNUVALAR</div><div class="cat-desc">Eleme usulü büyük turnuvalar.</div><div class="cat-tag">Faz 5'te açılacak</div></div>
+      <div class="cat-card" onclick="duelGo('groom')"><div class="cat-ico">🔑</div><div class="cat-name">ARKADAŞLARLA</div><div class="cat-desc">Kodla özel oda kur, birlikte yarış.</div><div class="cat-tag">OYNA ></div></div>
+    </div>`;
+  return `
+    <div class="league-top"><div class="league-title-main">YARIŞMALAR</div></div>
+    <div class="profile-header" style="align-items:center;">
+      <div>${avatarHtml(64)}</div>
+      <div class="profile-info">
+        <div style="font-weight:800;font-size:17px;">${esc(p.display_name || 'Oyuncu')}</div>
+        <div style="font-size:11px;color:var(--mu);">Seviye ${lvl} · ${xp % xpPer} / ${xpPer} XP</div>
+        <div class="xp-bar"><div style="width:${Math.min(100, (xp % xpPer) / xpPer * 100)}%"></div></div>
+      </div>
+      <div style="text-align:center;z-index:2;"><div style="font-size:20px;">🪙</div><div style="font-weight:800;color:var(--gold);">${coins}</div></div>
+    </div>
+    ${dActive ? `<div class="cat-card" style="margin:0 20px 14px;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;"><div class="cat-name">⚔️ Devam eden düelloun var</div><button class="join-btn" onclick="resumeDuel()">Maça Dön</button></div>` : ''}
+    ${cards}
+    <div style="margin:0 20px;"><button class="btn-primary" style="background:#1A2B4C;box-shadow:none;" onclick="openMatchHistory('all')">📜 Maç Geçmişi</button></div>`;
+}
+
+async function startBotMatch() {
+  const b = $('start-btn'); if (b) { b.disabled = true; b.textContent = 'Hazırlanıyor...'; }
+  const s = duelSetup;
+  const { data, error } = await sbClient.rpc('match_start_bot', {
+    p_exam: s.exam || null, p_subject: s.subject || null, p_difficulty: s.difficulty, p_count: +s.count, p_bot: s.bot });
+  if (error) { toast(error.message); if (b) { b.disabled = false; b.textContent = 'Maçı Başlat'; } return; }
+  mt = { id: data.match_id, total: data.total, limit: data.time_per_q, q: null, locked: false, reveal: null,
+         score: 0, botScore: 0, botName: 'Bilgisayar', idx: 0, deadline: 0, prevLevel: (currentProfile && currentProfile.level) || 1 };
+  if (await loadQuestion()) { duelView = 'match'; renderApp(); }
+}
+
+async function loadQuestion() {
+  const { data, error } = await sbClient.rpc('match_question', { p_match: mt.id });
+  if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return false; }
+  Object.assign(mt, { q: data, idx: data.index, score: data.score, botScore: data.bot_score, botName: data.bot_name,
+                      locked: false, reveal: null, deadline: Date.now() + data.time_left * 1000 });
+  return true;
+}
+
+function renderMatch() {
+  const q = mt.q, r = mt.reveal, nm = (currentProfile && currentProfile.display_name) || 'Sen';
+  const opts = q.options.map((o, i) => {
+    let cls = '';
+    if (r) cls = i === r.correct_index ? 'ok' : (i === r.chosen ? 'no' : 'dim');
+    return `<button class="opt ${cls}" ${r ? 'disabled' : ''} onclick="answerQ(${i})">${'ABCD'[i]}) ${esc(o)}</button>`;
+  }).join('');
+  const last = r && r.finished;
+  return `
+    <div class="mt-scores">
+      <div class="mt-p"><span>${esc(nm)}</span><b>${mt.score}</b></div>
+      <div class="mt-vs">VS<br><span style="color:var(--mu);font-size:10px;">${mt.idx + 1}/${mt.total}</span></div>
+      <div class="mt-p"><span>${esc(mt.botName)}</span><b>${mt.botScore}</b></div>
+    </div>
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="mt-bar" style="width:100%"></div></div>
+      <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="mt-time">${mt.limit}</span> sn</div></div>
+    <div class="mt-q">${esc(q.body)}</div>
+    ${opts}
+    ${r ? `<div class="expl"><b style="color:${r.correct ? 'var(--ok)' : 'var(--no)'};">${r.correct ? '✔ Doğru! +' + r.points + ' puan' : (r.chosen == null ? '⏱ Süre doldu' : '✖ Yanlış')}</b>
+      ${r.explanation ? '<br>' + esc(r.explanation) : ''}</div>
+      <div style="margin:0 20px;"><button class="btn-primary" onclick="nextQ()">${last ? 'Sonucu Gör' : 'Sonraki Soru'}</button></div>` : ''}`;
+}
+
+function startMatchTimer() {
+  clearInterval(mtTimer);
+  if (!mt || !mt.q || mt.reveal) return;
+  const tick = () => {
+    const t = $('mt-time'), b = $('mt-bar');
+    if (!t || !b || !mt || mt.locked) { clearInterval(mtTimer); return; }
+    const left = Math.max(0, (mt.deadline - Date.now()) / 1000);
+    t.textContent = Math.ceil(left); b.style.width = (left / mt.limit * 100) + '%';
+    if (left <= 0) { clearInterval(mtTimer); answerQ(null); }
+  };
+  tick(); mtTimer = setInterval(tick, 200);
+}
+
+async function answerQ(i) {
+  if (!mt || mt.locked) return;
+  mt.locked = true; clearInterval(mtTimer);
+  const { data, error } = await sbClient.rpc('match_answer', { p_match: mt.id, p_index: mt.idx, p_chosen: i });
+  if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return; }
+  mt.score = data.score; mt.botScore = data.bot_score; mt.reveal = Object.assign({ chosen: i }, data);
+  renderApp();
+}
+
+async function nextQ() {
+  if (!mt || !mt.reveal) return;
+  if (mt.reveal.finished) return showResult();
+  if (await loadQuestion()) renderApp();
+}
+
+async function showResult() {
+  const { data, error } = await sbClient.rpc('match_result', { p_match: mt.id });
+  if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return; }
+  mtResult = data;
+  await loadProfile();
+  if (data.level > mt.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  duelView = 'result'; renderApp();
+}
+
+function renderResult() {
+  const R = mtResult;
+  if (!R) return `<div style="padding:40px;text-align:center;">Yükleniyor...</div>`;
+  const title = R.rank ? (R.rank === 1 ? 'KAZANDIN!' : R.rank + '. SIRADASIN') : (R.win ? 'KAZANDIN!' : (R.draw ? 'BERABERE' : 'MAÇ TAMAMLANDI'));
+  const ico = R.win ? '🏆' : (R.draw ? '🤝' : '🎯');
+  return `
+    <div class="res-big"><div style="font-size:64px;">${ico}</div>
+      <h1 style="color:${R.win ? 'var(--gold)' : '#fff'};">${title}</h1>
+      <div style="color:var(--mu);font-size:12px;margin-top:4px;">${R.score} puan${R.ranking ? '' : ' · ' + esc(R.bot_name) + ': ' + R.bot_score + ' puan'}</div></div>
+    ${R.ranking ? `<div class="menu-list" style="margin:0 20px 16px;">${R.ranking.map(x => `<div class="rank-row"><div class="rank-num">#${x.rank}</div><div class="rank-name">${esc(x.name)}${x.left ? ' (ayrıldı)' : ''}</div><div class="rank-pts">${x.score}</div></div>`).join('')}</div>` : ''}
+    <div class="stats-row">
+      <div class="stat-item"><div style="font-size:20px;">⭐</div><div class="stat-val">+${R.xp}</div><div class="stat-lbl">XP</div></div>
+      <div class="stat-item"><div style="font-size:20px;">🪙</div><div class="stat-val">+${R.coins}</div><div class="stat-lbl">Coin</div></div>
+      <div class="stat-item"><div style="color:var(--ok);font-size:20px;">✔</div><div class="stat-val">${R.correct}</div><div class="stat-lbl">Doğru</div></div>
+      <div class="stat-item"><div style="color:var(--no);font-size:20px;">✖</div><div class="stat-val">${R.wrong}</div><div class="stat-lbl">Yanlış</div></div>
+      <div class="stat-item"><div style="font-size:20px;">⏱</div><div class="stat-val">${(R.avg_ms / 1000).toFixed(1)}</div><div class="stat-lbl">Ort. sn</div></div>
+    </div>
+    <div style="margin:0 20px 20px;"><div style="font-size:12px;color:var(--mu);">Seviye ${R.level} · ${R.total_xp % R.per_level} / ${R.per_level} XP</div>
+      <div class="xp-bar"><div style="width:${(R.total_xp % R.per_level) / R.per_level * 100}%"></div></div></div>
+    <div style="margin:0 20px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" onclick="replay()">Tekrar Oyna</button>
+      <button class="btn-primary" style="background:#1A2B4C;box-shadow:none;" onclick="openReview()">Sonuçları İncele</button>
+      <button class="btn-primary" style="background:#333;box-shadow:none;" onclick="mt=null;dm=null;gm=null;duelGo('home')">Ana Sayfaya Dön</button>
+    </div>`;
+}
+
+function openReview() {
+  const items = (mtResult.review || []).map((x, i) => `
+    <div style="margin-bottom:16px;"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">${i + 1}. ${esc(x.body)}</div>
+      ${x.options.map((o, j) => `<div style="font-size:12px;padding:4px 0;color:${j === x.correct ? 'var(--ok)' : (j === x.chosen ? 'var(--no)' : 'var(--mu)')};">${'ABCD'[j]}) ${esc(o)}${j === x.correct ? ' ✔' : (j === x.chosen ? ' (senin cevabın)' : '')}</div>`).join('')}
+      ${x.explanation ? `<div style="font-size:11px;color:var(--mu);margin-top:4px;">${esc(x.explanation)}</div>` : ''}</div>`).join('');
+  openModal(`<h3 style="color:#fff;margin-bottom:16px;">Sonuçları İncele</h3>${items}<button class="btn-primary" onclick="closeModal()">Kapat</button>`);
+}
+
+async function openMatchHistory(f) {
+  openModal(`<h3 style="color:#fff;margin-bottom:14px;">Maç Geçmişi</h3><p style="color:var(--mu);">Yükleniyor...</p>`);
+  const { data, error } = await sbClient.rpc('match_history', { p_filter: f });
+  if (error) return openModal(`<p style="color:var(--no);">${esc(error.message)}</p><button class="btn-primary" style="margin-top:16px;" onclick="closeModal()">Kapat</button>`);
+  const fl = [['all', 'Tümü'], ['win', 'Kazanılan'], ['loss', 'Kaybedilen'], ['bot', 'Bilgisayar']];
+  const rows = (data || []).map(m => `
+    <div class="rank-row"><div style="font-size:22px;">${m.win ? '🏆' : '🎯'}</div>
+      <div class="rank-name">${esc(m.opponent)}<div style="font-size:10px;color:var(--mu);font-weight:600;">${new Date(m.created_at).toLocaleString('tr-TR')} · ${m.correct} doğru</div></div>
+      <div style="text-align:right;font-size:12px;"><b style="color:var(--or);">${m.score}-${m.opp_score}</b><div style="color:var(--mu);font-size:10px;">+${m.xp} XP +${m.coins} 🪙</div></div></div>`).join('');
+  openModal(`<h3 style="color:#fff;margin-bottom:14px;">Maç Geçmişi</h3>
+    <div class="chips">${fl.map(([v, l]) => `<div class="chip ${v === f ? 'sel' : ''}" onclick="openMatchHistory('${v}')">${l}</div>`).join('')}</div>
+    ${rows ? `<div class="menu-list" style="margin:0 0 16px;">${rows}</div>` : `<p style="color:var(--mu);margin-bottom:16px;">Maç bulunamadı.</p>`}
+    <button class="btn-primary" onclick="closeModal()">Kapat</button>`);
+}
+
+// --- ONLINE 1'E 1 DÜELLO (eşleşme, soru akışı ve ödül sunucuda) ---
+let duelKind = 'bot', dm = null, dmTimer = null, dTickTimer = null, dSearchTimer = null, dActive = null, dActiveChecked = false;
+
+function initCircle(name, size) {
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:2px solid var(--or);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--or);margin:0 auto;">${esc((name || '?').slice(0, 1).toUpperCase())}</div>`;
+}
+function stopDuel() { clearInterval(dmTimer); clearInterval(dTickTimer); clearInterval(dSearchTimer); }
+function newDm() { return { id: null, st: null, locked: false, chosen: null, prevChosen: null, idx: -1, sig: '', deadline: 0, startAt: 0, err: 0, finishing: false, prevLevel: (currentProfile && currentProfile.level) || 1 }; }
+
+async function startDuelSearch() {
+  stopDuel();
+  const s = duelSetup;
+  const { data, error } = await sbClient.rpc('duel_search', { p_exam: s.exam || null, p_subject: s.subject || null, p_difficulty: s.difficulty, p_count: +s.count });
+  if (error) return toast(error.message);
+  dm = newDm(); dActiveChecked = false; dActive = null;
+  if (data.status === 'matched') { dm.id = data.match_id; duelView = 'dloading'; renderApp(); startDuelTimer(); }
+  else { duelView = 'search'; renderApp(); startSearchPoll(); }
+}
+
+function startSearchPoll() {
+  clearInterval(dSearchTimer);
+  dSearchTimer = setInterval(async () => {
+    if (duelView !== 'search') { clearInterval(dSearchTimer); return; }
+    const { data, error } = await sbClient.rpc('duel_poll');
+    if (error || duelView !== 'search') return;
+    if (data.status === 'matched') {
+      clearInterval(dSearchTimer); dm.id = data.match_id; toast('Rakip bulundu!');
+      duelView = 'dloading'; renderApp(); startDuelTimer();
+    } else if (data.status === 'searching') {
+      const el = $('d-wait'); if (el) el.textContent = data.waited;
+    } else { clearInterval(dSearchTimer); duelView = 'solo'; renderApp(); }
+  }, 2000);
+}
+
+async function cancelDuelSearch(toBot) {
+  stopDuel();
+  await sbClient.rpc('duel_cancel');
+  if (toBot) { duelKind = 'bot'; duelView = 'setup'; } else duelView = 'solo';
+  renderApp();
+}
+
+function renderSearch() {
+  return `<div class="res-big" style="padding-top:30px;">
+      <div style="display:flex;justify-content:center;align-items:center;gap:20px;">
+        <div>${avatarHtml(80)}</div><div class="mt-vs pulse" style="font-size:28px;">VS</div>
+        <div class="pulse" style="width:80px;height:80px;border-radius:50%;background:#0A1222;border:2px dashed var(--mu);display:flex;align-items:center;justify-content:center;font-size:30px;">?</div>
+      </div>
+      <h3 style="margin-top:24px;">Rakip aranıyor...</h3>
+      <p style="color:var(--mu);font-size:12px;margin-top:6px;"><span id="d-wait">0</span> sn · seviyene yakın gerçek oyuncular aranıyor</p>
+    </div>
+    <div style="margin:20px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" style="background:#333;box-shadow:none;" onclick="cancelDuelSearch(false)">İptal</button>
+      <button class="btn-primary" style="background:#1A2B4C;box-shadow:none;" onclick="cancelDuelSearch(true)">Bilgisayara Karşı Oyna</button>
+    </div>`;
+}
+
+function startDuelTimer() {
+  clearInterval(dmTimer);
+  dmTimer = setInterval(pollDuel, 1000); pollDuel();
+}
+
+async function pollDuel() {
+  if (!dm || !dm.id || dm.finishing) return;
+  const { data, error } = await sbClient.rpc('duel_state', { p_match: dm.id });
+  if (!dm) return;
+  if (error) { dm.err++; if (dm.err > 12) { stopDuel(); toast('Bağlantı kesildi: ' + error.message); duelView = 'solo'; if (activeTab === 'duels') renderApp(); } return; }
+  dm.err = 0;
+  const st = data;
+  if (st.status === 'finished') { dm.finishing = true; return duelFinish(); }
+  if (st.status === 'abandoned') { stopDuel(); toast('Maç iptal edildi.'); dm = null; duelView = 'solo'; if (activeTab === 'duels') renderApp(); return; }
+  dm.st = st;
+  dm.deadline = Date.now() + st.time_left * 1000;
+  dm.startAt = Date.now() + st.starts_in * 1000;
+  if (st.index !== dm.idx) {
+    if (dm.idx >= 0) dm.prevChosen = dm.chosen;
+    dm.idx = st.index; dm.locked = st.me.answered; dm.chosen = null;
+  }
+  const view = st.status === 'ready' ? 'dready' : 'dmatch';
+  const sig = [st.status, st.index, st.q ? 1 : 0, st.me.answered, st.opp.answered, st.me.score, st.opp.score, st.opp.online, st.me.ready, st.opp.ready].join('|');
+  if (view !== duelView || sig !== dm.sig) {
+    dm.sig = sig; duelView = view;
+    if (activeTab === 'duels') renderApp();
+  }
+}
+
+function renderDReady() {
+  const st = dm && dm.st;
+  if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
+  return `<div class="res-big" style="padding-top:30px;">
+      <div style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:16px;">RAKİP BULUNDU!</div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:16px;">
+        <div style="flex:1;">${initCircle(st.me.name, 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(st.me.name)}</div><div style="font-size:11px;color:${st.me.ready ? 'var(--ok)' : 'var(--mu)'};">${st.me.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
+        <div class="mt-vs" style="font-size:28px;">VS</div>
+        <div style="flex:1;">${initCircle(st.opp.name, 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(st.opp.name)}</div><div style="font-size:11px;color:${st.opp.ready ? 'var(--ok)' : 'var(--mu)'};">${st.opp.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
+      </div>
+      <p style="color:var(--mu);font-size:12px;margin:20px 0;">${st.total} soru · her soru ${st.time_per_q} sn</p>
+    </div>
+    <div style="margin:0 20px;">${st.me.ready
+      ? `<button class="btn-primary" disabled style="opacity:.6;">Rakip bekleniyor...</button>`
+      : `<button class="btn-primary" onclick="duelReady()">Hazırım</button>`}</div>`;
+}
+
+async function duelReady() {
+  const { error } = await sbClient.rpc('duel_ready', { p_match: dm.id });
+  if (error) return toast(error.message);
+  pollDuel();
+}
+
+function renderDMatch() {
+  const st = dm && dm.st;
+  if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
+  const last = st.last;
+  const head = `
+    <div class="mt-scores">
+      <div class="mt-p"><span>${esc(st.me.name)}</span><b>${st.me.score}</b></div>
+      <div class="mt-vs">VS<br><span style="color:var(--mu);font-size:10px;">${st.index + 1}/${st.total}</span></div>
+      <div class="mt-p"><span>${esc(st.opp.name)} ${st.opp.online ? '<i style="color:var(--ok);">●</i>' : '<i style="color:var(--no);">●</i>'}</span><b>${st.opp.score}</b></div>
+    </div>
+    ${st.opp.online ? '' : `<div class="expl" style="color:var(--no);">⚠ Rakibin bağlantısı koptu. 20 saniye içinde dönmezse maçı hükmen kazanırsın.</div>`}`;
+  if (!st.q) {
+    const rv = last ? `<div class="expl">Önceki soru: doğru cevap <b>${'ABCD'[last.correct_index]}</b> · sen +${last.my_points ?? 0} · rakip +${last.opp_points ?? 0}${dm.prevChosen === last.correct_index ? ' ✔' : ''}</div>` : '';
+    return head + `<div class="res-big" style="padding-top:30px;"><div style="color:var(--mu);font-size:13px;">${st.index === 0 ? 'Maç başlıyor' : 'Sıradaki soru'}</div>
+      <div style="font-size:64px;font-weight:900;color:var(--or);" id="d-start">${Math.max(0, Math.ceil(st.starts_in))}</div></div>${rv}`;
+  }
+  const opts = st.q.options.map((o, i) => `<button class="opt ${dm.chosen === i ? 'sel' : ''}" ${dm.locked ? 'disabled' : ''} onclick="dAnswer(${i})">${'ABCD'[i]}) ${esc(o)}</button>`).join('');
+  return head + `
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="d-bar" style="width:100%"></div></div>
+      <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="d-time">${Math.ceil(st.time_left)}</span> sn</div></div>
+    <div class="mt-q">${esc(st.q.body)}</div>${opts}
+    ${dm.locked ? `<div class="expl">🔒 Cevabın kilitlendi. ${st.opp.answered ? 'Sonraki soru hazırlanıyor...' : 'Rakip bekleniyor...'}</div>` : (st.opp.answered ? `<div class="expl">Rakip cevapladı, sıra sende!</div>` : '')}`;
+}
+
+function startDTick() {
+  clearInterval(dTickTimer);
+  dTickTimer = setInterval(() => {
+    if (!dm || !dm.st || duelView !== 'dmatch') { clearInterval(dTickTimer); return; }
+    const t = $('d-time'), b = $('d-bar'), c = $('d-start');
+    if (t && b) { const left = Math.max(0, (dm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = (left / dm.st.time_per_q * 100) + '%'; }
+    if (c) c.textContent = Math.max(0, Math.ceil((dm.startAt - Date.now()) / 1000));
+  }, 250);
+}
+
+async function dAnswer(i) {
+  if (!dm || dm.locked) return;
+  dm.locked = true; dm.chosen = i; dm.sig = '';
+  renderApp();
+  const { error } = await sbClient.rpc('duel_answer', { p_match: dm.id, p_index: dm.idx, p_chosen: i });
+  if (error) toast(error.message);
+  pollDuel();
+}
+
+async function duelFinish() {
+  stopDuel();
+  const { data, error } = await sbClient.rpc('duel_result', { p_match: dm.id });
+  if (error) { toast(error.message); dm = null; duelView = 'solo'; if (activeTab === 'duels') renderApp(); return; }
+  mtResult = data;
+  await loadProfile();
+  if (data.level > dm.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  dActive = null; dActiveChecked = false;
+  duelView = 'result';
+  if (activeTab === 'duels') renderApp();
+}
+
+let dActiveG = false;
+async function checkActiveDuel() {
+  dActiveChecked = true; dActiveG = false;
+  let { data } = await sbClient.rpc('duel_poll');
+  if (!(data && data.status === 'matched')) { const r = await sbClient.rpc('g_poll'); data = r.data; dActiveG = true; }
+  if (data && data.status === 'matched') { dActive = data.match_id; if (activeTab === 'duels' && duelView === 'home') renderApp(); }
+}
+function resumeDuel() {
+  if (dActiveG) { gm = newGm(); gm.id = dActive; duelView = 'gloading'; renderApp(); startGPoll(); return; }
+  dm = newDm(); dm.id = dActive; duelView = 'dloading'; renderApp(); startDuelTimer();
+}
+function replay() {
+  const md = mtResult && mtResult.mode;
+  if (md === 'duel') startDuelSearch();
+  else if (md === 'ffa' || md === 'survival') startGroupSearch(md);
+  else if (md === 'room') duelGo('groom');
+  else startBotMatch();
+}
+
+// --- 4 KİŞİLİK / HAYATTA KALMA / ÖZEL ODA (sunucu: g_* fonksiyonları) ---
+let gm = null, gTimer = null, gTickTimer = null, gSearchTimer = null;
+function newGm() { return { id: null, st: null, locked: false, chosen: null, prevChosen: null, idx: -1, sig: '', deadline: 0, startAt: 0, err: 0, finishing: false, prevLevel: (currentProfile && currentProfile.level) || 1 }; }
+function stopG() { clearInterval(gTimer); clearInterval(gTickTimer); clearInterval(gSearchTimer); }
+
+async function startGroupSearch(kind) {
+  stopG();
+  const s = duelSetup;
+  const { data, error } = await sbClient.rpc('g_search', { p_kind: kind, p_exam: s.exam || null, p_subject: s.subject || null, p_difficulty: s.difficulty, p_count: +s.count });
+  if (error) return toast(error.message);
+  gm = newGm(); gm.kind = kind; dActiveChecked = false; dActive = null;
+  if (data.status === 'matched') { gm.id = data.match_id; duelView = 'gloading'; renderApp(); startGPoll(); }
+  else { duelView = 'gsearch'; renderApp(); startGSearch(); }
+}
+function startGSearch() {
+  clearInterval(gSearchTimer);
+  gSearchTimer = setInterval(async () => {
+    if (duelView !== 'gsearch') { clearInterval(gSearchTimer); return; }
+    const { data, error } = await sbClient.rpc('g_poll');
+    if (error || duelView !== 'gsearch') return;
+    if (data.status === 'matched') { clearInterval(gSearchTimer); gm.id = data.match_id; toast('Oyuncular bulundu!'); duelView = 'gloading'; renderApp(); startGPoll(); }
+    else if (data.status === 'searching') { const f = $('g-found'), w = $('d-wait'); if (f) f.textContent = data.found + ' / ' + data.need; if (w) w.textContent = data.waited; }
+    else { clearInterval(gSearchTimer); duelView = 'solo'; renderApp(); }
+  }, 2000);
+}
+async function cancelGSearch() { stopG(); await sbClient.rpc('g_cancel'); gm = null; duelView = 'solo'; renderApp(); }
+function renderGSearch() {
+  return `<div class="res-big" style="padding-top:30px;">
+      <div class="pulse" style="font-size:64px;">${gm && gm.kind === 'survival' ? '❤️' : '👥'}</div>
+      <h3 style="margin-top:20px;">Oyuncular aranıyor...</h3>
+      <div style="font-size:28px;font-weight:900;color:var(--or);margin:10px 0;" id="g-found">1 / ?</div>
+      <p style="color:var(--mu);font-size:12px;"><span id="d-wait">0</span> sn · seviyene yakın gerçek oyuncular aranıyor</p></div>
+    <div style="margin:20px;"><button class="btn-primary" style="background:#333;box-shadow:none;" onclick="cancelGSearch()">İptal</button></div>`;
+}
+
+function startGPoll() { clearInterval(gTimer); gTimer = setInterval(pollG, 1000); pollG(); }
+async function pollG() {
+  if (!gm || !gm.id || gm.finishing) return;
+  const { data, error } = await sbClient.rpc('g_state', { p_match: gm.id });
+  if (!gm) return;
+  if (error) { gm.err++; if (gm.err > 12) { stopG(); toast('Bağlantı kesildi: ' + error.message); gm = null; duelView = 'solo'; if (activeTab === 'duels') renderApp(); } return; }
+  gm.err = 0;
+  const st = data;
+  if (st.status === 'finished') { gm.finishing = true; return gFinish(); }
+  if (st.status === 'abandoned') { stopG(); toast('Maç iptal edildi.'); gm = null; duelView = 'home'; dActiveChecked = false; if (activeTab === 'duels') renderApp(); return; }
+  gm.st = st;
+  gm.deadline = Date.now() + st.time_left * 1000;
+  gm.startAt = Date.now() + st.starts_in * 1000;
+  if (st.index !== gm.idx) { if (gm.idx >= 0) gm.prevChosen = gm.chosen; gm.idx = st.index; gm.locked = st.me.answered || !st.me.alive; gm.chosen = null; }
+  const view = (st.status === 'lobby' || st.status === 'ready') ? 'globby' : 'gmatch';
+  const sig = [st.status, st.index, st.q ? 1 : 0, st.me.answered, st.me.alive, st.me.hidden.join(','), st.me.jokers.join(','),
+               st.players.map(p => [p.score, p.alive, p.answered, p.online, p.ready].join(':')).join(';')].join('|');
+  if (view !== duelView || sig !== gm.sig) { gm.sig = sig; duelView = view; if (activeTab === 'duels') renderApp(); }
+}
+
+function renderGLobby() {
+  const st = gm && gm.st;
+  if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
+  const room = st.mode === 'room';
+  const list = st.players.map(p => `<div class="rank-row"><div style="width:32px;height:32px;border-radius:50%;background:#1A2B4C;display:flex;align-items:center;justify-content:center;color:var(--or);font-weight:800;">${esc(p.name.slice(0, 1).toUpperCase())}</div>
+      <div class="rank-name">${esc(p.name)}${p.host ? ' 👑' : ''}${p.me ? ' (sen)' : ''}</div>
+      <div style="font-size:12px;color:${p.ready || room ? 'var(--ok)' : 'var(--mu)'};">${room ? '' : (p.ready ? 'Hazır ✔' : 'Bekliyor')}</div></div>`).join('');
+  let btn;
+  if (room) btn = st.is_host
+    ? `<button class="btn-primary" ${st.players.length < 2 ? 'disabled style="opacity:.6;"' : ''} onclick="gRoomStart()">Yarışmayı Başlat (${st.players.length} oyuncu)</button>`
+    : `<button class="btn-primary" disabled style="opacity:.6;">Oda sahibi bekleniyor...</button>`;
+  else btn = st.me.ready ? `<button class="btn-primary" disabled style="opacity:.6;">Diğerleri bekleniyor...</button>` : `<button class="btn-primary" onclick="gReady()">Hazırım</button>`;
+  return `<div class="res-big" style="padding-top:20px;">
+      <div style="font-size:13px;color:var(--gold);font-weight:800;">${room ? 'ÖZEL ODA' : (st.mode === 'survival' ? 'HAYATTA KALMA' : '4 KİŞİLİK YARIŞMA')}</div>
+      ${room ? `<div style="font-size:38px;font-weight:900;letter-spacing:6px;color:var(--or);margin:10px 0;">${esc(st.room_code)}</div><div style="font-size:11px;color:var(--mu);">Arkadaşların bu kodla katılsın · ${st.total} soru · ${st.time_per_q} sn · joker ${st.joker_on ? 'açık' : 'kapalı'}</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:4px;">Özel odalarda XP, Coin ve lig puanı verilmez.</div>` : `<div style="font-size:12px;color:var(--mu);margin-top:10px;">${st.total} soru · her soru ${st.time_per_q} sn</div>`}
+    </div>
+    <div class="menu-list">${list}</div>
+    <div style="margin:0 20px;display:flex;flex-direction:column;gap:10px;">${btn}
+      <button class="btn-primary" style="background:#333;box-shadow:none;" onclick="gLeave()">Ayrıl</button></div>`;
+}
+async function gReady() { const { error } = await sbClient.rpc('g_ready', { p_match: gm.id }); if (error) return toast(error.message); pollG(); }
+async function gRoomStart() { const { error } = await sbClient.rpc('g_room_start', { p_match: gm.id }); if (error) return toast(error.message); pollG(); }
+async function gLeave() {
+  const id = gm && gm.id; stopG(); gm = null;
+  if (id) await sbClient.rpc('g_leave', { p_match: id });
+  dActiveChecked = false; dActive = null; duelView = 'home'; renderApp();
+}
+
+function renderGRoom() {
+  const s = duelSetup;
+  return backBtn('home') + `
+    <div class="section-title">Arkadaşlarla Özel Yarışma</div>
+    <div style="margin:0 20px 20px;"><span class="lbl">Oda kodun var mı?</span>
+      <input id="room-code" class="input-field" maxlength="6" placeholder="Örn: A1B2C3" style="text-transform:uppercase;letter-spacing:4px;text-align:center;">
+      <button class="btn-primary" onclick="joinRoom()">Odaya Katıl</button></div>
+    <div class="section-title">Yeni Oda Kur</div>
+    <div style="margin:0 20px;">
+      <span class="lbl">Sınav</span>${chips('exam', [['', 'Tümü'], ['TYT', 'TYT'], ['AYT', 'AYT']])}
+      <span class="lbl">Ders</span>${chips('subject', [['', 'Tüm Dersler'], ...SUBJECTS.map(x => [x, x])])}
+      <span class="lbl">Zorluk</span>${chips('difficulty', [['karisik', 'Karışık'], ['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']])}
+      <span class="lbl">Soru Sayısı</span>${chips('count', [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
+      <span class="lbl">Soru Süresi</span>${chips('time', [[20, '20 sn'], [30, '30 sn'], [45, '45 sn']])}
+      <span class="lbl">Jokerler</span>${chips('jokers', [[1, 'Açık'], [0, 'Kapalı']])}
+      <p style="font-size:11px;color:var(--mu);margin-bottom:14px;">Özel odalarda XP, Coin ve lig puanı verilmez.</p>
+      <button class="btn-primary" onclick="createRoom()">Oda Oluştur</button></div>`;
+}
+async function createRoom() {
+  const s = duelSetup;
+  const { data, error } = await sbClient.rpc('g_room_create', { p_exam: s.exam || null, p_subject: s.subject || null, p_difficulty: s.difficulty, p_count: +s.count, p_time: +s.time, p_jokers: String(s.jokers) === '1' });
+  if (error) return toast(error.message);
+  gm = newGm(); gm.id = data.match_id; duelView = 'gloading'; renderApp(); startGPoll();
+}
+async function joinRoom() {
+  const code = ($('room-code').value || '').trim();
+  if (code.length < 4) return toast('Oda kodunu gir.');
+  const { data, error } = await sbClient.rpc('g_room_join', { p_code: code });
+  if (error) return toast(error.message);
+  gm = newGm(); gm.id = data.match_id; duelView = 'gloading'; renderApp(); startGPoll();
+}
+
+function renderGMatch() {
+  const st = gm && gm.st;
+  if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
+  const surv = st.mode === 'survival';
+  const players = `<div class="mt-scores" style="flex-wrap:wrap;">${st.players.map(p => `
+      <div class="mt-p" style="min-width:72px;${p.me ? 'border-color:var(--or);' : ''}${p.alive ? '' : 'opacity:.45;'}"><span>${esc(p.name)} ${p.left ? '🚪' : (p.alive ? (p.online ? '' : '⚠') : '❌')}</span><b>${p.score}</b></div>`).join('')}</div>
+    <div style="text-align:center;font-size:11px;color:var(--mu);margin-bottom:10px;">Soru ${st.index + 1}/${st.total}${surv ? ' · zorluk artıyor' : ''}</div>`;
+  const spectate = !st.me.alive ? `<div class="expl" style="color:var(--no);">${surv ? 'Elendin! Maçı izliyorsun.' : 'Maçtan ayrıldın.'}</div>` : '';
+  if (!st.q) {
+    const last = st.last;
+    const rv = last ? `<div class="expl">Önceki soru: doğru cevap <b>${'ABCD'[last.correct_index]}</b> · sen +${last.my_points ?? 0}${gm.prevChosen === last.correct_index ? ' ✔' : ''}</div>` : '';
+    return players + spectate + `<div class="res-big" style="padding-top:20px;"><div style="color:var(--mu);font-size:13px;">${st.index === 0 ? 'Maç başlıyor' : 'Sıradaki soru'}</div>
+      <div style="font-size:64px;font-weight:900;color:var(--or);" id="g-start">${Math.max(0, Math.ceil(st.starts_in))}</div></div>${rv}`;
+  }
+  const hidden = st.me.hidden || [];
+  const opts = st.q.options.map((o, i) => `<button class="opt ${gm.chosen === i ? 'sel' : ''} ${hidden.includes(i) ? 'dim' : ''}" ${(gm.locked || hidden.includes(i)) ? 'disabled' : ''} onclick="gAnswer(${i})">${'ABCD'[i]}) ${hidden.includes(i) ? '—' : esc(o)}</button>`).join('');
+  const J = st.me.jokers || [], P = st.prices;
+  const jb = (k, ico, lbl) => J.includes(k) ? '' : `<button class="chip" onclick="gJoker('${k}')">${ico} ${lbl} (${P[k]}🪙)</button>`;
+  const jokers = st.joker_on && st.me.alive && !gm.locked ? `<div class="chips" style="margin:0 20px 10px;">${jb('5050', '🎯', '50:50')}${jb('time', '⏱', '+Süre')}${jb('skip', '⏭', 'Pas')}</div>` : '';
+  return players + spectate + `
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="g-bar" style="width:100%"></div></div>
+      <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="g-time">${Math.ceil(st.time_left)}</span> sn</div></div>
+    <div class="mt-q">${esc(st.q.body)}</div>${opts}${jokers}
+    ${gm.locked && st.me.alive ? `<div class="expl">🔒 Cevabın kilitlendi. Diğer oyuncular bekleniyor...</div>` : ''}`;
+}
+function startGTick() {
+  clearInterval(gTickTimer);
+  gTickTimer = setInterval(() => {
+    if (!gm || !gm.st || duelView !== 'gmatch') { clearInterval(gTickTimer); return; }
+    const t = $('g-time'), b = $('g-bar'), c = $('g-start');
+    if (t && b) { const left = Math.max(0, (gm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = (left / gm.st.time_per_q * 100) + '%'; }
+    if (c) c.textContent = Math.max(0, Math.ceil((gm.startAt - Date.now()) / 1000));
+  }, 250);
+}
+async function gAnswer(i) {
+  if (!gm || gm.locked) return;
+  gm.locked = true; gm.chosen = i; gm.sig = ''; renderApp();
+  const { error } = await sbClient.rpc('g_answer', { p_match: gm.id, p_index: gm.idx, p_chosen: i });
+  if (error) toast(error.message);
+  pollG();
+}
+async function gJoker(k) {
+  if (!gm || gm.locked) return;
+  const { error } = await sbClient.rpc('g_joker', { p_match: gm.id, p_kind: k });
+  if (error) return toast(error.message);
+  if (k === 'skip') gm.locked = true;
+  gm.sig = ''; await pollG(); loadProfile();
+}
+async function gFinish() {
+  stopG();
+  const { data, error } = await sbClient.rpc('g_result', { p_match: gm.id });
+  if (error) { toast(error.message); gm = null; duelView = 'solo'; if (activeTab === 'duels') renderApp(); return; }
+  mtResult = data;
+  await loadProfile();
+  if (data.level > gm.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  dActive = null; dActiveChecked = false;
+  duelView = 'result'; if (activeTab === 'duels') renderApp();
+}
+
+// --- KLAN SAYFASI ---
+async function loadClanData() {
+  clubData = null; clubAt = 0;
+  if (chatSub) { sbClient.removeChannel(chatSub); chatSub = null; }
+
+  const { data: memberData } = await sbClient.from('clan_members').select('clan_id').eq('user_id', currentUser.id).maybeSingle();
+  
+  if (memberData) {
+    const { data: clan } = await sbClient.from('clans').select('*').eq('id', memberData.clan_id).single();
+    currentClan = clan;
+  } else {
+    currentClan = null;
+    const { data: clans } = await sbClient.from('clans').select('*').order('total_cups', { ascending: false });
+    allClans = clans || [];
+  }
+  if (activeTab === 'clan' && clanTab !== 'create') renderApp(); 
+}
+
+function renderClanPage() {
+  return `
+    <div class="clan-top">
+      <div class="clan-icon-big">${ICO.shield}</div>
+      <div class="clan-title">KLANLAR</div>
+      <div class="clan-sub">Klanlara katıl, kendi ekibini kur!</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab ${clanTab==='discover'?'active':''}" onclick="clanTab='discover';renderApp()">Keşfet</div>
+      <div class="tab ${clanTab==='myclan'?'active':''}" onclick="clanTab='myclan';renderApp()">Klanım</div>
+      <div class="tab ${clanTab==='create'?'active':''}" onclick="clanTab='create';renderApp()">Klan Kur</div>
+    </div>
+
+    ${clanTab === 'discover' ? renderDiscover() : clanTab === 'myclan' ? renderMyClan() : renderCreateClan()}
+  `;
+}
+
+function renderDiscover() {
+  if (!allClans.length) {
+    return `<div class="card" style="text-align:center; padding:40px 20px;"><h3 style="color:var(--mu); margin-bottom:16px;">Henüz Klan Yok</h3><p style="color:var(--mu);font-size:12px;margin-bottom:20px;">İlk klanı sen kur ve lideri ol!</p><button class="btn-primary" onclick="clanTab='create';renderApp()">Klan Kur</button></div>`;
+  }
+  return `
+    <div class="card" style="background:linear-gradient(135deg, rgba(255,122,0,0.2), rgba(13,23,42,0.9)); border-color:var(--or); text-align:center; padding:24px;">
+      <h3 style="color:#fff;font-size:18px;">Klanını Kur!</h3>
+      <p style="font-size:12px;color:var(--mu);margin-top:4px;margin-bottom:16px;">Kendi ekibini topla, birlikte daha güçlü olun!</p>
+      <button class="btn-primary" style="max-width:200px; margin:0 auto;" onclick="clanTab='create';renderApp()">Hemen Kur</button>
+    </div>
+    
+    <div class="section-title" style="margin-top:20px;">Popüler Klanlar</div>
+    
+    ${allClans.map(c => `
+      <div class="clan-card" onclick="openClanDetail('${c.id}')">
+        <div class="clan-logo" style="background:${c.color || 'var(--or)'}">${c.logo}</div>
+        <div class="clan-info">
+          <div class="clan-name">${esc(c.name)}</div>
+          <div class="clan-slogan">${esc(c.slogan||'Slogan yok')}</div>
+          <div class="clan-stats"><span>👥 ${c.total_cups} Kupa</span></div>
+        </div>
+        <button class="join-btn" onclick="event.stopPropagation(); joinClan('${c.id}')">Katıl</button>
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderMyClan() {
+  if (!currentClan) {
+    return `<div class="card" style="text-align:center; padding:40px 20px;"><h3 style="color:var(--mu); margin-bottom:16px;">Bir Klana Üye Değilsin</h3><p style="color:var(--mu);font-size:12px;margin-bottom:20px;">Hemen bir klan kur veya keşfetten katıl!</p><button class="btn-primary" onclick="clanTab='discover';renderApp()">Klanlara Göz At</button></div>`;
+  }
+  return `
+    <div class="my-clan-header">
+      <div class="clan-icon-big" style="background:${currentClan.color || 'var(--or)'}">${currentClan.logo}</div>
+      <h2 style="color:#fff;">${esc(currentClan.name)}</h2>
+      <p style="color:var(--mu);font-size:12px;">${esc(currentClan.slogan||'Slogan yok')}</p>
+      <p style="color:var(--or);font-size:11px;font-weight:bold;margin-top:4px;">Davet Kodu: ${currentClan.invite_code}</p>
+    </div>
+    <div class="my-clan-stats">
+      <div class="my-stat-box"><div class="my-stat-val">${currentClan.total_cups}</div><div class="my-stat-lbl">Kupa</div></div>
+      <div class="my-stat-box"><div class="my-stat-val">1</div><div class="my-stat-lbl">Üye</div></div>
+      <div class="my-stat-box"><div class="my-stat-val">Lvl 1</div><div class="my-stat-lbl">Seviye</div></div>
+    </div>
+    <div style="margin:0 20px 10px;font-weight:bold;color:#fff;">Klan Sohbeti</div>
+    <div class="chat-container">
+      <div class="chat-area" id="chat-area">
+        <p style="text-align:center;color:var(--mu);font-size:12px;">Yükleniyor...</p>
+      </div>
+      <div class="chat-input">
+        <input id="chat-input" type="text" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button onclick="sendMessage()">${ICO.send}</button>
+      </div>
+    </div>
+    <button class="btn-outline" style="margin:0 20px 20px; width:calc(100% - 40px); padding:16px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="leaveClan()">Klandan Ayrıl</button>
+  `;
+}
+
+function renderCreateClan() {
+  if (currentClan) {
+    return `<div class="card" style="text-align:center; padding:40px 20px;"><h3 style="color:var(--or)">Zaten bir klandasın!</h3><p style="color:var(--mu);font-size:12px;margin-top:8px;">Yeni klan kurmak için önce mevcut klandan ayrılmalısın.</p></div>`;
+  }
+  return `
+    <div class="card" style="padding:24px;">
+      <h3 style="color:#fff;margin-bottom:20px;">Klan Kur</h3>
+      
+      <label style="color:var(--mu);font-size:12px;margin-bottom:8px;display:block;">Klan Adı</label>
+      <input id="c_name" class="input-field" type="text" placeholder="Örn: Efsane Takım">
+      
+      <label style="color:var(--mu);font-size:12px;margin-bottom:8px;display:block;">Slogan</label>
+      <input id="c_slogan" class="input-field" type="text" placeholder="Örn: Yenilmez Armada">
+      
+      <label style="color:var(--mu);font-size:12px;margin-bottom:8px;display:block;">Logo Seç</label>
+      <div class="logo-grid">
+        ${['🛡️','👑','🦅','🐺','⚡','🔥','💎','⚔️','🌟','🐉','🦁','🎯'].map(l => `
+          <div class="logo-opt ${selectedLogo===l?'selected':''}" onclick="selectLogo('${l}')">${l}</div>
+        `).join("")}
+      </div>
+
+      <label style="color:var(--mu);font-size:12px;margin-bottom:8px;display:block;">Klan Rengi</label>
+      <input id="c_color" type="color" value="#FF7A00" style="width:100%;height:48px;background:#000;border:1px solid var(--card-border);border-radius:12px;margin-bottom:20px;padding:4px;">
+
+      <button class="btn-primary" onclick="createClan()" ${isCreating?'disabled':''}>${isCreating?'Oluşturuluyor...':'Klanı Oluştur'}</button>
+    </div>
+  `;
+}
+
+function selectLogo(l) { 
+  selectedLogo = l; 
+  document.querySelectorAll('.logo-opt').forEach(el => {
+    if(el.textContent === l) el.classList.add('selected');
+    else el.classList.remove('selected');
+  });
+}
+
+// --- VERİTABANI İŞLEMLERİ ---
+async function createClan() {
+  if (isCreating) return;
+  const name = $("c_name").value.trim();
+  const slogan = $("c_slogan").value.trim();
+  const color = $("c_color").value;
+  if (!name || name.length < 3) return toast("Klan adı en az 3 karakter olmalı.");
+
+  isCreating = true;
+  const { data: exist } = await sbClient.from('clans').select('id').eq('name', name).maybeSingle();
+  if (exist) { isCreating = false; return toast("Bu klan adı zaten alınmış."); }
+
+  try {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const { data: newClan, error: clanError } = await sbClient.from('clans').insert({
+      name, slogan, color, logo: selectedLogo, invite_code: code, leader_id: currentUser.id
+    }).select().single();
+
+    if (clanError) throw new Error("Klan oluşturulamadı: " + clanError.message);
+
+    const { error: memberError } = await sbClient.from('clan_members').insert({
+      clan_id: newClan.id, user_id: currentUser.id, role: 'Lider'
+    });
+
+    if (memberError) {
+      await sbClient.from('clans').delete().eq('id', newClan.id);
+      throw new Error("Lider kaydedilemedi: " + memberError.message);
+    }
+
+    isCreating = false;
+    toast("Klan başarıyla kuruldu!");
+    
+    currentClan = newClan;
+    clanTab = "myclan"; 
+    renderApp(); 
+
+  } catch (err) {
+    isCreating = false;
+    toast(err.message);
+  }
+}
+
+async function joinClan(clanId) {
+  if (currentClan) return toast("Zaten bir klandasın!");
+  try {
+    const { error } = await sbClient.from('clan_members').insert({
+      clan_id: clanId, user_id: currentUser.id, role: 'Üye'
+    });
+    if (error) throw error;
+    toast("Klana başarıyla katıldın!");
+    clanTab = "myclan";
+    await loadClanData(); 
+  } catch (err) {
+    toast("Katılım başarısız: " + err.message);
+  }
+}
+
+async function leaveClan() {
+  if(!confirm("Klandan ayrılmak istediğine emin misin?")) return;
+  await sbClient.from('clan_members').delete().eq('user_id', currentUser.id);
+  currentClan = null;
+  await loadClanData();
+  toast("Klandan ayrıldın.");
+}
+
+function openClanDetail(id) {
+  const c = allClans.find(x => x.id === id);
+  if(!c) return;
+  openModal(`
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:80px;height:80px;background:${c.color};border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 10px;">${c.logo}</div>
+      <h2 style="color:#fff;">${esc(c.name)}</h2>
+      <p style="color:var(--mu);">${esc(c.slogan)}</p>
+    </div>
+    <button class="btn-primary" onclick="joinClan('${c.id}'); closeModal();">Klana Katıl</button>
+    <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">Kapat</button>
+  `);
+}
+
+// --- SOHBET İŞLEMLERİ ---
+async function setupChat(clanId) {
+  if (chatSub) sbClient.removeChannel(chatSub);
+
+  const loadMessages = async () => {
+    const { data } = await sbClient.from('clan_messages').select('*').eq('clan_id', clanId).order('created_at', { ascending: true }).limit(50);
+    const area = $("chat-area");
+    if (!area) return;
+    
+    if (!data || data.length === 0) {
+      area.innerHTML = `<p style="text-align:center;color:var(--mu);font-size:12px;">İlk mesajı sen at!</p>`;
+    } else {
+      area.innerHTML = data.map(m => `
+        <div class="msg ${m.sender_id === currentUser.id ? 'me' : ''}">
+          <div class="msg-bubble">${esc(m.content)}</div>
+        </div>
+      `).join("");
+      area.scrollTop = area.scrollHeight;
+    }
+  };
+
+  await loadMessages();
+
+  chatSub = sbClient.channel('clan_chat_' + clanId)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'clan_messages', filter: `clan_id=eq.${clanId}` }, payload => {
+      loadMessages(); 
+    }).subscribe();
+}
+
+async function sendMessage() {
+  const input = $("chat-input");
+  const txt = input.value.trim();
+  if (!txt) return;
+  input.value = ""; 
+  
+  await sbClient.from('clan_messages').insert({
+    clan_id: currentClan.id, sender_id: currentUser.id, content: txt
+  });
+}
+
+// --- AYARLAR SAYFASI ---
+function renderSettingsPage() {
+  return `
+    <div class="header" style="border-bottom:none;">
+      <div class="icon-btn" onclick="activeTab='profile';renderApp()">${ICO.back}</div>
+      <div class="header-logo" style="font-size:18px;">Ayarlar</div>
+      <div style="width:40px;"></div>
+    </div>
+    <div style="padding: 0 20px;">
+      <div class="section-title" style="margin:0 0 12px;">Hesap Ayarları</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="openChangePassword()"><div class="menu-left">Şifre Değiştir</div></div>
+      </div>
+      <div class="section-title" style="margin:20px 0 12px; color:var(--no);">Tehlikeli Bölge</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="deleteAccount()"><div class="menu-left" style="color:var(--no);">Hesabı Kalıcı Olarak Sil</div></div>
+      </div>
+    </div>
+  `;
+}
+
+// --- MODAL İŞLEMLERİ ---
+function openModal(html) { $("modal-content").innerHTML = html; $("modal").classList.add("open"); }
+function closeModal() { $("modal").classList.remove("open"); }
+
+function openEditProfile() {
+  const av = currentProfile?.avatar_url ? `<img src="${currentProfile.avatar_url}" style="width:80px;height:80px;border-radius:50%;border:2px solid var(--or);object-fit:cover;margin:0 auto 15px;display:block;">` : `<div style="width:80px;height:80px;border-radius:50%;border:2px solid var(--or);background:#000;color:var(--or);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;margin:0 auto 15px;">${currentProfile.display_name.slice(0,1).toUpperCase()}</div>`;
+
+  openModal(`
+    <h3 style="color:#fff;margin-bottom:20px;font-size:18px;text-align:center;">Profili Düzenle</h3>
+    <div style="text-align:center; margin-bottom:20px;">
+      ${av}
+      <button onclick="$('avatar-uploader').click()" style="background:#333;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;">Fotoğrafı Değiştir</button>
+    </div>
+    <label style="color:var(--mu);font-size:12px;margin-bottom:6px;display:block;">Görünen İsim</label>
+    <input id="edit_name" class="input-field" value="${esc(currentProfile.display_name)}">
+    <label style="color:var(--mu);font-size:12px;margin-bottom:6px;display:block;">Kullanıcı Adı</label>
+    <input id="edit_username" class="input-field" value="${esc(currentProfile.username)}">
+    <button class="btn-primary" onclick="saveProfile()">Değişiklikleri Kaydet</button>
+    <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>
+  `);
+}
+
+async function saveProfile() {
+  const name = $("edit_name").value.trim();
+  const username = $("edit_username").value.trim().toLowerCase();
+  const { data: exist } = await sbClient.from('profiles').select('id').eq('username', username).neq('id', currentUser.id).maybeSingle();
+  if(exist) return toast("Bu kullanıcı adı zaten alınmış!");
+  const { error } = await sbClient.from('profiles').update({ display_name: name, username: username }).eq('id', currentUser.id);
+  if(error) return toast("Hata: " + error.message);
+  currentProfile.display_name = name;
+  currentProfile.username = username;
+  closeModal();
+  toast("Profil kaydedildi.");
+  renderApp();
+}
+
+async function handleAvatarChange(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  toast("Fotoğraf yükleniyor...");
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const base64 = ev.target.result;
+    await sbClient.from('profiles').update({ avatar_url: base64 }).eq('id', currentUser.id);
+    currentProfile.avatar_url = base64;
+    toast("Fotoğraf güncellendi!");
+    if($("modal").classList.contains("open")) closeModal();
+    renderApp();
+  };
+  reader.readAsDataURL(file);
+}
+
+function openAllBadges() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Tüm Başarımlar</h3><p style="color:var(--mu);">Henüz hiçbir başarım kazanmadın.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function openBadgeDetail(title, desc) { openModal(`<h3 style="color:var(--gold);margin-bottom:10px;">${title}</h3><p style="color:var(--mu);">${desc}</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function openFriends() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Arkadaşlarım</h3><p style="color:var(--mu);">Henüz arkadaşın yok.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function openHistory() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Yarışma Geçmişi</h3><p style="color:var(--mu);">Henüz yarışmaya katılmadın.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function shareProfile() { navigator.clipboard.writeText(window.location.href + "?user=" + currentProfile.username); toast("Profil bağlantısı kopyalandı!"); }
+
+function openChangePassword() {
+  openModal(`
+    <h3 style="color:#fff;margin-bottom:20px;">Şifre Değiştir</h3>
+    <input id="old_pass" class="input-field" type="password" placeholder="Mevcut Şifre">
+    <input id="new_pass" class="input-field" type="password" placeholder="Yeni Şifre">
+    <button class="btn-primary" onclick="changePassword()">Şifreyi Güncelle</button>
+    <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>
+  `);
+}
+
+async function changePassword() {
+  const oldP = $("old_pass").value, newP = $("new_pass").value;
+  if(newP.length < 6) return toast("Şifre en az 6 karakter olmalı.");
+  const { error: signInErr } = await sbClient.auth.signInWithPassword({ email: currentUser.email, password: oldP });
+  if(signInErr) return toast("Mevcut şifre hatalı.");
+  const { error } = await sbClient.auth.updateUser({ password: newP });
+  if(error) return toast("Hata: " + error.message);
+  closeModal();
+  toast("Şifre güncellendi!");
+}
+
+function confirmLogout() {
+  openModal(`<h3 style="color:#fff;margin-bottom:10px;">Çıkış Yap</h3><p style="color:var(--mu);margin-bottom:20px;">Emin misiniz?</p><button class="btn-primary" style="background:var(--no);" onclick="doLogout()">Evet, Çıkış Yap</button><button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>`);
+}
+
+async function doLogout() { await sbClient.auth.signOut(); window.location.reload(); }
+
+function deleteAccount() {
+  openModal(`<h3 style="color:var(--no);margin-bottom:10px;">Hesabı Sil</h3><p style="color:var(--mu);margin-bottom:20px;">Bu işlem geri alınamaz.</p><button class="btn-primary" style="background:var(--no);" onclick="toast('Hesap silme API isteği gönderildi (Demo)');closeModal();">Evet, Sil</button><button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>`);
+}
+
+function renderPlaceholder() { return `<div style="padding:40px;text-align:center;color:#fff;">Çok Yakında</div>`; }
+
+init().catch(e => bootLog('HATA (init): ' + (e && e.message)));
+</script>
+<script>
+(function () {
+  var srcs = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
+  ];
+  function run() {
+    var s = document.createElement('script');
+    s.text = document.getElementById('main-src').textContent;
+    document.body.appendChild(s);
+  }
+  function load(i) {
+    if (window.supabase) return run();
+    if (i >= srcs.length) { bootLog('HATA: Supabase kütüphanesi hiçbir adresten yüklenemedi (internet/DNS engeli olabilir).'); return; }
+    bootLog('Supabase yükleniyor (' + (i + 1) + '/' + srcs.length + ')...');
+    var t = document.createElement('script'), done = false;
+    var next = function () { if (done) return; done = true; t.remove(); load(i + 1); };
+    t.onload = function () { if (done) return; done = true; if (window.supabase) run(); else load(i + 1); };
+    t.onerror = next;
+    setTimeout(next, 7000);
+    t.src = srcs[i];
+    document.head.appendChild(t);
+  }
+  load(0);
+})();
+</script>
+</body>
+</html>
