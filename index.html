@@ -271,7 +271,7 @@ let leagueAt = 0, leagueTimer = null;
 let clubData = null, clubAt = 0;
 let xpPer = 1000;
 let duelView = 'home', mt = null, mtTimer = null, mtResult = null;
-let duelSetup = { exam: '', subject: '', difficulty: 'karisik', count: 10, bot: 'orta', time: 30, jokers: 1 };
+let duelSetup = { exam: '', subject: '', difficulty: 'karisik', count: 10, bot: 'orta', time: 30, jokers: 1, warSize: 3, warHours: 24 };
 const SUBJECTS = ['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türkçe','Tarih','Coğrafya','Felsefe','Din Kültürü'];
 
 const ICO = {
@@ -668,6 +668,7 @@ function renderDuelsPage() {
   if (duelView === 'search') return renderSearch();
   if (duelView === 'dready') return renderDReady();
   if (duelView === 'dmatch') return renderDMatch();
+  if (duelView === 'war') return renderWar();
   if (duelView === 'gsearch') return renderGSearch();
   if (duelView === 'globby') return renderGLobby();
   if (duelView === 'gmatch') return renderGMatch();
@@ -703,7 +704,7 @@ function renderDuelsPage() {
   const cards = `
     <div class="cat-grid">
       <div class="cat-card" onclick="duelGo('solo')"><div class="cat-ico">🏆</div><div class="cat-name">BİREYSEL YARIŞMALAR</div><div class="cat-desc">Bilgisayara karşı oyna, XP ve Coin kazan.</div><div class="cat-tag">GİR ></div></div>
-      <div class="cat-card off"><div class="cat-ico">🛡️</div><div class="cat-name">KLAN SAVAŞLARI</div><div class="cat-desc">Klanınla rakip klana karşı savaş.</div><div class="cat-tag">Faz 4'te açılacak</div></div>
+      <div class="cat-card" onclick="openWar()"><div class="cat-ico">🛡️</div><div class="cat-name">KLAN SAVAŞLARI</div><div class="cat-desc">Klanınla rakip klana karşı savaş.</div><div class="cat-tag">GİR ></div></div>
       <div class="cat-card off"><div class="cat-ico">🥇</div><div class="cat-name">TURNUVALAR</div><div class="cat-desc">Eleme usulü büyük turnuvalar.</div><div class="cat-tag">Faz 5'te açılacak</div></div>
       <div class="cat-card" onclick="duelGo('groom')"><div class="cat-ico">🔑</div><div class="cat-name">ARKADAŞLARLA</div><div class="cat-desc">Kodla özel oda kur, birlikte yarış.</div><div class="cat-tag">OYNA ></div></div>
     </div>`;
@@ -1206,6 +1207,101 @@ async function gFinish() {
   if (data.level > gm.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
   dActive = null; dActiveChecked = false;
   duelView = 'result'; if (activeTab === 'duels') renderApp();
+}
+
+// --- KLAN SAVAŞLARI (davet, kayıt, puan ve ödül sunucuda) ---
+let warData = null, warTimer = null, warSig = '', warTick = 0;
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sc = s % 60;
+  return (d ? d + 'g ' : '') + (d || h ? h + 's ' : '') + m + 'd ' + (d ? '' : sc + 'sn');
+}
+async function openWar() { duelView = 'war'; warData = null; warSig = ''; renderApp(); await loadWar(true); startWarPoll(); }
+async function loadWar(force) {
+  const { data, error } = await sbClient.rpc('war_overview');
+  if (error) { toast(error.message); return; }
+  const sg = JSON.stringify(data);
+  if (force || sg !== warSig) { warSig = sg; warData = data; if (activeTab === 'duels' && duelView === 'war') renderApp(); }
+}
+function startWarPoll() {
+  clearInterval(warTimer); warTick = 0;
+  warTimer = setInterval(() => {
+    if (duelView !== 'war' || activeTab !== 'duels') { clearInterval(warTimer); return; }
+    warTick++;
+    const el = $('war-count');
+    if (el && warData && warData.battle) {
+      const b = warData.battle, t = b.status === 'registration' ? b.starts_at : b.ends_at;
+      el.textContent = fmtLeft(new Date(t) - Date.now());
+    }
+    if (warTick % 5 === 0) loadWar(false);
+  }, 1000);
+}
+async function warAct(fn, args, okMsg) {
+  const { error } = await sbClient.rpc(fn, args);
+  if (error) return toast(error.message);
+  if (okMsg) toast(okMsg);
+  await loadWar(true);
+}
+const warChallenge = id => warAct('war_challenge', { p_target: id, p_size: +duelSetup.warSize, p_hours: +duelSetup.warHours }, 'Savaş daveti gönderildi!');
+const warRespond = ok => warAct('war_respond', { p_battle: warData.battle.id, p_accept: ok }, ok ? 'Davet kabul edildi. Kayıt başladı!' : 'Davet reddedildi.');
+const warRegister = () => warAct('war_register', { p_battle: warData.battle.id }, 'Savaşa kayıt oldun!');
+const warUnregister = () => warAct('war_unregister', { p_battle: warData.battle.id }, 'Kaydın iptal edildi.');
+const warCancel = () => { if (confirm('Savaşı iptal etmek istiyor musun?')) warAct('war_cancel', { p_battle: warData.battle.id }, 'Savaş iptal edildi.'); };
+
+function renderWar() {
+  const W = warData;
+  const back = backBtn('home');
+  if (!W) return back + `<div style="padding:40px 20px;text-align:center;color:var(--mu);">Yükleniyor...</div>`;
+  const head = `<div class="league-top"><div class="league-icon-big">🛡️</div><div class="league-title-main">KLAN SAVAŞLARI</div></div>`;
+  if (W.no_clan) return back + head + `<div style="padding:20px;text-align:center;color:var(--mu);"><p style="margin-bottom:16px;">Klan savaşına katılmak için bir klana üye olmalısın.</p><button class="btn-primary" onclick="activeTab='clan';renderApp()">Klanlara Git</button></div>`;
+  const B = W.battle;
+  const hist = W.history.length ? W.history.map(h => `
+    <div class="rank-row"><div style="font-size:22px;">${h.result === 'win' ? '🏆' : (h.result === 'draw' ? '🤝' : '🎯')}</div>
+      <div class="rank-name">${esc(h.opponent)}<div style="font-size:10px;color:var(--mu);font-weight:600;">${new Date(h.finished_at).toLocaleDateString('tr-TR')}</div></div>
+      <div class="rank-pts">${h.my_score}-${h.opp_score}</div></div>`).join('')
+    : `<div style="padding:16px;color:var(--mu);font-size:12px;">Henüz savaş geçmişi yok.</div>`;
+  const histBlock = `<div class="section-title">Savaş Geçmişi</div><div class="menu-list">${hist}</div>`;
+
+  if (!B) {
+    const list = W.clans.length ? W.clans.map(c => `
+      <div class="clan-card" style="margin:0 0 10px;cursor:default;"><div class="clan-logo" style="background:#1A2B4C;">${esc(c.logo || '🛡️')}</div>
+        <div class="clan-info"><div class="clan-name">${esc(c.name)}</div><div class="clan-stats"><span>🏆 ${c.cups} Kupa</span></div></div>
+        ${c.busy ? '<span style="font-size:10px;color:var(--mu);">Savaşta</span>' : (W.is_admin ? `<button class="join-btn" onclick="warChallenge('${c.id}')">Meydan Oku</button>` : '')}</div>`).join('')
+      : `<p style="color:var(--mu);font-size:12px;">Henüz başka klan yok.</p>`;
+    const setup = W.is_admin ? `
+      <div style="margin:0 20px;"><span class="lbl">Takım büyüklüğü (iki taraf da bu kadar oyuncu)</span>${chips('warSize', [[1,'1'],[2,'2'],[3,'3'],[5,'5'],[10,'10']])}
+      <span class="lbl">Savaş süresi</span>${chips('warHours', [[1,'1 saat'],[24,'24 saat'],[48,'48 saat'],[72,'72 saat']])}
+      <div style="font-size:11px;color:var(--mu);margin-bottom:12px;">Rakip klan kabul ederse üyeler kayıt olur, kayıt bitince savaş başlar.</div></div>
+      <div class="section-title">Rakip Seç</div><div style="margin:0 20px 16px;">${list}</div>`
+      : `<div style="margin:0 20px 16px;color:var(--mu);font-size:13px;">Savaşı klan lideri başlatır. Savaş başlayınca kayıt olabilirsin.</div>`;
+    return back + head + `<div style="text-align:center;color:var(--mu);font-size:12px;margin-bottom:14px;">${esc(W.clan.logo || '')} ${esc(W.clan.name)}</div>` + setup + histBlock;
+  }
+
+  const me = B.my_side, A = B.a, Bb = B.b;
+  const sides = `<div class="mt-scores"><div class="mt-p" style="${me === 'A' ? 'border-color:var(--or);' : ''}"><div style="font-size:24px;">${esc(A.logo || '🛡️')}</div><span>${esc(A.name)}</span><b>${A.score}</b></div>
+      <div class="mt-vs">VS</div>
+      <div class="mt-p" style="${me === 'B' ? 'border-color:var(--or);' : ''}"><div style="font-size:24px;">${esc(Bb.logo || '🛡️')}</div><span>${esc(Bb.name)}</span><b>${Bb.score}</b></div></div>`;
+  let body = '';
+  if (B.status === 'pending') {
+    body = `<div class="expl">${B.can_respond ? 'Klanına savaş daveti geldi! (' + B.team_size + ' kişilik, ' + B.hours + ' saat)' : (me === 'A' ? 'Davet gönderildi, rakip klanın cevabı bekleniyor.' : 'Klanına gelen savaş daveti yanıt bekliyor.')}</div>
+      <div style="margin:0 20px;display:flex;flex-direction:column;gap:10px;">
+      ${B.can_respond ? `<button class="btn-primary" onclick="warRespond(true)">Kabul Et</button><button class="btn-primary" style="background:#333;box-shadow:none;" onclick="warRespond(false)">Reddet</button>` : ''}
+      ${B.can_cancel && !B.can_respond ? `<button class="btn-primary" style="background:#333;box-shadow:none;" onclick="warCancel()">Daveti İptal Et</button>` : ''}</div>`;
+  } else if (B.status === 'registration') {
+    body = `<div class="countdown-box"><div style="font-size:11px;color:var(--mu);">KAYIT BİTİŞİ / SAVAŞ BAŞLANGICI</div><div class="countdown-val" id="war-count">...</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:6px;">Kayıtlı: ${A.name} ${A.registered} · ${Bb.name} ${Bb.registered} · Takım en fazla ${B.team_size} kişi</div></div>
+      <div class="expl">Her iki klandan eşit sayıda oyuncu seçilir (önce kayıt olanlar). Seçilmeyen oyuncuların maçları savaşa puan yazmaz.</div>
+      <div style="margin:0 20px;display:flex;flex-direction:column;gap:10px;">
+      ${B.registered ? `<button class="btn-primary" style="background:#333;box-shadow:none;" onclick="warUnregister()">Kaydı İptal Et ✔ Kayıtlısın</button>` : `<button class="btn-primary" onclick="warRegister()">Savaşa Kayıt Ol</button>`}
+      ${B.can_cancel ? `<button class="btn-primary" style="background:#1A2B4C;box-shadow:none;" onclick="warCancel()">Savaşı İptal Et</button>` : ''}</div>`;
+  } else {
+    const rows = B.players.map(p => `<div class="rank-row ${p.me ? 'me' : ''}"><div class="rank-num">${p.side === 'A' ? '🔵' : '🔴'}</div>
+      <div class="rank-name">${esc(p.name)}${B.mvp && p.name === B.mvp && p.points > 0 ? ' 👑 MVP' : ''}<div style="font-size:10px;color:var(--mu);font-weight:600;">${p.matches} maç</div></div><div class="rank-pts">${p.points}</div></div>`).join('');
+    body = `<div class="countdown-box"><div style="font-size:11px;color:var(--mu);">SAVAŞIN BİTMESİNE</div><div class="countdown-val" id="war-count">...</div></div>
+      <div class="expl">${B.selected ? '✔ Savaş kadrosundasın. 1\'e 1 düello, 4 kişilik veya hayatta kalma oynayarak klanına puan kazandır (en fazla 10 maç, aynı rakiple en fazla 3 maç sayılır).' : 'Bu savaşın kadrosunda değilsin, maçların savaşa puan yazmaz.'}</div>
+      <div style="margin:0 20px 14px;"><button class="btn-primary" onclick="duelGo('solo')">Maç Oyna</button></div>
+      <div class="section-title">Oyuncu Katkıları</div><div class="menu-list">${rows}</div>`;
+  }
+  return back + head + sides + body + histBlock;
 }
 
 // --- KLAN SAYFASI ---
