@@ -5107,11 +5107,199 @@ function safeStudyUrl(url) {
   }
 }
 
+// --- BULUT SENKRON MOTORU (Soru Bankası ve Derslerim) ---
+// Yerel kayıt (localStorage) eskisi gibi ANLIK ve ana kaynak olarak çalışır. Bulut, arka planda eşitlenir:
+//  - İlk açılışta: bulutta olmayan yerel kayıtlar eklenir (aynı anahtar varsa ÜZERİNE YAZILMAZ),
+//    buluttaki ama yerelde olmayan kayıtlar yerele alınır. Aynı kayıt iki yerde farklıysa güncellik damgası yeni olan kalır.
+//  - Sonra: her kayıt/değişiklik/silme kısa gecikmeyle buluta gönderilir.
+//  - Herhangi bir hata olursa yerel veri olduğu gibi kalır; sonraki açılışta tekrar denenir.
+function cloudChunks(items, sizeFn, maxBytes, maxCount) {
+  const out = []; let cur = [], size = 0;
+  items.forEach((it) => {
+    const n = sizeFn(it);
+    if (cur.length && (size + n > maxBytes || cur.length >= maxCount)) { out.push(cur); cur = []; size = 0; }
+    cur.push(it); size += n;
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+function makeCloudSync(cfg) {
+  const S = { uid: '', mode: '', loading: false, known: new Set(), snap: new Map(), timer: null, retry: null, flushing: false, fails: 0, warned: false };
+  const pendKey = () => 'yks_cloud_pending_' + cfg.name + '_' + S.uid;
+  const bakKey = () => 'yks_cloud_backup_' + cfg.name + '_' + S.uid;
+  const readPend = () => { try { const a = JSON.parse(localStorage.getItem(pendKey()) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (_) { return []; } };
+  const writePend = (a) => { try { if (a.length) localStorage.setItem(pendKey(), JSON.stringify(a.slice(-5000))); else localStorage.removeItem(pendKey()); } catch (_) {} };
+  const rowOf = (uid, x) => ({ user_id: uid, [cfg.keyCol]: x.key, data: x.rec, updated_at: new Date().toISOString() });
+  const rowSize = (r) => JSON.stringify(r.data).length;
+  const sameUser = (luid) => !!(currentUser && S.uid === luid && normTournamentId(currentUser.id) === luid);
+
+  async function fetchAll(uid) {
+    const out = [];
+    for (let a = 0; ; a += cfg.pageSize) {
+      const { data, error } = await sbClient.from(cfg.table).select(cfg.keyCol + ',data').eq('user_id', uid).order(cfg.keyCol, { ascending: true }).range(a, a + cfg.pageSize - 1);
+      if (error) throw error;
+      out.push(...(data || []));
+      if (!data || data.length < cfg.pageSize) break;
+    }
+    return out;
+  }
+
+  function reset() {
+    if (S.timer) clearTimeout(S.timer);
+    if (S.retry) clearTimeout(S.retry);
+    S.timer = null; S.retry = null; S.uid = ''; S.mode = ''; S.loading = false; S.known = new Set(); S.snap = new Map(); S.flushing = false; S.fails = 0; S.warned = false;
+  }
+  function attach() {
+    if (!currentUser || !currentUser.id) return;
+    reset();
+    S.uid = normTournamentId(currentUser.id);
+    S.known = new Set(cfg.getAll().map(x => x.key));
+  }
+
+  async function load() {
+    if (S.loading || S.mode || !currentUser || !S.uid) return;
+    const uid = currentUser.id, luid = S.uid, epoch = authEpoch;
+    if (normTournamentId(uid) !== luid) return;
+    const stale = () => epoch !== authEpoch || !sameUser(luid);
+    S.loading = true;
+    try {
+      let cloud;
+      try { cloud = await fetchAll(uid); } catch (_) { if (!stale()) S.mode = 'local'; return; }
+      if (stale()) return;
+
+      const pend = new Set(readPend());
+      const cmap = new Map();
+      cloud.forEach((r) => { const k = String(r[cfg.keyCol]); const rec = cfg.sanitize(k, r.data); if (rec) cmap.set(k, rec); });
+      const local = cfg.getAll();
+      const lmap = new Map(local.map(x => [x.key, x.rec]));
+      const merged = [], insertRows = [], updateRows = [], replaced = [];
+      local.forEach((x) => {
+        const c = cmap.get(x.key);
+        if (!c) { merged.push(x); insertRows.push(x); return; }
+        if (JSON.stringify(c) === JSON.stringify(x.rec)) { merged.push(x); return; }
+        if (cfg.localNewer(x.rec, c)) { merged.push(x); updateRows.push(x); }
+        else { merged.push({ key: x.key, rec: c }); replaced.push(x); }
+      });
+      cmap.forEach((rec, k) => { if (!lmap.has(k) && !pend.has(k)) merged.push({ key: k, rec }); });
+
+      // Cloud'dan gelen sürüm yerel kaydın yerini alacaksa, önce yerel sürümü yedekle
+      if (replaced.length) { try { localStorage.setItem(bakKey(), JSON.stringify({ at: Date.now(), items: replaced.slice(0, 200) })); } catch (_) {} }
+
+      let pushed = 0, failed = false;
+      try {
+        const ins = cloudChunks(insertRows.map(x => ({ x, row: rowOf(uid, x) })), (r) => rowSize(r.row), cfg.maxBytes, cfg.maxCount);
+        for (const ch of ins) {
+          const { error } = await sbClient.from(cfg.table).upsert(ch.map(r => r.row), { onConflict: 'user_id,' + cfg.keyCol, ignoreDuplicates: true });
+          if (error) throw error;
+          pushed += ch.length;
+        }
+        const upd = cloudChunks(updateRows.map(x => ({ x, row: rowOf(uid, x) })), (r) => rowSize(r.row), cfg.maxBytes, cfg.maxCount);
+        for (const ch of upd) {
+          const { error } = await sbClient.from(cfg.table).upsert(ch.map(r => r.row), { onConflict: 'user_id,' + cfg.keyCol });
+          if (error) throw error;
+        }
+      } catch (_) { failed = true; }
+      if (stale()) return;
+
+      // Yükleme sürerken kullanıcı bir şey değiştirdiyse onu ez(me)
+      const final = new Map(merged.map(x => [x.key, x]));
+      const cur = cfg.getAll(); const curKeys = new Set(cur.map(x => x.key));
+      cur.forEach((x) => { const before = lmap.get(x.key); if (!before || JSON.stringify(before) !== JSON.stringify(x.rec)) final.set(x.key, x); });
+      lmap.forEach((_, k) => { if (!curKeys.has(k)) final.delete(k); });
+      const finalArr = Array.from(final.values());
+      const changed = finalArr.length !== cur.length || finalArr.some(x => { const c = cur.find(y => y.key === x.key); return !c || JSON.stringify(c.rec) !== JSON.stringify(x.rec); });
+
+      cfg.apply(finalArr);
+      S.known = new Set(finalArr.map(x => x.key));
+      if (failed) {
+        S.mode = 'local';
+        toast(cfg.label + ' buluta aktarılamadı. Verilerin bu cihazda güvende; sonraki açılışta tekrar denenecek.', 'err');
+      } else {
+        S.mode = 'cloud';
+        S.snap = new Map(merged.map(x => [x.key, JSON.stringify(x.rec)]));
+        if (pushed > 0) toast(cfg.label + ': ' + pushed + ' kayıt buluta aktarıldı.', 'ok');
+        flush();
+      }
+      if (changed && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) renderApp();
+    } finally {
+      S.loading = false;
+    }
+  }
+
+  function schedule() { if (S.timer) clearTimeout(S.timer); S.timer = setTimeout(flush, 800); }
+
+  async function flush() {
+    if (S.mode !== 'cloud' || S.flushing || !currentUser) return;
+    const uid = currentUser.id, luid = S.uid;
+    if (!sameUser(luid)) return;
+    S.flushing = true;
+    let again = false;
+    try {
+      const rows = [];
+      cfg.getAll().forEach((x) => { const js = JSON.stringify(x.rec); if (S.snap.get(x.key) !== js) rows.push({ x, js, row: rowOf(uid, x) }); });
+      for (const ch of cloudChunks(rows, (r) => rowSize(r.row), cfg.maxBytes, cfg.maxCount)) {
+        if (!sameUser(luid)) return;
+        const { error } = await sbClient.from(cfg.table).upsert(ch.map(r => r.row), { onConflict: 'user_id,' + cfg.keyCol });
+        if (error) throw error;
+        ch.forEach(r => S.snap.set(r.x.key, r.js));
+      }
+      const pend = readPend();
+      for (let i = 0; i < pend.length; i += 100) {
+        if (!sameUser(luid)) return;
+        const ch = pend.slice(i, i + 100);
+        const { error } = await sbClient.from(cfg.table).delete().eq('user_id', uid).in(cfg.keyCol, ch);
+        if (error) throw error;
+        writePend(readPend().filter(k => !ch.includes(k)));
+      }
+      S.fails = 0;
+      again = cfg.getAll().some(x => S.snap.get(x.key) !== JSON.stringify(x.rec)) || readPend().length > 0;
+    } catch (_) {
+      S.fails++;
+      if (S.fails <= 5) S.retry = setTimeout(flush, Math.min(60000, 5000 * S.fails));
+      if (S.fails >= 2 && !S.warned) { S.warned = true; toast(cfg.label + ' buluta eşitlenemedi. Verilerin bu cihazda güvende; tekrar denenecek.', 'err'); }
+    } finally {
+      S.flushing = false;
+    }
+    if (again) schedule();
+  }
+
+  // Yerel kayıt yazıldıktan sonra çağrılır: silinenleri kaydeder, gönderimi planlar
+  function touch() {
+    if (!S.uid || !sameUser(S.uid)) return;
+    const keys = new Set(cfg.getAll().map(x => x.key));
+    const gone = []; S.known.forEach((k) => { if (!keys.has(k)) gone.push(k); });
+    let p = readPend(); let dirty = false;
+    gone.forEach((k) => { if (!p.includes(k)) { p.push(k); dirty = true; } });
+    const back = p.filter(k => keys.has(k)); if (back.length) { p = p.filter(k => !keys.has(k)); dirty = true; }
+    if (dirty) writePend(p);
+    S.known = keys;
+    if (S.mode === 'cloud') schedule();
+  }
+
+  return { attach, load, touch, reset, state: S };
+}
+
 function lessonsStorageKey(uid) {
   return 'yks_derslerim_v1_' + uid;
 }
 
+const lpSync = makeCloudSync({
+  name: 'lessons', table: 'lesson_progress', keyCol: 'topic_id', label: 'Derslerim ilerlemesi',
+  pageSize: 500, maxBytes: 900000, maxCount: 100,
+  getAll: () => Object.keys(lessonsProgress).map(k => ({ key: k, rec: lessonsProgress[k] })),
+  sanitize: (k, data) => (YKS_TOPIC_MAP[k] && isPlainObj(data)) ? sanitizeTopicRecord(data) : null,
+  localNewer: (a, b) => a.updatedAt > b.updatedAt,
+  apply: (arr) => {
+    const next = Object.create(null);
+    arr.forEach(x => { next[x.key] = x.rec; });
+    lessonsProgress = next;
+    try { localStorage.setItem(lessonsStorageKey(lpSync.state.uid), JSON.stringify(lessonsProgress)); } catch (_) {}
+  }
+});
+
 function resetLessonsState() {
+  try { lpSync.reset(); } catch (_) {}
   lessonsProgress = Object.create(null);
   lessonsLoadedUid = '';
   lessonsView = 'home';
@@ -5144,6 +5332,8 @@ function ensureLessonsLoaded() {
   } catch (_) {}
   lessonsProgress = next;
   lessonsLoadedUid = uid;
+  lpSync.attach();
+  lpSync.load();
   return true;
 }
 
@@ -5153,6 +5343,7 @@ function saveLessonsProgress() {
   if (!uid || lessonsLoadedUid !== uid) return false;
   try {
     localStorage.setItem(lessonsStorageKey(uid), JSON.stringify(lessonsProgress));
+    lpSync.touch();
     return true;
   } catch (_) {
     toast('Tarayıcı depolama alanı dolu olduğu için ilerleme kaydedilemedi.');
@@ -5676,7 +5867,20 @@ function sanitizeQbQuestion(raw) {
   return out;
 }
 
+const qbSync = makeCloudSync({
+  name: 'qbank', table: 'question_bank', keyCol: 'client_id', label: 'Soru Bankası',
+  pageSize: 100, maxBytes: 1200000, maxCount: 25,
+  getAll: () => qbQuestions.map(q => ({ key: q.id, rec: q })),
+  sanitize: (k, data) => isPlainObj(data) ? sanitizeQbQuestion(Object.assign({}, data, { id: k })) : null,
+  localNewer: (a, b) => a.updatedAt > b.updatedAt || (a.updatedAt === b.updatedAt && a.lastSolvedAt > b.lastSolvedAt),
+  apply: (arr) => {
+    qbQuestions = arr.map(x => x.rec);
+    try { localStorage.setItem(qbStorageKey(qbSync.state.uid), JSON.stringify(qbQuestions)); } catch (_) {}
+  }
+});
+
 function resetQBankState() {
+  try { qbSync.reset(); } catch (_) {}
   qbQuestions = [];
   qbLoadedUid = '';
   qbView = 'home';
@@ -5725,6 +5929,8 @@ function ensureQBankLoaded() {
   } catch (_) {}
   qbQuestions = list;
   qbLoadedUid = uid;
+  qbSync.attach();
+  qbSync.load();
   return true;
 }
 
@@ -5736,6 +5942,7 @@ function saveQBankQuestions(nextList) {
   try {
     localStorage.setItem(qbStorageKey(uid), JSON.stringify(dataToSave));
     if (Array.isArray(nextList)) qbQuestions = nextList;
+    qbSync.touch();
     return true;
   } catch (_) {
     toast('Tarayıcı depolama alanı dolu! Görsel boyutunu küçültün veya eski sorulardan görsel kaldırın.');
