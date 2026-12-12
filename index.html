@@ -532,6 +532,76 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .ys-rank{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:700}
 .ys-rank:last-child{border-bottom:none}
 @media(max-width:380px){.ys-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Akıllı Kartlar ===== */
+.fc-card-wrap{perspective:1000px;margin:0 20px 14px}
+.fc-card-3d{position:relative;min-height:220px;border-radius:20px;background:linear-gradient(155deg,rgba(26,43,76,.75),rgba(10,18,34,.96));border:1px solid rgba(255,122,0,.35);padding:20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:border-color .2s,transform .18s}
+.fc-card-3d:active{transform:scale(.99)}
+.fc-card-3d.back{border-color:rgba(255,215,0,.55);background:linear-gradient(155deg,rgba(255,122,0,.13),rgba(10,18,34,.96))}
+.fc-card-label{font-size:10px;font-weight:900;letter-spacing:.7px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.fc-card-body{font-size:16px;font-weight:800;line-height:1.55;color:#fff;margin:16px 0;white-space:pre-wrap;word-break:break-word;text-align:center}
+.fc-card-hint{font-size:11px;color:var(--mu);text-align:center;font-weight:600}
+.fc-rate-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 20px 16px}
+.fc-rate-btn{padding:11px 6px;border-radius:12px;border:1px solid var(--card-border);background:rgba(255,255,255,.04);color:#fff;font:800 11px var(--font);cursor:pointer;text-align:center}
+.fc-rate-btn small{display:block;font-size:9px;color:var(--mu);margin-top:3px;font-weight:700}
+.fc-rate-btn.again{border-color:rgba(255,92,108,.55);background:rgba(255,92,108,.12);color:#ffc4ca}
+.fc-rate-btn.hard{border-color:rgba(255,122,0,.55);background:rgba(255,122,0,.12)}
+.fc-rate-btn.good{border-color:rgba(53,212,154,.55);background:rgba(53,212,154,.12);color:var(--ok)}
+.fc-rate-btn.easy{border-color:rgba(255,215,0,.55);background:rgba(255,215,0,.12);color:var(--gold)}
+@media(max-width:400px){.fc-rate-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Çalışma Takvimi ===== */
+.cal-subtabs{display:flex;gap:8px;margin:0 20px 14px;background:rgba(255,255,255,.04);padding:5px;border-radius:14px;border:1px solid var(--card-border)}
+.cal-subtab{flex:1;text-align:center;padding:9px 6px;border-radius:10px;font-size:12px;font-weight:800;color:var(--mu);cursor:pointer}
+.cal-subtab.active{background:var(--or);color:#fff}
+.cal-week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 20px 14px}
+.cal-day-pill{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer}
+.cal-day-pill.sel{border-color:var(--or);background:rgba(255,122,0,.16)}
+.cal-day-pill.today{box-shadow:inset 0 0 0 1px rgba(255,215,0,.55)}
+.cal-day-pill small{display:block;font-size:9px;color:var(--mu);font-weight:800}
+.cal-day-pill b{display:block;font-size:14px;margin:2px 0;color:#fff}
+.cal-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--or)}
+.cal-dot.done{background:var(--ok)}
+.cal-month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 20px 14px}
+.cal-month-hdr{text-align:center;font-size:10px;font-weight:800;color:var(--mu);padding-bottom:4px}
+.cal-month-cell{min-height:54px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;padding:5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.cal-month-cell.empty{opacity:.25;cursor:default}
+.cal-month-cell.sel{border-color:var(--or);background:rgba(255,122,0,.14)}
+.cal-month-cell.today{box-shadow:inset 0 0 0 1px rgba(255,215,0,.55)}
+.cal-task-card{margin:0 20px 10px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:13px}
+.cal-task-card.done{border-color:rgba(53,212,154,.45);opacity:.88}
+.cal-task-card.postponed{border-color:rgba(255,215,0,.4)}
+.cal-task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cal-pri{font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.cal-pri.yuksek{background:rgba(255,92,108,.18);color:var(--no);border:1px solid rgba(255,92,108,.45)}
+.cal-pri.orta{background:rgba(255,122,0,.18);color:var(--or);border:1px solid rgba(255,122,0,.45)}
+.cal-pri.dusuk{background:rgba(53,212,154,.14);color:var(--ok);border:1px solid rgba(53,212,154,.4)}
+.cal-act-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cal-act-btn{padding:7px 10px;border-radius:9px;border:1px solid var(--card-border);background:rgba(255,255,255,.05);color:#fff;font:800 11px var(--font);cursor:pointer}
+.cal-act-btn.pri{background:var(--or);border-color:var(--or)}
+.cal-act-btn.ok{background:rgba(53,212,154,.16);border-color:rgba(53,212,154,.5);color:var(--ok)}
+.cal-act-btn.del{border-color:rgba(255,92,108,.5);color:var(--no)}
+
+/* ===== YKS Yapay Zekâ Koçu ===== */
+.cch-conn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;border:1px solid var(--card-border)}
+.cch-conn.ok{color:var(--ok);border-color:rgba(53,212,154,.45);background:rgba(53,212,154,.1)}
+.cch-conn.wait{color:var(--gold);border-color:rgba(255,215,0,.4);background:rgba(255,215,0,.08)}
+.cch-conn.missing,.cch-conn.err{color:#ff9e80;border-color:rgba(255,92,108,.45);background:rgba(255,92,108,.1)}
+.cch-quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px 12px}
+.cch-quick-btn{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:10px;color:#fff;font:700 11.5px var(--font);text-align:left;cursor:pointer;line-height:1.35}
+.cch-quick-btn:active{border-color:var(--or)}
+.cch-chat-list{margin:0 20px 12px;display:flex;flex-direction:column;gap:10px}
+.cch-msg{padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.55;max-width:92%;word-break:break-word}
+.cch-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--or),#e85d04);color:#fff;border-bottom-right-radius:4px}
+.cch-msg.assistant{align-self:flex-start;background:var(--card-bg);border:1px solid var(--card-border);color:#eef4ff;border-bottom-left-radius:4px}
+.cch-msg.error{align-self:stretch;max-width:100%;background:rgba(255,92,108,.1);border:1px solid rgba(255,92,108,.4);color:#ffd2d7}
+.cch-msg-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:var(--mu);font-weight:700}
+.cch-suggest-box{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;gap:8px}
+.cch-suggest-item{background:rgba(0,0,0,.3);border:1px solid rgba(255,215,0,.3);border-radius:12px;padding:10px}
+.cch-input-bar{display:flex;gap:8px;align-items:flex-end;margin:0 20px 18px}
+.cch-textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;background:#050B14;border:1px solid var(--card-border);border-radius:14px;padding:11px 13px;color:#fff;font:600 13px var(--font);outline:none}
+.cch-textarea:focus{border-color:var(--or)}
+.cch-notif-card{margin:0 20px 14px;background:linear-gradient(155deg,rgba(255,215,0,.1),rgba(10,18,34,.92));border:1px solid rgba(255,215,0,.38);border-radius:18px;padding:14px}
 </style>
 </head>
 <body>
@@ -873,6 +943,9 @@ function stopAllTimersAndChat() {
   if (typeof resetQBankState === 'function') resetQBankState();
   if (typeof resetDenemeState === 'function') resetDenemeState();
   if (typeof resetYsState === 'function') resetYsState();
+  if (typeof resetSmartCardsState === 'function') resetSmartCardsState();
+  if (typeof resetCalState === 'function') resetCalState();
+  if (typeof resetCoachState === 'function') resetCoachState();
   currentClan = null;
   currentClanMemberCount = null;
   currentClanMemberCountId = null;
@@ -956,6 +1029,9 @@ function renderApp() {
   if (activeTab === "duels" && duelView === "home" && !dActiveChecked) checkActiveDuel();
 
   const content = activeTab === "deneme" ? renderDenemePage() :
+                  activeTab === "smartcards" ? renderSmartCardsPage() :
+                  activeTab === "calendar" ? renderCalendarPage() :
+                  activeTab === "coach" ? renderCoachPage() :
                   activeTab === "home" ? renderHomePage() :
                   activeTab === "study" ? renderStudyHub() :
                   activeTab === "compete" ? renderCompeteHub() :
@@ -973,7 +1049,7 @@ function renderApp() {
       <div class="header-logo"><span>YKS</span> ARENA</div>
       <div class="header-actions">
         ${activeTab === "profile" ? `
-          <div class="icon-btn" onclick="toast('Bildirimleriniz yok.')">${ICO.bell}</div>
+          <div class="icon-btn" onclick="openCoachTab('notifications')">${ICO.bell}</div>
           <div class="icon-btn" onclick="activeTab='settings';renderApp()">${ICO.gear}</div>
         ` : `<button onclick="headerSignOut()" style="background:transparent;border:1px solid #FF3D00;color:#FF3D00;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">Çıkış</button>`}
       </div>
@@ -4872,6 +4948,9 @@ function toggleTopicFlag(topicId, field) {
   const patch = { [field]: nextVal };
   if (field === 'completed' && nextVal && !cur.studied) patch.studied = true;
   updateTopicProgress(topicId, patch);
+  if (field === 'completed' && nextVal && typeof calSyncTopicCompletion === 'function') {
+    calSyncTopicCompletion(topicId, true);
+  }
   renderApp();
 }
 
@@ -5187,6 +5266,10 @@ function renderLessonTopicDetail(topicId) {
         <button class="qb-mini-btn pri" style="flex:1;min-height:42px;" onclick="openQBankAdd('${subj.exam}','${subj.id}','${topic.id}')">➕ Bu Konuya Soru Ekle</button>
         ${b.added > 0 ? `<button class="qb-mini-btn" style="flex:1;min-height:42px;" onclick="openQBankSolveForTopic('${topic.id}')">▶ Soruları Çöz (${b.added})</button>` : ''}
         ${b.wrongActive > 0 ? `<button class="qb-mini-btn del" style="min-height:42px;" onclick="openQBankSolveForTopic('${topic.id}','wrong')">❌ Yanlışlar (${b.wrongActive})</button>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="qb-mini-btn" style="flex:1;min-height:40px;" onclick="openSmartCardsAdd('${subj.exam}','${subj.id}','${topic.id}')">🃏 Akıllı Kart Ekle</button>
+        <button class="qb-mini-btn" style="flex:1;min-height:40px;" onclick="openCalendarAdd('${subj.exam}','${subj.id}','${topic.id}')">📅 Takvime Görev Ekle</button>
       </div>
     </div>
 
@@ -6280,10 +6363,7 @@ const ICN = {
 function soon(label) { toast(label + ' yakında eklenecek.'); }
 function openDrawer() { const d = $('drw'), o = $('drw-ov'); if (d) d.classList.add('open'); if (o) o.classList.add('open'); }
 function closeDrawer() { const d = $('drw'), o = $('drw-ov'); if (d) d.classList.remove('open'); if (o) o.classList.remove('open'); }
-function goCoach() {
-  activeTab = 'home'; renderApp();
-  setTimeout(() => { const e = $('hm-coach'); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
-}
+function goCoach() { openCoachTab('chat'); }
 function goWrongBook() { openQBankTab('', '', '', 'wrong'); }
 
 // Yan menü içeriği: [ikon, etiket, eylem, yakında?]
@@ -6293,17 +6373,17 @@ const DRAWER_MENU = [
     [ICN.list, 'Soru Bankası', 'openQBankTab()'],
     [ICN.chart, 'Deneme Sonuçları', 'openDeneme()'],
     [ICN.alert, 'Yanlışlar Defteri', 'goWrongBook()'],
-    [ICN.cards, 'Akıllı Kartlar', '', 1]
+    [ICN.cards, 'Akıllı Kartlar', 'openSmartCardsTab()']
   ]],
   ['Planlama ve Gelişim', [
-    [ICN.target, 'Hedeflerim', '', 1],
-    [ICN.cal, 'Çalışma Takvimi', '', 1],
-    [ICN.chart, 'Gelişim Analizi', '', 1],
-    [ICN.cap, 'Üniversite Hedefim', '', 1],
-    [ICN.clock, 'Çalışma Geçmişim', '', 1]
+    [ICN.target, 'Hedeflerim', "openCoachTab('notifications')"],
+    [ICN.cal, 'Çalışma Takvimi', "openCalendarTab('day')"],
+    [ICN.chart, 'Gelişim Analizi', 'openDeneme()'],
+    [ICN.cap, 'Üniversite Hedefim', "openCoachTab('notifications')"],
+    [ICN.clock, 'Çalışma Geçmişim', "openCalendarTab('history')"]
   ]],
   ['Yapay Zekâ', [
-    [ICN.bot, 'YKS Yapay Zekâ Koçu', 'goCoach()', 1]
+    [ICN.bot, 'YKS Yapay Zekâ Koçu', "openCoachTab('chat')"]
   ]],
   ['Sosyal ve Rekabet', [
     [ICN.users, 'Çalışma Odaları', '', 1],
@@ -6332,7 +6412,7 @@ function renderNav() {
   return `<div class="bottom-nav">
     <div class="nav-item ${on('home')}" onclick="activeTab='home';renderApp()">${ICO.home}<span>Ana Sayfa</span></div>
     <div class="nav-item ${on('lessons')}" onclick="openLessonsTab()">${ICO.lessons}<span>Dersler</span></div>
-    <div class="nav-item ${on('study', 'qbank', 'deneme')}" onclick="activeTab='study';renderApp()">${ICN.target}<span>Çalışma</span></div>
+    <div class="nav-item ${on('study', 'qbank', 'deneme', 'smartcards', 'calendar', 'coach')}" onclick="activeTab='study';renderApp()">${ICN.target}<span>Çalışma</span></div>
     <div class="nav-item ${on('compete', 'duels', 'leagues', 'clan')}" onclick="activeTab='compete';renderApp()">${ICO.trophy}<span>Rekabet</span></div>
     <div class="nav-item ${on('profile', 'settings')}" onclick="activeTab='profile';renderApp()">${ICO.user}<span>Profil</span></div>
   </div>`;
@@ -6381,29 +6461,33 @@ function loadPlan() {
   } catch (_) { return []; }
 }
 function savePlan(a) { try { localStorage.setItem(planKey(), JSON.stringify(a)); } catch (_) { toast('Plan kaydedilemedi: depolama alanı dolu.'); } }
-function addPlanTask() {
+async function addPlanTask() {
   const el = $('hm-task'); const v = el ? el.value.trim() : '';
   if (!v) return toast('Önce görev metnini yaz.');
-  const a = loadPlan();
-  if (a.length >= 30) return toast('Bir güne en fazla 30 görev eklenebilir.');
-  a.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: v.slice(0, 120), done: false });
-  savePlan(a); renderApp();
+  el.value = '';
+  const res = await calStoreTask({ title: v.slice(0, 120), date: calTodayStr(), exam: 'GENEL', estimatedMinutes: 30, priority: 'orta', status: 'todo' }, null, false);
+  if (res.error) return toast(res.error);
+  renderApp();
 }
-function togglePlanTask(id) { const a = loadPlan(); const t = a.find(x => x.id === id); if (t) { t.done = !t.done; savePlan(a); renderApp(); } }
-function deletePlanTask(id) { savePlan(loadPlan().filter(x => x.id !== id)); renderApp(); }
-function coachSend() {
-  const el = $('hm-msg'); const v = el ? el.value.trim() : '';
-  if (!v) return toast('Önce bir mesaj yaz.');
-  toast('Yapay zekâ koçu henüz bağlı değil; mesajın gönderilmedi.');
+function togglePlanTask(id) {
+  const t = calTasks.find(x => x.id === id);
+  if (t) return calSetTaskStatus(id, t.status === 'done' ? 'todo' : 'done');
+  const a = loadPlan(); const lt = a.find(x => x.id === id);
+  if (lt) { lt.done = !lt.done; savePlan(a); renderApp(); }
 }
-
+function deletePlanTask(id) {
+  if (calTasks.some(x => x.id === id)) return calDeleteTask(id);
+  savePlan(loadPlan().filter(x => x.id !== id)); renderApp();
+}
+function coachSend() { return coachSendFromHome(); }
 
 // --- Koç mesajları (gerçek çalışma durumuna göre) ---
 let coachIdx = 0;
 function coachMsgs() {
   const name = (currentProfile && currentProfile.display_name) || 'Oyuncu';
   const out = [{ t: `Hoş geldin, ${name}!`, m: 'Bugün hedeflerimize bir adım daha yaklaşalım.' }];
-  const plan = loadPlan(), pend = plan.filter(t => !t.done).length;
+  const daySt = typeof calDayStats === 'function' ? calDayStats(calTodayStr()) : { total: 0, done: 0 };
+  const pend = Math.max(0, daySt.total - daySt.done);
   const last = lastWorkedTopic();
   if (last) {
     const e = YKS_TOPIC_MAP[last], k = dayKey(new Date(getTopicProgress(last).updatedAt));
@@ -6413,9 +6497,10 @@ function coachMsgs() {
     else out.push({ t: 'Kaldığın yer', m: `Son çalıştığın konu ${e.topic.title}. İstersen oradan devam edebilirsin.` });
   }
   { const dc = ysDueCounts(); if (dc.due > 0) out.push({ t: 'Tekrar zamanı', m: `Bugün tekrar etmen gereken ${dc.due} soru var${dc.overdue ? ` (${dc.overdue} tanesi gecikmiş)` : ''}.` }); }
-  if (plan.length && pend) out.push({ t: 'Bugünkü hedefler', m: `Bugünkü hedeflerini tamamlamaya hazır mısın? ${pend} görev seni bekliyor.` });
-  else if (plan.length) out.push({ t: 'Harika!', m: 'Bugünkü görevlerinin hepsini tamamladın.' });
-  else out.push({ t: 'Bugünkü plan', m: 'Bugün için henüz görev eklemedin. Planına ilk görevi ekleyerek başlayabilirsin.' });
+  { const fc = typeof fcStatsSummary === 'function' ? fcStatsSummary('') : { due: 0 }; if (fc.due > 0) out.push({ t: 'Akıllı Kartlar', m: `Bugün tekrar zamanı gelen ${fc.due} akıllı kartın var.` }); }
+  if (daySt.total && pend) out.push({ t: 'Bugünkü hedefler', m: `Bugünkü çalışma takviminde ${pend} görev seni bekliyor.` });
+  else if (daySt.total) out.push({ t: 'Harika!', m: 'Bugünkü takvim görevlerinin hepsini tamamladın.' });
+  else out.push({ t: 'Bugünkü plan', m: 'Bugün için henüz görev eklemedin. Takvimine ilk görevi ekleyerek başlayabilirsin.' });
   return out;
 }
 function coachBubbleHtml() {
@@ -6439,19 +6524,31 @@ function saveQGoal() {
   closeModal(); renderApp();
 }
 
+function fcHomeCard() {
+  const fc = fcStatsSummary('');
+  const body = fc.total === 0
+    ? `<div class="hm-empty">Henüz akıllı kart oluşturmadın. Önemli formül ve kavramları kartlara ekleyip aralıklı tekrarla pekiştir.</div><div class="hm-btns"><button class="hm-btn fill" onclick="openSmartCardsAdd()">Kart Ekle</button><button class="hm-btn" onclick="openSmartCardsTab()">Akıllı Kartlar</button></div>`
+    : `<div class="hm-stats" style="grid-template-columns:repeat(3,1fr)"><div class="hm-stat"><small>Bugün tekrar</small><b style="color:var(--or)">${fc.due}</b></div><div class="hm-stat"><small>Öğrenilen</small><b style="color:var(--ok)">${fc.learned}</b></div><div class="hm-stat"><small>Toplam</small><b>${fc.total}</b></div></div>
+       <div class="hm-btns"><button class="hm-btn fill" onclick="${fc.due ? `fcStartStudy('due')` : `openSmartCardsTab()`}">${fc.due ? 'Kartları Çalış' : 'Kartlara Git'}</button><button class="hm-btn" onclick="openSmartCardsAdd()">Yeni Kart</button></div>`;
+  return `<div class="hm-card"><div class="hm-h">Akıllı Kartlar <span onclick="openSmartCardsTab()" style="cursor:pointer">Tümü ></span></div>${body}</div>`;
+}
+
 function renderHomePage() {
-  ensureLessonsLoaded(); ensureQBankLoaded();
+  ensureLessonsLoaded(); ensureQBankLoaded(); calEnsureLoaded(); ensureSmartCardsLoaded(); coachEnsureSettingsLoaded();
   const name = (currentProfile && currentProfile.display_name) || 'Oyuncu';
   const today = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const days = Math.max(0, Math.round((YKS_EXAM_DATE - t0) / 86400000));
   const st = calcOverallLessonStats();
   const streak = calcStreak();
-  const plan = loadPlan(), doneN = plan.filter(t => t.done).length;
-  const pct = plan.length ? Math.round(doneN / plan.length * 100) : 0;
+  const todayStr = calTodayStr();
+  const calSt = calDayStats(todayStr);
+  const doneN = calSt.done;
+  const pct = calSt.pct;
   const lastId = lastWorkedTopic();
   const sug = dailySuggestion();
   const qg = getQGoal(), qs = todaySolved();
+  const signals = coachComputeProactiveSignals();
   const img = /^(https:\/\/|data:image\/)/.test(COACH_IMAGE_URL)
     ? `<img src="${COACH_IMAGE_URL}" alt="YKS Koçu">`
     : `<svg viewBox="0 0 100 120"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A00"/><stop offset="1" stop-color="#1A2B4C"/></linearGradient></defs><circle cx="50" cy="42" r="22" fill="url(#cg)" opacity=".55"/><path d="M8 120c0-26 18-40 42-40s42 14 42 40z" fill="url(#cg)" opacity=".55"/></svg><small>Koç görseli eklenecek</small>`;
@@ -6470,15 +6567,18 @@ function renderHomePage() {
       <div class="hm-btns"><button class="hm-btn fill" onclick="openLessonsTab()">Derslerime Git</button></div>`;
   }
 
-  const tasks = plan.map(t => `<div class="hm-task ${t.done ? 'done' : ''}">
+  const tasks = calSt.list.map(t => `<div class="hm-task ${t.status === 'done' ? 'done' : ''}">
       <button class="hm-chk" onclick="togglePlanTask('${t.id}')" aria-label="Görevi tamamla">${ICN.check}</button>
-      <span class="tx">${esc(t.text)}</span>
+      <span class="tx">${esc(t.title)} <small style="color:var(--mu);font-size:10px;">· ${t.estimatedMinutes} dk</small></span>
       <button class="hm-x" onclick="deletePlanTask('${t.id}')" aria-label="Görevi sil">${ICN.trash}</button></div>`).join('');
 
   const quick = [
-    [ICN.book, 'Derslerim', 'openLessonsTab()'], [ICN.list, 'Soru Bankası', 'openQBankTab()'],
-    [ICN.chart, 'Deneme Sonuçları', 'openDeneme()'], [ICN.alert, 'Yanlışlar Defteri', 'goWrongBook()'],
-    [ICN.clock, 'Kronometre', '', 1], [ICN.target, 'Hedeflerim', '', 1]
+    [ICN.book, 'Derslerim', 'openLessonsTab()'],
+    [ICN.list, 'Soru Bankası', 'openQBankTab()'],
+    [ICN.chart, 'Deneme Sonuçları', 'openDeneme()'],
+    [ICN.cards, 'Akıllı Kartlar', 'openSmartCardsTab()'],
+    [ICN.cal, 'Çalışma Takvimi', "openCalendarTab('day')"],
+    [ICN.bot, 'YKS Koçu', "openCoachTab('chat')"]
   ].map(([ico, label, act, isSoon]) => `<div class="hm-q" onclick="${isSoon ? `soon('${label}')` : act}">${ico}${label}${isSoon ? '<span class="soon">Yakında</span>' : ''}</div>`).join('');
 
   return `<div class="hm">
@@ -6486,29 +6586,30 @@ function renderHomePage() {
       <div class="icon-btn" onclick="openDrawer()" aria-label="Menü">${ICN.menu}</div>
       <div class="hm-av" onclick="activeTab='profile';renderApp()">${avatarHtml(46)}</div>
       <div class="hm-hi"><h1>Hoş geldin, ${esc(name)}!</h1><p>${today}</p></div>
-      <div class="icon-btn" onclick="toast('Henüz bildirimin yok.')" aria-label="Bildirimler">${ICO.bell}</div>
+      <div class="icon-btn" style="position:relative;" onclick="openCoachTab('notifications')" aria-label="Bildirimler">${ICO.bell}${signals.length ? `<span style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--gold);"></span>` : ''}</div>
     </div>
     <div class="hm-cd"><div><b>${days}</b> <span style="font-weight:800">gün kaldı</span><small>YKS 2027 · TYT 19 Haziran 2027</small></div>${ICN.cap.replace('<svg', '<svg style="width:34px;height:34px;color:var(--or)"')}</div>
 
     <div class="hm-lv"><div><span>Seviye ${(currentProfile && currentProfile.level) || 1}</span><span style="color:var(--gold)">${((currentProfile && currentProfile.xp) || 0) % xpPer} / ${xpPer} XP</span></div><div class="hm-bar"><div style="width:${Math.min(100, Math.round(((((currentProfile && currentProfile.xp) || 0) % xpPer) / xpPer) * 100))}%"></div></div></div>
 
     <div class="hm-card" id="hm-coach">
-      <div class="hm-coach"><div class="hm-cimg">${img}</div>
+      <div class="hm-coach"><div class="hm-cimg" onclick="openCoachTab('chat')" style="cursor:pointer;">${img}</div>
         <div class="hm-cside"><div class="hm-bubble" id="hm-bubble" onclick="coachNext()">${coachBubbleHtml()}</div></div></div>
-      <div class="hm-row"><input class="hm-in" id="hm-msg" placeholder="Koçuna bir mesaj yaz..." maxlength="300" onkeydown="if(event.key==='Enter')coachSend()"><button class="hm-send" onclick="coachSend()" aria-label="Gönder">${ICO.send}</button></div>
-      <div class="hm-note">Yapay zekâ bağlantısı henüz yok; mesajlar şu an gönderilemez.</div>
+      <div class="hm-row"><input class="hm-in" id="hm-msg" placeholder="YKS Koçuna gerçek soru sor..." maxlength="300" onkeydown="if(event.key==='Enter')coachSendFromHome()"><button class="hm-send" onclick="coachSendFromHome()" aria-label="Gönder">${ICO.send}</button></div>
+      <div class="hm-note">${coachHomeStatusLine()}</div>
       <div class="hm-sug"><b style="color:var(--gold)">Günlük çalışma önerisi</b><br>${sug ? esc(sug.text) : 'Öneri üretmek için yeterli çalışma verisi yok. Derslerim ve Soru Bankası kullandıkça burada kişisel öneri göreceksin.'}</div>
-      <div class="hm-btns"><button class="hm-btn" onclick="soon('Hedeflerim')">Hedeflerime Git</button><button class="hm-btn fill" onclick="openLessonsTab()">Derslerime Git</button></div>
+      <div class="hm-btns"><button class="hm-btn" onclick="openCoachTab('chat')">Koç Sohbeti</button><button class="hm-btn fill" onclick="openCoachTab('notifications')">Hedef &amp; Takip</button></div>
     </div>
 
     <div class="hm-card">
-      <div class="hm-h">Bugünkü Planım <span>${doneN}/${plan.length} tamamlandı</span></div>
+      <div class="hm-h">Bugünkü Planım <span onclick="openCalendarTab('day')" style="cursor:pointer">${doneN}/${calSt.total} tamamlandı · Takvim ></span></div>
       <div class="hm-bar"><div style="width:${pct}%"></div></div>
       ${tasks || '<div class="hm-empty">Bugün için görev eklemedin.<br>Ders, konu veya soru hedefini yazarak başla.</div>'}
       <div class="hm-row"><input class="hm-in" id="hm-task" placeholder="Örn: Matematik - Üslü Sayılar, 40 soru" maxlength="120" onkeydown="if(event.key==='Enter')addPlanTask()"><button class="hm-send" onclick="addPlanTask()" aria-label="Görev ekle" style="font-size:22px;font-weight:800">+</button></div>
     </div>
 
     ${ysHomeCard()}
+    ${fcHomeCard()}
     <div class="hm-card">
       <div class="hm-h">Günlük Soru Hedefi <span onclick="editQGoal()" style="cursor:pointer">${qg ? 'Düzenle >' : 'Belirle >'}</span></div>
       ${qg ? `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px"><span>Bugün çözülen: ${qs}</span><span style="color:var(--gold)">Hedef: ${qg}</span></div><div class="hm-bar"><div style="width:${Math.min(100, Math.round(qs / qg * 100))}%"></div></div><div class="hm-note">${qs >= qg ? 'Günlük hedefini tamamladın!' : (qg - qs) + ' soru kaldı'} · Soru Bankası'ndaki çözümlerin sayılır.</div>` : `<div class="hm-empty">Henüz günlük soru hedefi belirlemedin.<br>Bugün Soru Bankası'nda kaç soru çözeceğini seç.</div><div class="hm-btns"><button class="hm-btn fill" onclick="editQGoal()">Hedef Belirle</button></div>`}
@@ -6519,7 +6620,7 @@ function renderHomePage() {
     <div class="hm-card">
       <div class="hm-h">Gelişim Özeti <span onclick="openLessonsTab()" style="cursor:pointer">Detay ></span></div>
       <div class="hm-stats">
-        <div class="hm-stat" onclick="soon('Çalışma süresi takibi')">${ICN.clock}<b>—</b><small>Toplam çalışma süresi <span class="soon">Yakında</span></small></div>
+        <div class="hm-stat" onclick="openCalendarTab('history')" style="cursor:pointer">${ICN.clock}<b>${calSt.doneMin} <small style="display:inline">dk</small></b><small>Bugün tamamlanan süre</small></div>
         <div class="hm-stat">${ICN.list}<b>${st.solved}</b><small>Çözülen soru</small></div>
         <div class="hm-stat">${ICN.check}<b style="color:var(--ok)">${st.correct}</b><small>Doğru</small></div>
         <div class="hm-stat">${ICN.close}<b style="color:var(--no)">${st.wrong}</b><small>Yanlış</small></div>
@@ -6543,10 +6644,11 @@ function renderStudyHub() {
     [ICN.list, 'Soru Bankası', 'Kendi sorularını ekle ve çöz', 'openQBankTab()'],
     [ICN.alert, 'Yanlışlar Defteri', 'Yanlış yaptığın soruları tekrar et', 'goWrongBook()'],
     [ICN.chart, 'Deneme Sonuçları', 'Netlerini kaydet, gelişimini izle', 'openDeneme()'],
-    [ICN.cards, 'Akıllı Kartlar', '', '', 1],
+    [ICN.cards, 'Akıllı Kartlar', 'Aralıklı tekrar bilgi kartların', 'openSmartCardsTab()'],
+    [ICN.cal, 'Çalışma Takvimi', 'Günlük, haftalık ve aylık planın', "openCalendarTab('day')"],
+    [ICN.bot, 'YKS Yapay Zekâ Koçu', 'Gerçek verilerinle kişisel koçluk', "openCoachTab('chat')"],
+    [ICN.target, 'Hedeflerim', 'Üniversite ve günlük çalışma hedeflerin', "openCoachTab('notifications')"],
     [ICN.clock, 'Kronometre', '', '', 1],
-    [ICN.target, 'Hedeflerim', '', '', 1],
-    [ICN.cal, 'Çalışma Takvimi', '', '', 1],
     [ICN.users, 'Çalışma Odaları', '', '', 1]
   ]) + `</div>`;
 }
@@ -7239,6 +7341,2090 @@ function renderYsHistory() {
     <div class="dn-banner">Test geçmişi bu cihazın tarayıcısında saklanır; başka cihazda görünmez.</div>` +
     (list.length ? list.map(t => `<div class="dn-item" style="cursor:default"><div class="dn-item-h"><div><b>${esc(t.scope || 'Mini test')}</b><small>${new Date(t.t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${t.total} soru</small></div><div class="dn-bignet">${dnFmt(t.net)} <small>net</small></div></div><div class="dn-dyb"><span style="color:var(--ok)">D ${t.c}</span><span style="color:var(--no)">Y ${t.w}</span><span style="color:var(--mu)">B ${t.b}</span></div></div>`).join('')
       : `<div class="ls-detail-card" style="text-align:center"><p style="color:var(--mu);font-size:12px;line-height:1.6">Henüz mini test çözmedin.</p><button class="btn-primary" onclick="ysOpenTestSetup()">Mini Test Oluştur</button></div>`);
+}
+
+// ===== AKILLI KARTLAR (SPACED REPETITION) =====
+const FC_TABLE = 'smart_cards';
+let fcCards = [], fcLoadedUid = '', fcMode = '', fcLoading = false;
+let fcView = 'home', fcExam = 'TYT', fcFilterSubj = '', fcFilterTopic = '', fcFilterMode = 'all';
+let fcDraft = null, fcQueue = [], fcQueueIdx = 0, fcFlipped = false, fcQueueTitle = '', fcQueueStats = { total: 0, reviewed: 0, again: 0, hard: 0, good: 0, easy: 0 };
+
+function resetSmartCardsState() {
+  fcCards = []; fcLoadedUid = ''; fcMode = ''; fcLoading = false;
+  fcView = 'home'; fcExam = 'TYT'; fcFilterSubj = ''; fcFilterTopic = ''; fcFilterMode = 'all';
+  fcDraft = null; fcQueue = []; fcQueueIdx = 0; fcFlipped = false; fcQueueTitle = '';
+  fcQueueStats = { total: 0, reviewed: 0, again: 0, hard: 0, good: 0, easy: 0 };
+}
+
+function fcLocalKey(uid) { return 'yks_smartcards_v1_' + uid; }
+
+function fcSanitizeCard(raw, forcedId) {
+  if (!isPlainObj(raw)) return null;
+  const tid = String(raw.topicId || '');
+  const tEntry = YKS_TOPIC_MAP[tid];
+  const exam = tEntry ? tEntry.subj.exam : (raw.exam === 'AYT' ? 'AYT' : 'TYT');
+  let subjectId = tEntry ? tEntry.subj.id : String(raw.subjectId || '');
+  if (!YKS_SUBJECT_MAP[subjectId] || YKS_SUBJECT_MAP[subjectId].exam !== exam) {
+    subjectId = (YKS_CURRICULUM[exam] && YKS_CURRICULUM[exam][0]) ? YKS_CURRICULUM[exam][0].id : '';
+  }
+  const front = String(raw.front || '').trim().slice(0, 1200);
+  const back = String(raw.back || '').trim().slice(0, 2000);
+  if (!front || !back) return null;
+  const status = ['new', 'learning', 'learned'].includes(raw.status) ? raw.status : 'new';
+  const difficulty = ['kolay', 'orta', 'zor'].includes(raw.difficulty) ? raw.difficulty : 'orta';
+  const id = String(forcedId || raw.id || ('fc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64);
+  const nonNegInt = (v) => {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 999999) : 0;
+  };
+  return {
+    id,
+    exam,
+    subjectId,
+    topicId: tEntry ? tid : '',
+    front,
+    back,
+    hint: String(raw.hint || '').trim().slice(0, 400),
+    source: String(raw.source || '').trim().slice(0, 80),
+    difficulty,
+    status,
+    hard: !!raw.hard,
+    reviewCount: nonNegInt(raw.reviewCount),
+    streak: nonNegInt(raw.streak),
+    intervalDays: Math.max(0, Math.min(365, Number(raw.intervalDays) || 0)),
+    easeFactor: Math.max(1.3, Math.min(3.0, Number(raw.easeFactor) || 2.5)),
+    nextReviewAt: Number(raw.nextReviewAt) || 0,
+    lastReviewedAt: Number(raw.lastReviewedAt) || 0,
+    createdAt: Number(raw.createdAt) || Date.now(),
+    updatedAt: Number(raw.updatedAt) || Date.now()
+  };
+}
+
+function fcReadLocal(uid) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(fcLocalKey(uid)) || '[]');
+    return Array.isArray(arr) ? arr.map(c => fcSanitizeCard(c)).filter(Boolean) : [];
+  } catch (_) { return []; }
+}
+
+function fcWriteLocal(uid, list) {
+  try {
+    localStorage.setItem(fcLocalKey(uid), JSON.stringify(list));
+    return true;
+  } catch (_) {
+    toast('Tarayıcı depolama alanı dolu olduğu için kart kaydedilemedi.');
+    return false;
+  }
+}
+
+function ensureSmartCardsLoaded() {
+  if (!currentUser || !currentUser.id) {
+    fcCards = []; fcLoadedUid = ''; return false;
+  }
+  const uid = normTournamentId(currentUser.id);
+  if (!uid) return false;
+  if (fcLoadedUid === uid) return true;
+  fcCards = fcReadLocal(uid);
+  fcLoadedUid = uid;
+  if (!fcMode) fcSyncCloudLoad();
+  return true;
+}
+
+async function fcSyncCloudLoad() {
+  if (!currentUser || fcLoading) return;
+  const uid = currentUser.id, epoch = authEpoch;
+  fcLoading = true;
+  try {
+    const { data, error } = await sbClient.from(FC_TABLE).select('id,data,created_at').eq('user_id', uid).order('created_at', { ascending: true });
+    if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+    if (error) {
+      fcMode = 'local';
+    } else {
+      fcMode = 'cloud';
+      fcCards = (data || []).map(r => fcSanitizeCard(r.data, r.id)).filter(Boolean);
+      fcLoadedUid = normTournamentId(uid);
+      fcWriteLocal(fcLoadedUid, fcCards);
+      if (activeTab === 'smartcards' || activeTab === 'home') renderApp();
+    }
+  } catch (_) {
+    fcMode = 'local';
+  } finally {
+    fcLoading = false;
+  }
+}
+
+async function fcPersistCard(card, isNew) {
+  if (!ensureSmartCardsLoaded()) return { error: 'Oturum açık değil.' };
+  const uid = currentUser.id;
+  const luid = normTournamentId(uid);
+  if (fcMode === 'cloud') {
+    try {
+      if (isNew) {
+        const { data, error } = await sbClient.from(FC_TABLE).insert({ user_id: uid, data: card }).select('id,data').single();
+        if (!error && data) {
+          const saved = fcSanitizeCard(data.data, data.id) || card;
+          fcCards.unshift(saved);
+          fcWriteLocal(luid, fcCards);
+          return { card: saved };
+        }
+        if (error && !dnTableMissing(error)) return { error: error.message };
+        fcMode = 'local';
+      } else {
+        const { data, error } = await sbClient.from(FC_TABLE).update({ data: card }).eq('id', card.id).eq('user_id', uid).select('id');
+        if (!error && data && data.length) {
+          const idx = fcCards.findIndex(x => x.id === card.id);
+          if (idx >= 0) fcCards[idx] = card;
+          fcWriteLocal(luid, fcCards);
+          return { card };
+        }
+        if (error && !dnTableMissing(error)) return { error: error.message };
+        fcMode = 'local';
+      }
+    } catch (_) { fcMode = 'local'; }
+  }
+  const next = fcCards.slice();
+  if (isNew) next.unshift(card);
+  else {
+    const idx = next.findIndex(x => x.id === card.id);
+    if (idx >= 0) next[idx] = card; else next.unshift(card);
+  }
+  if (!fcWriteLocal(luid, next)) return { error: 'Kayıt başarısız.' };
+  fcCards = next;
+  return { card };
+}
+
+async function fcDeleteCardById(id) {
+  if (!ensureSmartCardsLoaded()) return;
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  if (fcMode === 'cloud') {
+    try {
+      const { error } = await sbClient.from(FC_TABLE).delete().eq('id', id).eq('user_id', uid);
+      if (error && !dnTableMissing(error)) return toast('Kart silinemedi: ' + error.message);
+    } catch (_) {}
+  }
+  fcCards = fcCards.filter(c => c.id !== id);
+  fcWriteLocal(luid, fcCards);
+  closeModal();
+  toast('Akıllı kart silindi.');
+  renderApp();
+}
+
+function fcIsDue(c, now) {
+  const t = now || Date.now();
+  if (c.status === 'new') return false;
+  return c.nextReviewAt > 0 && c.nextReviewAt <= t;
+}
+
+function fcStatsSummary(examFilter) {
+  ensureSmartCardsLoaded();
+  const now = Date.now();
+  let total = 0, learned = 0, due = 0, hard = 0, totalReviews = 0, newCount = 0, tytTotal = 0, aytTotal = 0;
+  for (const c of fcCards) {
+    if (c.exam === 'TYT') tytTotal++;
+    else if (c.exam === 'AYT') aytTotal++;
+    if (examFilter && c.exam !== examFilter) continue;
+    total++;
+    totalReviews += c.reviewCount;
+    if (c.status === 'learned') learned++;
+    if (c.status === 'new') newCount++;
+    if (c.hard) hard++;
+    if (fcIsDue(c, now)) due++;
+  }
+  return { total, learned, due, hard, totalReviews, newCount, tytTotal, aytTotal };
+}
+
+function fcFilteredCards() {
+  ensureSmartCardsLoaded();
+  const now = Date.now();
+  return fcCards.filter(c => {
+    if (c.exam !== fcExam) return false;
+    if (fcFilterSubj && c.subjectId !== fcFilterSubj) return false;
+    if (fcFilterTopic && c.topicId !== fcFilterTopic) return false;
+    if (fcFilterMode === 'due' && !fcIsDue(c, now)) return false;
+    if (fcFilterMode === 'new' && c.status !== 'new') return false;
+    if (fcFilterMode === 'hard' && !c.hard) return false;
+    if (fcFilterMode === 'learned' && c.status !== 'learned') return false;
+    return true;
+  });
+}
+
+function openSmartCardsTab(examOpt, subjOpt, topicOpt) {
+  ensureSmartCardsLoaded();
+  activeTab = 'smartcards';
+  fcView = 'home';
+  if (topicOpt && YKS_TOPIC_MAP[topicOpt]) {
+    const e = YKS_TOPIC_MAP[topicOpt];
+    fcExam = e.subj.exam;
+    fcFilterSubj = e.subj.id;
+    fcFilterTopic = e.topic.id;
+  } else {
+    if (examOpt === 'TYT' || examOpt === 'AYT') fcExam = examOpt;
+    if (typeof subjOpt === 'string') fcFilterSubj = subjOpt;
+    if (typeof topicOpt === 'string') fcFilterTopic = topicOpt;
+  }
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function openSmartCardsAdd(examOpt, subjOpt, topicOpt, cardId) {
+  ensureSmartCardsLoaded();
+  activeTab = 'smartcards';
+  if (cardId) {
+    const ex = fcCards.find(c => c.id === cardId);
+    if (ex) {
+      fcDraft = Object.assign({}, ex);
+      fcView = 'form';
+      renderApp();
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+  let exam = examOpt === 'AYT' ? 'AYT' : (fcExam || 'TYT');
+  let subjectId = subjOpt || fcFilterSubj || '';
+  let topicId = topicOpt || fcFilterTopic || '';
+  if (topicId && YKS_TOPIC_MAP[topicId]) {
+    exam = YKS_TOPIC_MAP[topicId].subj.exam;
+    subjectId = YKS_TOPIC_MAP[topicId].subj.id;
+  } else if (!YKS_SUBJECT_MAP[subjectId] || YKS_SUBJECT_MAP[subjectId].exam !== exam) {
+    subjectId = (YKS_CURRICULUM[exam] && YKS_CURRICULUM[exam][0]) ? YKS_CURRICULUM[exam][0].id : '';
+    const s = YKS_SUBJECT_MAP[subjectId];
+    topicId = s && s.units[0] && s.units[0].topics[0] ? s.units[0].topics[0].id : '';
+  }
+  fcDraft = { id: null, exam, subjectId, topicId, front: '', back: '', hint: '', source: '', difficulty: 'orta' };
+  fcView = 'form';
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function fcSetExam(ex) { fcExam = ex === 'AYT' ? 'AYT' : 'TYT'; fcFilterSubj = ''; fcFilterTopic = ''; renderApp(); }
+function fcSetFilterSubj(s) { fcFilterSubj = s || ''; fcFilterTopic = ''; renderApp(); }
+function fcSetFilterTopic(t) { fcFilterTopic = t || ''; renderApp(); }
+function fcSetFilterMode(m) { fcFilterMode = m || 'all'; renderApp(); }
+
+function fcDraftChangeExam(ex) {
+  if (!fcDraft) return;
+  fcDraft.exam = ex === 'AYT' ? 'AYT' : 'TYT';
+  const s = (YKS_CURRICULUM[fcDraft.exam] || [])[0];
+  fcDraft.subjectId = s ? s.id : '';
+  fcDraft.topicId = s && s.units[0] && s.units[0].topics[0] ? s.units[0].topics[0].id : '';
+  renderApp();
+}
+
+function fcDraftChangeSubj(sid) {
+  if (!fcDraft) return;
+  fcDraft.subjectId = sid;
+  const s = YKS_SUBJECT_MAP[sid];
+  fcDraft.topicId = s && s.units[0] && s.units[0].topics[0] ? s.units[0].topics[0].id : '';
+  renderApp();
+}
+
+async function fcSaveForm() {
+  if (!fcDraft) return;
+  const front = ($('fc-front')?.value || '').trim();
+  const back = ($('fc-back')?.value || '').trim();
+  const hint = ($('fc-hint')?.value || '').trim();
+  const source = ($('fc-source')?.value || '').trim();
+  const topicId = $('fc-topic')?.value || '';
+  const subjectId = $('fc-subj')?.value || fcDraft.subjectId;
+  const difficulty = $('fc-diff')?.value || 'orta';
+  if (!front) return toast('Ön yüz (soru veya kavram) boş bırakılamaz.');
+  if (!back) return toast('Arka yüz (cevap veya açıklama) boş bırakılamaz.');
+  const now = Date.now();
+  const isNew = !fcDraft.id;
+  const existing = isNew ? null : fcCards.find(c => c.id === fcDraft.id);
+  const raw = Object.assign({}, existing || {}, {
+    id: existing ? existing.id : ('fc_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+    exam: fcDraft.exam,
+    subjectId,
+    topicId,
+    front,
+    back,
+    hint,
+    source,
+    difficulty,
+    status: existing ? existing.status : 'new',
+    createdAt: existing ? existing.createdAt : now,
+    updatedAt: now
+  });
+  const card = fcSanitizeCard(raw, raw.id);
+  if (!card) return toast('Kart bilgileri doğrulanamadı.');
+  const res = await fcPersistCard(card, isNew);
+  if (res.error) return toast(res.error);
+  fcDraft = null;
+  fcView = 'home';
+  toast(isNew ? 'Akıllı kart eklendi!' : 'Akıllı kart güncellendi!');
+  renderApp();
+}
+
+function fcStartStudy(mode) {
+  ensureSmartCardsLoaded();
+  const now = Date.now();
+  let ids = [];
+  let title = 'Kart Çalışması';
+  if (mode === 'due') {
+    ids = fcCards.filter(c => fcIsDue(c, now)).map(c => c.id);
+    title = 'Bugünkü Tekrarlar';
+  } else if (mode === 'new') {
+    ids = fcCards.filter(c => c.status === 'new').map(c => c.id);
+    title = 'Yeni Kartlar';
+  } else if (mode === 'hard') {
+    ids = fcCards.filter(c => c.hard).map(c => c.id);
+    title = 'Zor Kartlar';
+  } else {
+    ids = fcFilteredCards().map(c => c.id);
+    title = `${fcExam} Seçili Kartlar`;
+  }
+  if (!ids.length) return toast('Bu modda çalışılacak kart bulunamadı.');
+  activeTab = 'smartcards';
+  fcView = 'study';
+  fcQueue = ids;
+  fcQueueIdx = 0;
+  fcFlipped = false;
+  fcQueueTitle = title;
+  fcQueueStats = { total: ids.length, reviewed: 0, again: 0, hard: 0, good: 0, easy: 0 };
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function fcStudySingle(id) {
+  ensureSmartCardsLoaded();
+  const c = fcCards.find(x => x.id === id);
+  if (!c) return;
+  activeTab = 'smartcards';
+  fcView = 'study';
+  fcQueue = [id];
+  fcQueueIdx = 0;
+  fcFlipped = false;
+  fcQueueTitle = 'Tek Kart Tekrarı';
+  fcQueueStats = { total: 1, reviewed: 0, again: 0, hard: 0, good: 0, easy: 0 };
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function fcFlipCard() { fcFlipped = !fcFlipped; renderApp(); }
+
+async function fcRateCurrent(rating) {
+  const cid = fcQueue[fcQueueIdx];
+  const cur = fcCards.find(c => c.id === cid);
+  if (!cur) return;
+  const now = Date.now();
+  const DAY = 86400000;
+  let nextInterval = cur.intervalDays || 0;
+  let nextEase = cur.easeFactor || 2.5;
+  let nextStreak = cur.streak || 0;
+  let nextStatus = cur.status || 'new';
+  let hard = cur.hard;
+  let nextReviewAt = now + DAY;
+
+  if (rating === 'again') {
+    nextInterval = 0;
+    nextStreak = 0;
+    nextEase = Math.max(1.3, nextEase - 0.2);
+    nextStatus = 'learning';
+    hard = true;
+    nextReviewAt = now + 600000; // 10 dk
+    fcQueueStats.again++;
+  } else if (rating === 'hard') {
+    nextInterval = Math.max(1, Math.round((nextInterval || 1) * 1.2));
+    nextStreak = Math.max(1, nextStreak);
+    nextEase = Math.max(1.3, nextEase - 0.15);
+    nextStatus = 'learning';
+    hard = true;
+    nextReviewAt = now + nextInterval * DAY;
+    fcQueueStats.hard++;
+  } else if (rating === 'good') {
+    nextInterval = nextInterval < 1 ? 2 : Math.min(90, Math.round(nextInterval * nextEase));
+    nextStreak++;
+    nextStatus = nextStreak >= 2 ? 'learned' : 'learning';
+    if (nextStreak >= 3) hard = false;
+    nextReviewAt = now + nextInterval * DAY;
+    fcQueueStats.good++;
+  } else {
+    nextInterval = nextInterval < 1 ? 4 : Math.min(180, Math.round(nextInterval * (nextEase + 0.35)));
+    nextEase = Math.min(3.0, nextEase + 0.1);
+    nextStreak += 2;
+    nextStatus = 'learned';
+    hard = false;
+    nextReviewAt = now + nextInterval * DAY;
+    fcQueueStats.easy++;
+  }
+
+  const updated = fcSanitizeCard(Object.assign({}, cur, {
+    intervalDays: nextInterval,
+    easeFactor: nextEase,
+    streak: nextStreak,
+    status: nextStatus,
+    hard,
+    reviewCount: (cur.reviewCount || 0) + 1,
+    lastReviewedAt: now,
+    nextReviewAt,
+    updatedAt: now
+  }), cur.id);
+
+  await fcPersistCard(updated, false);
+  fcQueueStats.reviewed++;
+  fcQueueIdx++;
+  fcFlipped = false;
+  renderApp();
+}
+
+function renderSmartCardsPage() {
+  ensureSmartCardsLoaded();
+  if (fcView === 'form') return renderSmartCardsForm();
+  if (fcView === 'study') return renderSmartCardsStudy();
+  return renderSmartCardsHome();
+}
+
+function renderSmartCardsHome() {
+  const all = fcStatsSummary('');
+  const exSum = fcStatsSummary(fcExam);
+  const filtered = fcFilteredCards();
+  const subjects = YKS_CURRICULUM[fcExam] || [];
+  const activeSubj = fcFilterSubj && YKS_SUBJECT_MAP[fcFilterSubj] && YKS_SUBJECT_MAP[fcFilterSubj].exam === fcExam ? YKS_SUBJECT_MAP[fcFilterSubj] : null;
+  const now = Date.now();
+
+  const subjOpts = `<option value="">Tüm ${fcExam} Dersleri</option>` + subjects.map(s => `<option value="${s.id}" ${fcFilterSubj === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  const topicOpts = activeSubj
+    ? `<option value="">Tüm ${esc(activeSubj.name)} Konuları</option>` + activeSubj.units.map(u => `<optgroup label="${esc(u.title)}">${u.topics.map(t => `<option value="${t.id}" ${fcFilterTopic === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`).join('')
+    : `<option value="">Konu seçmek için önce ders seçin</option>`;
+
+  const cardsHtml = filtered.length ? filtered.map(c => {
+    const e = YKS_TOPIC_MAP[c.topicId];
+    const subj = YKS_SUBJECT_MAP[c.subjectId];
+    const due = fcIsDue(c, now);
+    const badge = c.status === 'learned' ? `<span class="ls-tag ok">✓ Öğrenildi</span>` : (c.status === 'learning' ? `<span class="ls-tag">Tekrarda</span>` : `<span class="ls-tag qb">🆕 Yeni</span>`);
+    return `<div class="qb-q-card">
+      <div class="qb-q-head">
+        <div class="qb-q-path">${esc(c.exam)} · ${subj ? esc(subj.name) : ''}${e ? ' · ' + esc(e.topic.title) : ''}</div>
+        <div class="qb-diff ${c.difficulty}">${QB_DIFF_LABELS[c.difficulty] || 'Orta'}</div>
+      </div>
+      <div style="font-size:13.5px;font-weight:800;color:#fff;line-height:1.45;margin-bottom:6px;">${esc(c.front)}</div>
+      <div style="font-size:12px;color:var(--mu);line-height:1.45;">${esc(c.back.slice(0, 140))}${c.back.length > 140 ? '...' : ''}</div>
+      <div class="ls-tags" style="margin-top:8px;">
+        ${badge}
+        ${due ? `<span class="ls-tag rev">⏰ Tekrar Zamanı</span>` : ''}
+        ${c.hard ? `<span class="ls-tag" style="background:rgba(255,92,108,.16);color:var(--no);">🔥 Zor</span>` : ''}
+        ${c.source ? `<span class="ls-tag">📚 ${esc(c.source)}</span>` : ''}
+      </div>
+      <div class="qb-q-foot">
+        <div style="display:flex;gap:6px;">
+          <button class="qb-mini-btn" onclick="openSmartCardsAdd('','','','${c.id}')">✎</button>
+          <button class="qb-mini-btn del" onclick="openModal('<h3 style=color:var(--no)>Kartı Sil</h3><p style=color:var(--mu);font-size:12px;margin:10px 0 14px>Bu akıllı kart silinsin mi?</p><button class=btn-primary style=background:var(--no);margin-bottom:8px onclick=fcDeleteCardById(\'${c.id}\')>Evet, Sil</button><button class=btn-primary style=background:transparent;border:1px solid var(--card-border);box-shadow:none onclick=closeModal()>Vazgeç</button>')">🗑</button>
+        </div>
+        <button class="qb-mini-btn pri" onclick="fcStudySingle('${c.id}')">▶ Kartı Çalış</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="ls-detail-card" style="text-align:center;padding:22px 16px;">
+    <div style="font-size:28px;margin-bottom:6px;">🃏</div>
+    <div style="font-size:14px;font-weight:800;">Bu filtrede henüz kart yok</div>
+    <div style="font-size:12px;color:var(--mu);margin-top:6px;line-height:1.5;">Formülleri, önemli bilgileri ve sık karıştırdığın kavramları akıllı kart olarak ekle; aralıklı tekrar ile kalıcı öğren.</div>
+    <button class="btn-primary" style="margin-top:14px;" onclick="openSmartCardsAdd()">➕ İlk Akıllı Kartını Ekle</button>
+  </div>`;
+
+  return `
+    <div class="league-top">
+      <div class="league-icon-big">🃏</div>
+      <div class="league-title-main">AKILLI KARTLAR</div>
+      <div class="league-sub-main">Aralıklı Tekrar (Spaced Repetition) · TYT &amp; AYT</div>
+    </div>
+
+    <div class="ls-hero">
+      <div class="ls-hero-top">
+        <div>
+          <div style="font-size:11px;color:var(--mu);font-weight:700;">AKILLI KART ÖZETİ</div>
+          <div style="font-size:12px;color:#fff;margin-top:3px;font-weight:600;">TYT: ${all.tytTotal} Kart · AYT: ${all.aytTotal} Kart</div>
+        </div>
+        <div class="ls-hero-pct" style="font-size:22px;">${all.total} Kart</div>
+      </div>
+      <div class="ls-stats-grid">
+        <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--or);">${all.due}</div><div class="ls-stat-lbl">Bugün Tekrar</div></div>
+        <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--ok);">${all.learned}</div><div class="ls-stat-lbl">Öğrenilen</div></div>
+        <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--no);">${all.hard}</div><div class="ls-stat-lbl">Zor Kart</div></div>
+        <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--gold);">${all.totalReviews}</div><div class="ls-stat-lbl">Top. Tekrar</div></div>
+      </div>
+    </div>
+
+    <div class="qb-actions-row">
+      <button class="btn-primary" style="padding:12px 10px;font-size:12.5px;" onclick="fcStartStudy('due')">🔁 Bugünkü Tekrarlar (${all.due})</button>
+      <button class="qb-btn-sec" onclick="openSmartCardsAdd()">➕ Kart Ekle</button>
+    </div>
+    <div class="qb-actions-row" style="margin-top:-4px;">
+      <button class="qb-btn-sec" onclick="fcStartStudy('new')">🆕 Yeni Kartlar (${all.newCount})</button>
+      <button class="qb-btn-sec" onclick="fcStartStudy('hard')">🔥 Zor Kartlar (${all.hard})</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab ${fcExam === 'TYT' ? 'active' : ''}" onclick="fcSetExam('TYT')">TYT (${all.tytTotal})</div>
+      <div class="tab ${fcExam === 'AYT' ? 'active' : ''}" onclick="fcSetExam('AYT')">AYT (${all.aytTotal})</div>
+    </div>
+
+    <div class="qb-filter-chips">
+      <div class="qb-chip ${fcFilterMode === 'all' ? 'active' : ''}" onclick="fcSetFilterMode('all')">Tümü (${exSum.total})</div>
+      <div class="qb-chip warn ${fcFilterMode === 'due' ? 'active' : ''}" onclick="fcSetFilterMode('due')">⏰ Tekrar (${exSum.due})</div>
+      <div class="qb-chip ${fcFilterMode === 'new' ? 'active' : ''}" onclick="fcSetFilterMode('new')">🆕 Yeni (${exSum.newCount})</div>
+      <div class="qb-chip ${fcFilterMode === 'hard' ? 'active' : ''}" onclick="fcSetFilterMode('hard')">🔥 Zor (${exSum.hard})</div>
+      <div class="qb-chip ${fcFilterMode === 'learned' ? 'active' : ''}" onclick="fcSetFilterMode('learned')">✓ Öğrenilen (${exSum.learned})</div>
+    </div>
+
+    <div style="margin:0 20px 12px;">
+      <select class="qb-select" onchange="fcSetFilterSubj(this.value)">${subjOpts}</select>
+      <select class="qb-select" ${activeSubj ? '' : 'disabled'} onchange="fcSetFilterTopic(this.value)">${topicOpts}</select>
+    </div>
+
+    <div class="section-title">${fcExam} Kartları <span>${filtered.length} kart · <b style="color:var(--or);cursor:pointer;" onclick="fcStartStudy('filter')">Hepsini Çalış ▶</b></span></div>
+    ${cardsHtml}
+  `;
+}
+
+function renderSmartCardsForm() {
+  if (!fcDraft) fcDraft = { id: null, exam: 'TYT', subjectId: '', topicId: '', front: '', back: '', hint: '', source: '', difficulty: 'orta' };
+  const subjects = YKS_CURRICULUM[fcDraft.exam] || [];
+  const subj = YKS_SUBJECT_MAP[fcDraft.subjectId] || subjects[0];
+  const subjOpts = subjects.map(s => `<option value="${s.id}" ${subj && subj.id === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  const topicOpts = subj ? subj.units.map(u => `<optgroup label="${esc(u.title)}">${u.topics.map(t => `<option value="${t.id}" ${fcDraft.topicId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`).join('') : '';
+
+  return `
+    <div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;">
+      <div class="icon-btn" onclick="fcView='home';fcDraft=null;renderApp()">${ICO.back}</div>
+      <div style="font-size:17px;font-weight:900;">${fcDraft.id ? 'Kartı Düzenle' : 'Yeni Akıllı Kart'}</div>
+    </div>
+    <div class="ls-detail-card">
+      <label class="dn-lbl">Sınav Türü</label>
+      <div class="tabs" style="margin:0 0 12px;">
+        <div class="tab ${fcDraft.exam === 'TYT' ? 'active' : ''}" onclick="fcDraftChangeExam('TYT')">TYT</div>
+        <div class="tab ${fcDraft.exam === 'AYT' ? 'active' : ''}" onclick="fcDraftChangeExam('AYT')">AYT</div>
+      </div>
+      <label class="dn-lbl">Ders</label>
+      <select id="fc-subj" class="qb-select" onchange="fcDraftChangeSubj(this.value)">${subjOpts}</select>
+      <label class="dn-lbl">Konu</label>
+      <select id="fc-topic" class="qb-select">${topicOpts}</select>
+      <label class="dn-lbl">Ön Yüz (Soru / Kavram / Formül Adı)</label>
+      <textarea id="fc-front" class="ls-textarea" maxlength="1200" placeholder="Örn: Türevde ekstremum noktası nasıl bulunur?">${esc(fcDraft.front)}</textarea>
+      <label class="dn-lbl">Arka Yüz (Cevap / Çözüm / Özet)</label>
+      <textarea id="fc-back" class="ls-textarea" maxlength="2000" placeholder="Örn: f'(x) = 0 veya tanımsız olduğu noktalarda işaret değişimi incelenir...">${esc(fcDraft.back)}</textarea>
+      <label class="dn-lbl">İpucu (İsteğe bağlı)</label>
+      <input id="fc-hint" class="dn-in" maxlength="400" style="margin-bottom:12px;" placeholder="Örn: 1. türevin işaret tablosu" value="${esc(fcDraft.hint)}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div><label class="dn-lbl">Zorluk</label><select id="fc-diff" class="qb-select" style="margin-bottom:0;"><option value="kolay" ${fcDraft.difficulty==='kolay'?'selected':''}>Kolay</option><option value="orta" ${fcDraft.difficulty==='orta'?'selected':''}>Orta</option><option value="zor" ${fcDraft.difficulty==='zor'?'selected':''}>Zor</option></select></div>
+        <div><label class="dn-lbl">Kaynak</label><input id="fc-source" class="dn-in" maxlength="80" placeholder="Örn: Ders Notum" value="${esc(fcDraft.source)}"></div>
+      </div>
+      <button class="btn-primary" onclick="fcSaveForm()">${fcDraft.id ? 'Değişiklikleri Kaydet' : 'Kartı Kaydet'}</button>
+    </div>
+  `;
+}
+
+function renderSmartCardsStudy() {
+  if (fcQueueIdx >= fcQueue.length) {
+    return `
+      <div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;">
+        <div class="icon-btn" onclick="fcView='home';renderApp()">${ICO.back}</div>
+        <div style="font-size:17px;font-weight:900;">Çalışma Tamamlandı</div>
+      </div>
+      <div class="ls-hero" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:6px;">🎉</div>
+        <div style="font-size:18px;font-weight:900;color:var(--gold);">${esc(fcQueueTitle)} Bitti!</div>
+        <div style="font-size:12px;color:var(--mu);margin-top:4px;">${fcQueueStats.reviewed} kart tekrar edildi</div>
+        <div class="ls-stats-grid">
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--no);">${fcQueueStats.again}</div><div class="ls-stat-lbl">Tekrar</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--or);">${fcQueueStats.hard}</div><div class="ls-stat-lbl">Zor</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--ok);">${fcQueueStats.good}</div><div class="ls-stat-lbl">İyi</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--gold);">${fcQueueStats.easy}</div><div class="ls-stat-lbl">Kolay</div></div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px;" onclick="fcView='home';renderApp()">Akıllı Kartlara Dön</button>
+      </div>
+    `;
+  }
+  const c = fcCards.find(x => x.id === fcQueue[fcQueueIdx]);
+  if (!c) { fcQueueIdx++; return renderSmartCardsStudy(); }
+  const e = YKS_TOPIC_MAP[c.topicId];
+  const subj = YKS_SUBJECT_MAP[c.subjectId];
+  return `
+    <div style="padding:0 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon-btn" onclick="fcView='home';renderApp()">${ICO.back}</div>
+        <div>
+          <div style="font-size:11px;color:var(--or);font-weight:800;">${esc(fcQueueTitle)} · ${fcQueueIdx + 1}/${fcQueue.length}</div>
+          <div style="font-size:12px;color:var(--mu);font-weight:700;">${esc(c.exam)} · ${subj ? esc(subj.name) : ''}${e ? ' · ' + esc(e.topic.title) : ''}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-card-wrap">
+      <div class="fc-card-3d ${fcFlipped ? 'back' : ''}" onclick="fcFlipCard()">
+        <div class="fc-card-label">
+          <span>${fcFlipped ? '💡 ARKA YÜZ (CEVAP)' : '❓ ÖN YÜZ (SORU / KAVRAM)'}</span>
+          <span>${fcFlipped ? 'Öne çevir ↻' : 'Cevabı gör ↻'}</span>
+        </div>
+        <div class="fc-card-body">${esc(fcFlipped ? c.back : c.front)}</div>
+        <div class="fc-card-hint">${!fcFlipped && c.hint ? 'İpucu: ' + esc(c.hint) : (fcFlipped ? 'Aşağıdan ne kadar kolay hatırladığını seç' : 'Kartı çevirmek için dokun')}</div>
+      </div>
+    </div>
+    ${!fcFlipped ? `<div style="margin:0 20px 20px;"><button class="btn-primary" onclick="fcFlipCard()">🔄 Cevabı Göster</button></div>` : `
+      <div class="fc-rate-grid">
+        <button class="fc-rate-btn again" onclick="fcRateCurrent('again')">Tekrar Et<small>10 dk</small></button>
+        <button class="fc-rate-btn hard" onclick="fcRateCurrent('hard')">Zor<small>1 gün</small></button>
+        <button class="fc-rate-btn good" onclick="fcRateCurrent('good')">İyi<small>${Math.max(2, Math.round((c.intervalDays || 1) * (c.easeFactor || 2.5)))} gün</small></button>
+        <button class="fc-rate-btn easy" onclick="fcRateCurrent('easy')">Kolay<small>${Math.max(4, Math.round((c.intervalDays || 2) * ((c.easeFactor || 2.5) + 0.35)))} gün</small></button>
+      </div>
+    `}
+  `;
+}
+
+// ===== AKILLI ÇALIŞMA TAKVİMİ =====
+const CAL_TABLE = 'study_tasks';
+const CAL_PRIORITY_LABELS = { dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' };
+const CAL_STATUS_LABELS = { todo: 'Bekliyor', in_progress: 'Devam Ediyor', done: 'Tamamlandı', postponed: 'Ertelendi' };
+let calTasks = [], calLoadedUid = '', calMode = '', calLoading = false;
+let calSubTab = 'day'; // 'day' | 'week' | 'month' | 'history'
+let calSelectedDate = '', calMonthCursor = '', calView = 'main', calDraft = null;
+
+function resetCalState() {
+  calTasks = []; calLoadedUid = ''; calMode = ''; calLoading = false;
+  calSubTab = 'day'; calSelectedDate = ''; calMonthCursor = ''; calView = 'main'; calDraft = null;
+}
+
+function calTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function calAddDays(dateStr, delta) {
+  const parts = String(dateStr || calTodayStr()).split('-').map(Number);
+  const d = new Date(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + delta);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function calLocalKey(uid) { return 'yks_cal_tasks_v1_' + uid; }
+
+function calSanitizeTask(raw, forcedId) {
+  if (!isPlainObj(raw)) return null;
+  const title = String(raw.title || '').trim().slice(0, 140);
+  if (!title) return null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : calTodayStr();
+  const tid = String(raw.topicId || '');
+  const tEntry = tid && YKS_TOPIC_MAP[tid] ? YKS_TOPIC_MAP[tid] : null;
+  let exam = tEntry ? tEntry.subj.exam : (['TYT', 'AYT', 'GENEL'].includes(raw.exam) ? raw.exam : 'TYT');
+  let subjectId = tEntry ? tEntry.subj.id : String(raw.subjectId || '');
+  if (subjectId && (!YKS_SUBJECT_MAP[subjectId] || (exam !== 'GENEL' && YKS_SUBJECT_MAP[subjectId].exam !== exam))) {
+    subjectId = '';
+  }
+  const priority = ['dusuk', 'orta', 'yuksek'].includes(raw.priority) ? raw.priority : 'orta';
+  const status = ['todo', 'in_progress', 'done', 'postponed'].includes(raw.status) ? raw.status : 'todo';
+  const mins = Math.max(5, Math.min(600, parseInt(raw.estimatedMinutes, 10) || 30));
+  const id = String(forcedId || raw.id || ('cal_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64);
+  return {
+    id,
+    title,
+    date,
+    exam,
+    subjectId,
+    topicId: tEntry ? tid : '',
+    estimatedMinutes: mins,
+    priority,
+    status,
+    notes: String(raw.notes || '').trim().slice(0, 500),
+    source: raw.source === 'coach' ? 'coach' : 'manual',
+    completedAt: status === 'done' ? (Number(raw.completedAt) || Date.now()) : 0,
+    createdAt: Number(raw.createdAt) || Date.now(),
+    updatedAt: Number(raw.updatedAt) || Date.now()
+  };
+}
+
+function calReadLocal(uid) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(calLocalKey(uid)) || '[]');
+    return Array.isArray(arr) ? arr.map(t => calSanitizeTask(t)).filter(Boolean) : [];
+  } catch (_) { return []; }
+}
+
+function calWriteLocal(uid, list) {
+  try {
+    localStorage.setItem(calLocalKey(uid), JSON.stringify(list));
+    return true;
+  } catch (_) {
+    toast('Tarayıcı depolama alanı dolu olduğu için takvim kaydedilemedi.');
+    return false;
+  }
+}
+
+function calEnsureLoaded() {
+  if (!currentUser || !currentUser.id) { calTasks = []; calLoadedUid = ''; return false; }
+  if (!calSelectedDate) calSelectedDate = calTodayStr();
+  if (!calMonthCursor) calMonthCursor = calSelectedDate.slice(0, 7);
+  const uid = normTournamentId(currentUser.id);
+  if (!uid) return false;
+  if (calLoadedUid === uid) return true;
+  calTasks = calReadLocal(uid);
+  calLoadedUid = uid;
+  if (!calMode) calSyncCloudLoad();
+  return true;
+}
+
+async function calSyncCloudLoad() {
+  if (!currentUser || calLoading) return;
+  const uid = currentUser.id, epoch = authEpoch;
+  calLoading = true;
+  try {
+    const { data, error } = await sbClient.from(CAL_TABLE).select('id,data,created_at').eq('user_id', uid).order('created_at', { ascending: true });
+    if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+    if (error) {
+      calMode = 'local';
+    } else {
+      calMode = 'cloud';
+      calTasks = (data || []).map(r => calSanitizeTask(r.data, r.id)).filter(Boolean);
+      calLoadedUid = normTournamentId(uid);
+      calWriteLocal(calLoadedUid, calTasks);
+      if (activeTab === 'calendar' || activeTab === 'home') renderApp();
+    }
+  } catch (_) {
+    calMode = 'local';
+  } finally {
+    calLoading = false;
+  }
+}
+
+async function calStoreTask(payload, editId, silent) {
+  if (!calEnsureLoaded()) return { error: 'Oturum açık değil.' };
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  const now = Date.now();
+  const prev = editId ? calTasks.find(t => t.id === editId) : null;
+  const task = calSanitizeTask(Object.assign({}, prev || {}, payload, {
+    id: prev ? prev.id : ('cal_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+    createdAt: prev ? prev.createdAt : now,
+    updatedAt: now
+  }), prev ? prev.id : undefined);
+  if (!task) return { error: 'Görev başlığı boş bırakılamaz.' };
+
+  if (calMode === 'cloud') {
+    try {
+      if (prev) {
+        const { data, error } = await sbClient.from(CAL_TABLE).update({ data: task }).eq('id', task.id).eq('user_id', uid).select('id');
+        if (!error && data && data.length) {
+          const i = calTasks.findIndex(t => t.id === task.id);
+          if (i >= 0) calTasks[i] = task;
+          calWriteLocal(luid, calTasks);
+          if (!silent) toast('Görev güncellendi.');
+          return { task };
+        }
+        if (error && !dnTableMissing(error)) return { error: error.message };
+        calMode = 'local';
+      } else {
+        const { data, error } = await sbClient.from(CAL_TABLE).insert({ user_id: uid, data: task }).select('id,data').single();
+        if (!error && data) {
+          const saved = calSanitizeTask(data.data, data.id) || task;
+          calTasks.push(saved);
+          calWriteLocal(luid, calTasks);
+          if (!silent) toast('Görev Çalışma Takvimine eklendi.');
+          return { task: saved };
+        }
+        if (error && !dnTableMissing(error)) return { error: error.message };
+        calMode = 'local';
+      }
+    } catch (_) { calMode = 'local'; }
+  }
+
+  const next = calTasks.slice();
+  if (prev) {
+    const i = next.findIndex(t => t.id === task.id);
+    if (i >= 0) next[i] = task; else next.push(task);
+  } else {
+    next.push(task);
+  }
+  if (!calWriteLocal(luid, next)) return { error: 'Kayıt başarısız.' };
+  calTasks = next;
+  if (!silent) toast(prev ? 'Görev güncellendi.' : 'Görev Çalışma Takvimine eklendi.');
+  return { task };
+}
+
+async function calDeleteTask(id) {
+  if (!calEnsureLoaded()) return;
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  if (calMode === 'cloud') {
+    try {
+      const { error } = await sbClient.from(CAL_TABLE).delete().eq('id', id).eq('user_id', uid);
+      if (error && !dnTableMissing(error)) return toast('Görev silinemedi: ' + error.message);
+    } catch (_) {}
+  }
+  calTasks = calTasks.filter(t => t.id !== id);
+  calWriteLocal(luid, calTasks);
+  toast('Görev silindi.');
+  renderApp();
+}
+
+async function calSetTaskStatus(id, status) {
+  const t = calTasks.find(x => x.id === id);
+  if (!t) return;
+  const res = await calStoreTask({
+    status,
+    completedAt: status === 'done' ? Date.now() : 0
+  }, id, true);
+  if (res.error) return toast(res.error);
+  renderApp();
+}
+
+async function calMoveTaskToDate(id, newDate) {
+  const t = calTasks.find(x => x.id === id);
+  if (!t) return;
+  const res = await calStoreTask({
+    date: newDate,
+    status: t.status === 'done' ? 'done' : 'todo'
+  }, id, true);
+  if (res.error) return toast(res.error);
+  toast('Görev ' + dnDate(newDate) + ' tarihine aktarıldı.');
+  renderApp();
+}
+
+async function calMoveAllOverdueToToday() {
+  const today = calTodayStr();
+  const list = calOverdueTasks();
+  if (!list.length) return;
+  for (const t of list) {
+    await calStoreTask({ date: today, status: 'todo' }, t.id, true);
+  }
+  toast(`${list.length} gecikmiş görev bugüne aktarıldı.`);
+  renderApp();
+}
+
+function calSyncTopicCompletion(topicId, isCompleted) {
+  if (!isCompleted || !calEnsureLoaded()) return;
+  const matches = calTasks.filter(t => t.topicId === topicId && t.status !== 'done');
+  if (!matches.length) return;
+  matches.forEach(t => {
+    calStoreTask({ status: 'done', completedAt: Date.now() }, t.id, true);
+  });
+}
+
+function calDayStats(dateStr) {
+  calEnsureLoaded();
+  const list = calTasks.filter(t => t.date === dateStr);
+  const done = list.filter(t => t.status === 'done').length;
+  const plannedMin = list.reduce((a, t) => a + t.estimatedMinutes, 0);
+  const doneMin = list.filter(t => t.status === 'done').reduce((a, t) => a + t.estimatedMinutes, 0);
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  return { list, total: list.length, done, plannedMin, doneMin, pct };
+}
+
+function calWeekDates(anchorDateStr) {
+  const parts = String(anchorDateStr || calTodayStr()).split('-').map(Number);
+  const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+  const dow = (d.getDay() + 6) % 7; // Pazartesi = 0
+  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const cur = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+    out.push(cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0'));
+  }
+  return out;
+}
+
+function calWeekStats(anchorDateStr) {
+  calEnsureLoaded();
+  const dates = calWeekDates(anchorDateStr);
+  const set = new Set(dates);
+  const list = calTasks.filter(t => set.has(t.date));
+  const done = list.filter(t => t.status === 'done').length;
+  const doneMin = list.filter(t => t.status === 'done').reduce((a, t) => a + t.estimatedMinutes, 0);
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  return { dates, list, total: list.length, done, doneMin, pct };
+}
+
+function calOverdueTasks() {
+  calEnsureLoaded();
+  const today = calTodayStr();
+  return calTasks.filter(t => t.date < today && t.status !== 'done').sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
+function calStreakDays() {
+  calEnsureLoaded();
+  const doneDates = new Set(calTasks.filter(t => t.status === 'done').map(t => t.date));
+  let cur = calTodayStr();
+  if (!doneDates.has(cur)) cur = calAddDays(cur, -1);
+  let n = 0;
+  while (doneDates.has(cur)) { n++; cur = calAddDays(cur, -1); }
+  return n;
+}
+
+function openCalendarTab(sub, dateOpt) {
+  calEnsureLoaded();
+  if (sub && ['day', 'week', 'month', 'history'].includes(sub)) calSubTab = sub;
+  if (dateOpt && /^\d{4}-\d{2}-\d{2}$/.test(dateOpt)) {
+    calSelectedDate = dateOpt;
+    calMonthCursor = dateOpt.slice(0, 7);
+  } else {
+    calSelectedDate = calSelectedDate || calTodayStr();
+    calMonthCursor = calMonthCursor || calSelectedDate.slice(0, 7);
+  }
+  calView = 'main';
+  activeTab = 'calendar';
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function calSetSubTab(sub) { calSubTab = sub; calView = 'main'; renderApp(); }
+function calSelectDate(dateStr) { calSelectedDate = dateStr; calMonthCursor = dateStr.slice(0, 7); if (calSubTab === 'month') calSubTab = 'day'; renderApp(); }
+function calShiftMonth(delta) {
+  const [y, m] = (calMonthCursor || calTodayStr().slice(0, 7)).split('-').map(Number);
+  const d = new Date(y, (m - 1) + delta, 1);
+  calMonthCursor = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  renderApp();
+}
+
+function openCalendarAdd(examOpt, subjOpt, topicOpt, dateOpt, editId) {
+  calEnsureLoaded();
+  activeTab = 'calendar';
+  if (editId) {
+    const ex = calTasks.find(t => t.id === editId);
+    if (ex) {
+      calDraft = Object.assign({}, ex);
+      calView = 'form';
+      renderApp();
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+  let exam = ['TYT', 'AYT', 'GENEL'].includes(examOpt) ? examOpt : 'TYT';
+  let subjectId = subjOpt || '';
+  let topicId = topicOpt || '';
+  let title = '';
+  if (topicId && YKS_TOPIC_MAP[topicId]) {
+    const e = YKS_TOPIC_MAP[topicId];
+    exam = e.subj.exam;
+    subjectId = e.subj.id;
+    title = `${e.subj.name}: ${e.topic.title}`;
+  }
+  calDraft = {
+    id: null,
+    title,
+    date: dateOpt || calSelectedDate || calTodayStr(),
+    exam,
+    subjectId,
+    topicId,
+    estimatedMinutes: 45,
+    priority: 'orta',
+    status: 'todo',
+    notes: ''
+  };
+  calView = 'form';
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function calDraftChangeExam(ex) {
+  if (!calDraft) return;
+  calDraft.exam = ex;
+  calDraft.subjectId = '';
+  calDraft.topicId = '';
+  renderApp();
+}
+
+function calDraftChangeSubj(sid) {
+  if (!calDraft) return;
+  calDraft.subjectId = sid;
+  calDraft.topicId = '';
+  renderApp();
+}
+
+async function calSaveForm() {
+  if (!calDraft) return;
+  const title = ($('cal-f-title')?.value || '').trim();
+  const date = $('cal-f-date')?.value || calTodayStr();
+  const estimatedMinutes = parseInt($('cal-f-mins')?.value, 10) || 30;
+  const priority = $('cal-f-pri')?.value || 'orta';
+  const status = $('cal-f-status')?.value || 'todo';
+  const subjectId = $('cal-f-subj')?.value || '';
+  const topicId = $('cal-f-topic')?.value || '';
+  const notes = ($('cal-f-notes')?.value || '').trim();
+  if (!title) return toast('Lütfen görev başlığını girin.');
+  const res = await calStoreTask({
+    title, date, exam: calDraft.exam, subjectId, topicId, estimatedMinutes, priority, status, notes
+  }, calDraft.id, false);
+  if (res.error) return toast(res.error);
+  calSelectedDate = date;
+  calMonthCursor = date.slice(0, 7);
+  calDraft = null;
+  calView = 'main';
+  renderApp();
+}
+
+function calRenderTaskCard(t) {
+  const e = t.topicId && YKS_TOPIC_MAP[t.topicId] ? YKS_TOPIC_MAP[t.topicId] : null;
+  const subj = t.subjectId && YKS_SUBJECT_MAP[t.subjectId] ? YKS_SUBJECT_MAP[t.subjectId] : null;
+  const tomorrow = calAddDays(t.date, 1);
+  return `<div class="cal-task-card ${t.status === 'done' ? 'done' : (t.status === 'postponed' ? 'postponed' : '')}">
+    <div class="cal-task-top">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:10.5px;color:var(--mu);font-weight:700;margin-bottom:3px;">
+          ${esc(t.exam)}${subj ? ' · ' + esc(subj.name) : ''}${e ? ' · ' + esc(e.topic.title) : ''} · ⏱ ${t.estimatedMinutes} dk${t.source === 'coach' ? ' · 🤖 Koç Önerisi' : ''}
+        </div>
+        <div style="font-size:14px;font-weight:800;color:#fff;${t.status === 'done' ? 'text-decoration:line-through;color:var(--mu);' : ''}">${esc(t.title)}</div>
+        ${t.notes ? `<div style="font-size:11.5px;color:var(--mu);margin-top:4px;line-height:1.45;">${esc(t.notes)}</div>` : ''}
+      </div>
+      <span class="cal-pri ${t.priority}">${CAL_PRIORITY_LABELS[t.priority] || 'Orta'}</span>
+    </div>
+    <div class="cal-act-row">
+      <button class="cal-act-btn ${t.status === 'done' ? 'ok' : 'pri'}" onclick="calSetTaskStatus('${t.id}','${t.status === 'done' ? 'todo' : 'done'}')">${t.status === 'done' ? '✓ Tamamlandı' : '✓ Tamamla'}</button>
+      ${t.status !== 'done' ? `<button class="cal-act-btn" onclick="calSetTaskStatus('${t.id}','${t.status === 'in_progress' ? 'postponed' : 'in_progress'}')">${t.status === 'in_progress' ? '⏸ Ertele' : '▶ Başla'}</button>` : ''}
+      ${t.status !== 'done' ? `<button class="cal-act-btn" onclick="calMoveTaskToDate('${t.id}','${tomorrow}')">↷ Yarına Aktar</button>` : ''}
+      ${e ? `<button class="cal-act-btn" onclick="openLessonTopic('${e.topic.id}')">📚 Konu</button>` : ''}
+      <button class="cal-act-btn" onclick="openCalendarAdd('','','','','${t.id}')">✎</button>
+      <button class="cal-act-btn del" onclick="calDeleteTask('${t.id}')">🗑</button>
+    </div>
+  </div>`;
+}
+
+function renderCalendarForm() {
+  if (!calDraft) calDraft = { id: null, title: '', date: calTodayStr(), exam: 'TYT', subjectId: '', topicId: '', estimatedMinutes: 45, priority: 'orta', status: 'todo', notes: '' };
+  const subjects = calDraft.exam === 'GENEL' ? [] : (YKS_CURRICULUM[calDraft.exam] || []);
+  const subj = calDraft.subjectId && YKS_SUBJECT_MAP[calDraft.subjectId] ? YKS_SUBJECT_MAP[calDraft.subjectId] : null;
+  const subjOpts = `<option value="">Ders seçme (Serbest görev)</option>` + subjects.map(s => `<option value="${s.id}" ${calDraft.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  const topicOpts = subj ? `<option value="">Konu seçme</option>` + subj.units.map(u => `<optgroup label="${esc(u.title)}">${u.topics.map(t => `<option value="${t.id}" ${calDraft.topicId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`).join('') : `<option value="">Önce ders seçin</option>`;
+
+  return `
+    <div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;">
+      <div class="icon-btn" onclick="calView='main';calDraft=null;renderApp()">${ICO.back}</div>
+      <div style="font-size:17px;font-weight:900;">${calDraft.id ? 'Görevi Düzenle' : 'Yeni Çalışma Görevi'}</div>
+    </div>
+    <div class="ls-detail-card">
+      <label class="dn-lbl">Görev Başlığı</label>
+      <input id="cal-f-title" class="dn-in" maxlength="140" style="margin-bottom:12px;" placeholder="Örn: TYT Matematik - Problemler 40 soru" value="${esc(calDraft.title)}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div><label class="dn-lbl">Tarih</label><input id="cal-f-date" type="date" class="dn-in" value="${esc(calDraft.date)}"></div>
+        <div><label class="dn-lbl">Tahmini Süre (dk)</label><input id="cal-f-mins" type="number" min="5" max="600" class="dn-in" value="${calDraft.estimatedMinutes}"></div>
+      </div>
+      <label class="dn-lbl">Sınav Türü</label>
+      <div class="tabs" style="margin:0 0 12px;">
+        <div class="tab ${calDraft.exam === 'TYT' ? 'active' : ''}" onclick="calDraftChangeExam('TYT')">TYT</div>
+        <div class="tab ${calDraft.exam === 'AYT' ? 'active' : ''}" onclick="calDraftChangeExam('AYT')">AYT</div>
+        <div class="tab ${calDraft.exam === 'GENEL' ? 'active' : ''}" onclick="calDraftChangeExam('GENEL')">Genel</div>
+      </div>
+      ${calDraft.exam !== 'GENEL' ? `
+        <label class="dn-lbl">Ders (Derslerim bağlantısı)</label>
+        <select id="cal-f-subj" class="qb-select" onchange="calDraftChangeSubj(this.value)">${subjOpts}</select>
+        <label class="dn-lbl">Konu (Tamamlandığında senkronize edilir)</label>
+        <select id="cal-f-topic" class="qb-select" ${subj ? '' : 'disabled'}>${topicOpts}</select>
+      ` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div><label class="dn-lbl">Öncelik</label><select id="cal-f-pri" class="qb-select" style="margin-bottom:0;"><option value="yuksek" ${calDraft.priority==='yuksek'?'selected':''}>Yüksek</option><option value="orta" ${calDraft.priority==='orta'?'selected':''}>Orta</option><option value="dusuk" ${calDraft.priority==='dusuk'?'selected':''}>Düşük</option></select></div>
+        <div><label class="dn-lbl">Durum</label><select id="cal-f-status" class="qb-select" style="margin-bottom:0;"><option value="todo" ${calDraft.status==='todo'?'selected':''}>Bekliyor</option><option value="in_progress" ${calDraft.status==='in_progress'?'selected':''}>Devam Ediyor</option><option value="done" ${calDraft.status==='done'?'selected':''}>Tamamlandı</option><option value="postponed" ${calDraft.status==='postponed'?'selected':''}>Ertelendi</option></select></div>
+      </div>
+      <label class="dn-lbl">Notlar (İsteğe bağlı)</label>
+      <textarea id="cal-f-notes" class="ls-textarea" maxlength="500" placeholder="Kaynak adı, test numarası veya hatırlatma...">${esc(calDraft.notes)}</textarea>
+      <button class="btn-primary" onclick="calSaveForm()">${calDraft.id ? 'Değişiklikleri Kaydet' : 'Görevi Kaydet'}</button>
+    </div>
+  `;
+}
+
+function renderCalendarPage() {
+  calEnsureLoaded();
+  if (calView === 'form') return renderCalendarForm();
+  const today = calTodayStr();
+  const selDate = calSelectedDate || today;
+  const daySt = calDayStats(selDate);
+  const weekSt = calWeekStats(selDate);
+  const overdue = calOverdueTasks();
+  const streak = calStreakDays();
+  const dayNamesShort = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+  let viewHtml = '';
+  if (calSubTab === 'day') {
+    viewHtml = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:0 20px 12px;gap:8px;">
+        <button class="cal-act-btn" onclick="calSelectDate('${calAddDays(selDate, -1)}')">← Önceki Gün</button>
+        <div style="font-size:13px;font-weight:900;color:#fff;text-align:center;">${dnDate(selDate)}${selDate === today ? ' (Bugün)' : ''}</div>
+        <button class="cal-act-btn" onclick="calSelectDate('${calAddDays(selDate, 1)}')">Sonraki →</button>
+      </div>
+      <div class="ls-hero" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:11px;color:var(--mu);font-weight:700;">GÜNLÜK TAMAMLANMA</div><div style="font-size:13px;font-weight:800;margin-top:2px;">${daySt.done}/${daySt.total} Görev · ${daySt.doneMin}/${daySt.plannedMin} dk</div></div>
+          <div class="ls-hero-pct">%${daySt.pct}</div>
+        </div>
+        <div class="progress-bg" style="height:8px;margin-top:10px;"><div class="progress-fill" style="width:${daySt.pct}%;"></div></div>
+      </div>
+      ${daySt.list.length ? daySt.list.map(calRenderTaskCard).join('') : `<div class="ls-detail-card" style="text-align:center;"><div style="font-size:26px;margin-bottom:6px;">📅</div><div style="font-size:13px;font-weight:800;">${dnDate(selDate)} için planlanmış görev yok</div><div style="font-size:12px;color:var(--mu);margin:6px 0 12px;">Ders veya konu seçerek bugünkü çalışma görevini oluştur.</div><button class="btn-primary" onclick="openCalendarAdd('','','','${selDate}')">➕ Görev Ekle</button></div>`}
+    `;
+  } else if (calSubTab === 'week') {
+    const strip = weekSt.dates.map((ds, idx) => {
+      const st = calDayStats(ds);
+      return `<div class="cal-day-pill ${ds === selDate ? 'sel' : ''} ${ds === today ? 'today' : ''}" onclick="calSelectDate('${ds}')">
+        <small>${dayNamesShort[idx]}</small><b>${Number(ds.slice(8, 10))}</b>
+        <div>${st.total ? `<span class="cal-dot ${st.done === st.total ? 'done' : ''}"></span>` : '<span style="font-size:9px;color:var(--mu);">·</span>'}</div>
+      </div>`;
+    }).join('');
+    viewHtml = `
+      <div class="cal-week-strip">${strip}</div>
+      <div class="ls-hero" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:11px;color:var(--mu);font-weight:700;">HAFTALIK ÖZET</div><div style="font-size:13px;font-weight:800;margin-top:2px;">${weekSt.done}/${weekSt.total} Görev · ${weekSt.doneMin} dk tamamlandı</div></div>
+          <div class="ls-hero-pct">%${weekSt.pct}</div>
+        </div>
+        <div class="progress-bg" style="height:8px;margin-top:10px;"><div class="progress-fill" style="width:${weekSt.pct}%;background:var(--gold);"></div></div>
+      </div>
+      <div class="section-title">${dnDate(selDate)} Görevleri <span>${daySt.done}/${daySt.total}</span></div>
+      ${daySt.list.length ? daySt.list.map(calRenderTaskCard).join('') : `<div class="ls-detail-card" style="text-align:center;"><p style="color:var(--mu);font-size:12px;margin-bottom:10px;">Seçili gün boş.</p><button class="btn-primary" onclick="openCalendarAdd('','','','${selDate}')">➕ Görev Ekle</button></div>`}
+    `;
+  } else if (calSubTab === 'month') {
+    const [yy, mm] = (calMonthCursor || today.slice(0, 7)).split('-').map(Number);
+    const first = new Date(yy, mm - 1, 1);
+    const lead = (first.getDay() + 6) % 7;
+    const daysInMonth = new Date(yy, mm, 0).getDate();
+    const monthLabel = first.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(`<div class="cal-month-cell empty"></div>`);
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${yy}-${String(mm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const st = calDayStats(ds);
+      cells.push(`<div class="cal-month-cell ${ds === selDate ? 'sel' : ''} ${ds === today ? 'today' : ''}" onclick="calSelectDate('${ds}')">
+        <div style="font-size:11px;font-weight:800;color:#fff;">${d}</div>
+        <div style="font-size:9.5px;font-weight:800;color:${st.total ? (st.done === st.total ? 'var(--ok)' : 'var(--gold)') : 'var(--mu)'};">${st.total ? `${st.done}/${st.total}` : ''}</div>
+      </div>`);
+    }
+    viewHtml = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:0 20px 12px;">
+        <button class="cal-act-btn" onclick="calShiftMonth(-1)">←</button>
+        <div style="font-size:14px;font-weight:900;text-transform:capitalize;">${esc(monthLabel)}</div>
+        <button class="cal-act-btn" onclick="calShiftMonth(1)">→</button>
+      </div>
+      <div class="cal-month-grid">
+        ${dayNamesShort.map(n => `<div class="cal-month-hdr">${n}</div>`).join('')}
+        ${cells.join('')}
+      </div>
+    `;
+  } else {
+    const doneTasks = calTasks.filter(t => t.status === 'done').slice().sort((a, b) => b.completedAt - a.completedAt);
+    const totalDoneMin = doneTasks.reduce((a, t) => a + t.estimatedMinutes, 0);
+    viewHtml = `
+      <div class="ls-hero" style="margin-bottom:12px;">
+        <div class="ls-stats-grid" style="margin-top:0;">
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--ok);">${doneTasks.length}</div><div class="ls-stat-lbl">Tamamlanan</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--gold);">${totalDoneMin} dk</div><div class="ls-stat-lbl">Top. Süre</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--or);">${streak} gün</div><div class="ls-stat-lbl">Takvim Serisi</div></div>
+          <div class="ls-stat-box"><div class="ls-stat-val">${calTasks.length}</div><div class="ls-stat-lbl">Top. Kayıt</div></div>
+        </div>
+      </div>
+      <div class="section-title">Tamamlanan Çalışmalar <span>${doneTasks.length}</span></div>
+      ${doneTasks.length ? doneTasks.slice(0, 40).map(t => `<div class="cal-task-card done"><div class="cal-task-top"><div><div style="font-size:11px;color:var(--ok);font-weight:800;">✓ ${dnDate(t.date)} · ${t.estimatedMinutes} dk</div><div style="font-size:13.5px;font-weight:800;color:#fff;margin-top:3px;">${esc(t.title)}</div></div></div></div>`).join('') : `<div class="ls-detail-card" style="text-align:center;color:var(--mu);font-size:12px;">Henüz tamamlanmış takvim görevin yok.</div>`}
+    `;
+  }
+
+  return `
+    <div class="league-top">
+      <div class="league-icon-big">📅</div>
+      <div class="league-title-main">ÇALIŞMA TAKVİMİ</div>
+      <div class="league-sub-main">Akıllı YKS Planlama · Seri: ${streak} gün</div>
+    </div>
+
+    ${calMode === 'local' ? `<div class="dn-banner">Takvim verilerin şu an bu cihazda güvenle saklanıyor (Supabase <code>study_tasks</code> tablosu yoksa yerel depolama kullanılır).</div>` : ''}
+
+    ${overdue.length ? `<div class="dn-banner err" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span>⚠️ Önceki günlerden tamamlanmamış <b>${overdue.length}</b> görevin var.</span>
+      <button class="cal-act-btn pri" onclick="calMoveAllOverdueToToday()">Bugüne Aktar</button>
+    </div>` : ''}
+
+    <div class="qb-actions-row">
+      <button class="btn-primary" style="padding:12px 10px;font-size:13px;" onclick="openCalendarAdd('','','','${selDate}')">➕ Görev Ekle</button>
+      <button class="qb-btn-sec" onclick="openCoachTab('chat')">🤖 Koçtan Plan İste</button>
+    </div>
+
+    <div class="cal-subtabs">
+      <div class="cal-subtab ${calSubTab === 'day' ? 'active' : ''}" onclick="calSetSubTab('day')">Günlük</div>
+      <div class="cal-subtab ${calSubTab === 'week' ? 'active' : ''}" onclick="calSetSubTab('week')">Haftalık</div>
+      <div class="cal-subtab ${calSubTab === 'month' ? 'active' : ''}" onclick="calSetSubTab('month')">Aylık</div>
+      <div class="cal-subtab ${calSubTab === 'history' ? 'active' : ''}" onclick="calSetSubTab('history')">Geçmiş</div>
+    </div>
+
+    ${viewHtml}
+  `;
+}
+
+// ===== GERÇEK YKS YAPAY ZEKÂ KOÇU & PROAKTİF TAKİP =====
+const COACH_EDGE_FN = 'yks-coach';
+const COACH_MESSAGES_TABLE = 'coach_messages';
+const COACH_SETTINGS_TABLE = 'coach_settings';
+
+let coachSubTab = 'chat'; // 'chat' | 'context' | 'notifications'
+let coachConnStatus = 'unknown'; // 'unknown' | 'checking' | 'connected' | 'not_deployed' | 'not_configured' | 'error'
+let coachConnDetail = 'Henüz kontrol edilmedi.';
+let coachConnProvider = '';
+let coachSending = false;
+let coachMessages = [], coachMsgMode = '', coachMsgLoadedUid = '', coachMsgLoading = false, coachMsgErr = '';
+let coachSettingsLoadedUid = '', coachSettingsMode = '', coachSettingsLoading = false;
+let coachSettings = {
+  notificationsEnabled: false,
+  frequency: 'gunluk',
+  categories: { dailyPlan: true, unfinishedTasks: true, reviewDue: true, weeklySummary: true, postExam: true },
+  targetUni: '',
+  targetDepartment: '',
+  targetScore: 0,
+  dailyMinutesGoal: 0,
+  dailyTaskGoal: 0
+};
+
+function resetCoachState() {
+  coachSubTab = 'chat';
+  coachConnStatus = 'unknown';
+  coachConnDetail = 'Henüz kontrol edilmedi.';
+  coachConnProvider = '';
+  coachSending = false;
+  coachMessages = []; coachMsgMode = ''; coachMsgLoadedUid = ''; coachMsgLoading = false; coachMsgErr = '';
+  coachSettingsLoadedUid = ''; coachSettingsMode = ''; coachSettingsLoading = false;
+  coachSettings = {
+    notificationsEnabled: false,
+    frequency: 'gunluk',
+    categories: { dailyPlan: true, unfinishedTasks: true, reviewDue: true, weeklySummary: true, postExam: true },
+    targetUni: '', targetDepartment: '', targetScore: 0, dailyMinutesGoal: 0, dailyTaskGoal: 0
+  };
+}
+
+function coachSettingsLocalKey(uid) { return 'yks_coach_settings_v1_' + uid; }
+function coachMsgsLocalKey(uid) { return 'yks_coach_msgs_v1_' + uid; }
+
+function coachNormalizeSettings(raw) {
+  const s = isPlainObj(raw) ? raw : {};
+  const cats = isPlainObj(s.categories) ? s.categories : {};
+  const freq = ['gunluk', 'gunde_2', 'haftalik', 'kapali'].includes(s.frequency) ? s.frequency : 'gunluk';
+  return {
+    notificationsEnabled: !!s.notificationsEnabled,
+    frequency: freq,
+    categories: {
+      dailyPlan: cats.dailyPlan !== false,
+      unfinishedTasks: cats.unfinishedTasks !== false,
+      reviewDue: cats.reviewDue !== false,
+      weeklySummary: cats.weeklySummary !== false,
+      postExam: cats.postExam !== false
+    },
+    targetUni: String(s.targetUni || '').trim().slice(0, 80),
+    targetDepartment: String(s.targetDepartment || '').trim().slice(0, 80),
+    targetScore: Math.max(0, Math.min(600, Number(s.targetScore) || 0)),
+    dailyMinutesGoal: Math.max(0, Math.min(900, parseInt(s.dailyMinutesGoal, 10) || 0)),
+    dailyTaskGoal: Math.max(0, Math.min(30, parseInt(s.dailyTaskGoal, 10) || 0))
+  };
+}
+
+function coachSanitizeSuggestedTask(raw) {
+  if (!isPlainObj(raw)) return null;
+  const title = String(raw.title || '').trim().slice(0, 120);
+  if (!title) return null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : calTodayStr();
+  const tid = String(raw.topicId || '');
+  const tEntry = tid && YKS_TOPIC_MAP[tid] ? YKS_TOPIC_MAP[tid] : null;
+  const exam = tEntry ? tEntry.subj.exam : (['TYT', 'AYT', 'GENEL'].includes(raw.exam) ? raw.exam : 'TYT');
+  const subjectId = tEntry ? tEntry.subj.id : (raw.subjectId && YKS_SUBJECT_MAP[raw.subjectId] ? raw.subjectId : '');
+  return {
+    title,
+    date,
+    exam,
+    subjectId,
+    topicId: tEntry ? tid : '',
+    estimatedMinutes: Math.max(10, Math.min(360, parseInt(raw.estimatedMinutes, 10) || 40)),
+    priority: ['dusuk', 'orta', 'yuksek'].includes(raw.priority) ? raw.priority : 'orta',
+    addedToCalendar: !!raw.addedToCalendar
+  };
+}
+
+function coachSanitizeMessage(raw, forcedId) {
+  if (!isPlainObj(raw)) return null;
+  const role = ['user', 'assistant', 'error'].includes(raw.role) ? raw.role : 'assistant';
+  const text = String(raw.text || '').trim().slice(0, 8000);
+  if (!text) return null;
+  const suggestedTasks = Array.isArray(raw.suggestedTasks) ? raw.suggestedTasks.map(coachSanitizeSuggestedTask).filter(Boolean).slice(0, 8) : [];
+  return {
+    id: String(forcedId || raw.id || ('cm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64),
+    role,
+    text,
+    errorCode: String(raw.errorCode || '').slice(0, 64),
+    retryPrompt: String(raw.retryPrompt || '').slice(0, 1200),
+    suggestedTasks,
+    ts: Number(raw.ts) || Date.now()
+  };
+}
+
+function coachEnsureSettingsLoaded() {
+  if (!currentUser || !currentUser.id) return false;
+  const uid = normTournamentId(currentUser.id);
+  if (!uid) return false;
+  if (coachSettingsLoadedUid === uid) return true;
+  try {
+    const raw = JSON.parse(localStorage.getItem(coachSettingsLocalKey(uid)) || 'null');
+    if (raw) coachSettings = coachNormalizeSettings(raw);
+  } catch (_) {}
+  coachSettingsLoadedUid = uid;
+  if (!coachSettingsMode) coachSyncSettingsCloud();
+  return true;
+}
+
+async function coachSyncSettingsCloud() {
+  if (!currentUser || coachSettingsLoading) return;
+  const uid = currentUser.id, epoch = authEpoch;
+  coachSettingsLoading = true;
+  try {
+    const { data, error } = await sbClient.from(COACH_SETTINGS_TABLE).select('data').eq('user_id', uid).maybeSingle();
+    if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+    if (error) {
+      coachSettingsMode = 'local';
+    } else {
+      coachSettingsMode = 'cloud';
+      if (data && data.data) {
+        coachSettings = coachNormalizeSettings(data.data);
+        try { localStorage.setItem(coachSettingsLocalKey(normTournamentId(uid)), JSON.stringify(coachSettings)); } catch (_) {}
+      }
+      if (activeTab === 'coach' || activeTab === 'home') renderApp();
+    }
+  } catch (_) {
+    coachSettingsMode = 'local';
+  } finally {
+    coachSettingsLoading = false;
+  }
+}
+
+async function coachSaveSettingsPatch(patch) {
+  if (!coachEnsureSettingsLoaded()) return { error: 'Oturum açık değil.' };
+  coachSettings = coachNormalizeSettings(Object.assign({}, coachSettings, patch));
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  try { localStorage.setItem(coachSettingsLocalKey(luid), JSON.stringify(coachSettings)); } catch (_) {}
+  if (coachSettingsMode === 'cloud') {
+    try {
+      const { error } = await sbClient.from(COACH_SETTINGS_TABLE).upsert({ user_id: uid, data: coachSettings });
+      if (error && !dnTableMissing(error)) return { error: error.message };
+      if (error) coachSettingsMode = 'local';
+    } catch (_) { coachSettingsMode = 'local'; }
+  }
+  return {};
+}
+
+function coachEnsureMessagesLoaded() {
+  if (!currentUser || !currentUser.id) { coachMessages = []; coachMsgLoadedUid = ''; return false; }
+  const uid = normTournamentId(currentUser.id);
+  if (!uid) return false;
+  if (coachMsgLoadedUid === uid) return true;
+  try {
+    const arr = JSON.parse(localStorage.getItem(coachMsgsLocalKey(uid)) || '[]');
+    coachMessages = Array.isArray(arr) ? arr.map(m => coachSanitizeMessage(m)).filter(Boolean).slice(-60) : [];
+  } catch (_) { coachMessages = []; }
+  coachMsgLoadedUid = uid;
+  if (!coachMsgMode) coachSyncMessagesCloud();
+  return true;
+}
+
+async function coachSyncMessagesCloud() {
+  if (!currentUser || coachMsgLoading) return;
+  const uid = currentUser.id, epoch = authEpoch;
+  coachMsgLoading = true;
+  try {
+    const { data, error } = await sbClient.from(COACH_MESSAGES_TABLE).select('id,data,created_at').eq('user_id', uid).order('created_at', { ascending: true }).limit(60);
+    if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+    if (error) {
+      coachMsgMode = 'local';
+    } else {
+      coachMsgMode = 'cloud';
+      coachMessages = (data || []).map(r => coachSanitizeMessage(r.data, r.id)).filter(Boolean);
+      try { localStorage.setItem(coachMsgsLocalKey(normTournamentId(uid)), JSON.stringify(coachMessages.slice(-60))); } catch (_) {}
+      if (activeTab === 'coach') renderApp();
+    }
+  } catch (_) {
+    coachMsgMode = 'local';
+  } finally {
+    coachMsgLoading = false;
+  }
+}
+
+async function coachPersistMessage(msg) {
+  if (!currentUser || !msg) return;
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  try { localStorage.setItem(coachMsgsLocalKey(luid), JSON.stringify(coachMessages.slice(-60))); } catch (_) {}
+  if (coachMsgMode === 'cloud') {
+    try {
+      const { data, error } = await sbClient.from(COACH_MESSAGES_TABLE).insert({ user_id: uid, data: msg }).select('id').single();
+      if (!error && data && data.id) msg.id = data.id;
+      else if (error && dnTableMissing(error)) coachMsgMode = 'local';
+    } catch (_) { coachMsgMode = 'local'; }
+  }
+}
+
+async function coachUpdateStoredMessage(msgId, patch) {
+  const idx = coachMessages.findIndex(m => m.id === msgId);
+  if (idx < 0) return;
+  const updated = coachSanitizeMessage(Object.assign({}, coachMessages[idx], patch), msgId);
+  if (!updated) return;
+  coachMessages[idx] = updated;
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  try { localStorage.setItem(coachMsgsLocalKey(luid), JSON.stringify(coachMessages.slice(-60))); } catch (_) {}
+  if (coachMsgMode === 'cloud') {
+    try { await sbClient.from(COACH_MESSAGES_TABLE).update({ data: updated }).eq('id', msgId).eq('user_id', uid); } catch (_) {}
+  }
+}
+
+function buildCoachStudentContext() {
+  ensureLessonsLoaded();
+  ensureQBankLoaded();
+  calEnsureLoaded();
+  coachEnsureSettingsLoaded();
+  if (typeof ensureSmartCardsLoaded === 'function') ensureSmartCardsLoaded();
+  if (currentUser && denemeLoadedUid !== currentUser.id && !denemeLoading && typeof denemeLoad === 'function') {
+    denemeList = dnReadLocal(currentUser.id);
+  }
+
+  const today = calTodayStr();
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const daysLeft = Math.max(0, Math.round((YKS_EXAM_DATE - t0) / 86400000));
+  const lessonAll = calcOverallLessonStats();
+  const tytLesson = calcExamStats('TYT');
+  const aytLesson = calcExamStats('AYT');
+
+  const weakTopics = [];
+  Object.keys(YKS_TOPIC_MAP).forEach(tid => {
+    const r = getTopicProgress(tid);
+    const b = typeof getTopicBankStats === 'function' ? getTopicBankStats(tid) : { solved: 0, correct: 0, wrong: 0, wrongActive: 0 };
+    const w = r.wrong + b.wrong, tot = w + r.correct + b.correct;
+    if (tot >= 3 && w > 0) {
+      const e = YKS_TOPIC_MAP[tid];
+      weakTopics.push({ topicId: tid, subjectId: e.subj.id, exam: e.subj.exam, subject: e.subj.name, topic: e.topic.title, wrong: w, total: tot, wrongRatePct: Math.round(w / tot * 100) });
+    }
+  });
+  weakTopics.sort((a, b) => b.wrongRatePct - a.wrongRatePct || b.wrong - a.wrong);
+
+  const dayStats = calDayStats(today);
+  const weekStats = calWeekStats(today);
+  const overdue = calOverdueTasks();
+  const qbSum = typeof calcQBankSummary === 'function' ? calcQBankSummary() : { total: 0, solvedAttempts: 0, correct: 0, wrong: 0, wrongActive: 0 };
+  const dueCounts = typeof ysDueCounts === 'function' ? ysDueCounts() : { due: 0, overdue: 0, cycle: 0 };
+  const fcSum = typeof fcStatsSummary === 'function' ? fcStatsSummary() : { total: 0, learned: 0, due: 0, hard: 0, totalReviews: 0 };
+
+  const tytSorted = typeof dnSorted === 'function' ? dnSorted('TYT') : [];
+  const aytSorted = typeof dnSorted === 'function' ? dnSorted('AYT') : [];
+  const latestTyt = tytSorted.length ? tytSorted[tytSorted.length - 1] : null;
+  const latestAyt = aytSorted.length ? aytSorted[aytSorted.length - 1] : null;
+  const fmtDeneme = e => {
+    if (!e) return null;
+    const s = dnStats(e);
+    return { name: e.name, date: e.date, totalNet: s.net, max: s.max, subjects: s.sub };
+  };
+
+  return {
+    generatedAt: new Date().toISOString(),
+    today,
+    student: {
+      displayName: (currentProfile && currentProfile.display_name) || 'Öğrenci',
+      level: (currentProfile && currentProfile.level) || 1,
+      daysLeftToYKS: daysLeft,
+      streakDays: calcStreak(),
+      targetUni: coachSettings.targetUni || '',
+      targetDepartment: coachSettings.targetDepartment || '',
+      targetScore: coachSettings.targetScore || 0,
+      dailyMinutesGoal: coachSettings.dailyMinutesGoal || 0
+    },
+    lessons: {
+      overall: { total: lessonAll.total, completed: lessonAll.completed, studied: lessonAll.studied, pct: lessonAll.pct, solved: lessonAll.solved, correct: lessonAll.correct, wrong: lessonAll.wrong },
+      tyt: { total: tytLesson.total, completed: tytLesson.completed, pct: tytLesson.pct },
+      ayt: { total: aytLesson.total, completed: aytLesson.completed, pct: aytLesson.pct },
+      weakTopics: weakTopics.slice(0, 8)
+    },
+    calendar: {
+      todayTotal: dayStats.total,
+      todayDone: dayStats.done,
+      todayPlannedMinutes: dayStats.plannedMin,
+      todayDoneMinutes: dayStats.doneMin,
+      todayTasks: dayStats.list.map(t => ({ title: t.title, exam: t.exam, subjectId: t.subjectId, topicId: t.topicId, minutes: t.estimatedMinutes, priority: t.priority, status: t.status })),
+      overdueCount: overdue.length,
+      overdueTasks: overdue.slice(0, 6).map(t => ({ title: t.title, date: t.date, status: t.status })),
+      weeklyPct: weekStats.pct,
+      weeklyDone: weekStats.done,
+      weeklyTotal: weekStats.total
+    },
+    qbankAndWrongBook: {
+      totalQuestions: qbSum.total,
+      solvedAttempts: qbSum.solvedAttempts,
+      correct: qbSum.correct,
+      wrong: qbSum.wrong,
+      activeWrongCount: qbSum.wrongActive,
+      dueReviewToday: dueCounts.due,
+      overdueReviewCount: dueCounts.overdue
+    },
+    deneme: {
+      totalCount: denemeList.length,
+      latestTYT: fmtDeneme(latestTyt),
+      latestAYT: fmtDeneme(latestAyt)
+    },
+    smartCards: {
+      total: fcSum.total,
+      learned: fcSum.learned,
+      dueToday: fcSum.due,
+      struggled: fcSum.hard,
+      totalReviews: fcSum.totalReviews
+    }
+  };
+}
+
+async function coachExtractInvokeError(err, data) {
+  let payload = isPlainObj(data) ? data : null;
+  let status = (err && err.context && typeof err.context.status === 'number') ? err.context.status : 0;
+  let rawText = '';
+  if (!payload && err && err.context && typeof err.context.clone === 'function') {
+    try {
+      const cloned = err.context.clone();
+      rawText = await cloned.text();
+      if (rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (isPlainObj(parsed)) payload = parsed;
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+  return { payload, status, rawText };
+}
+
+function coachFormatErrorValue(v, depth) {
+  if (v === null || v === undefined || (depth || 0) > 4) return '';
+  if (typeof v === 'string') return v.trim();
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (Array.isArray(v)) {
+    return v.map(x => coachFormatErrorValue(x, (depth || 0) + 1)).filter(Boolean).join(' · ').slice(0, 280);
+  }
+  if (isPlainObj(v)) {
+    const sub = v.message || v.error || v.detail || v.details || v.statusText || '';
+    const subStr = sub ? coachFormatErrorValue(sub, (depth || 0) + 1) : '';
+    const st = (typeof v.status === 'string' && v.status.trim() && !subStr.includes(v.status.trim())) ? v.status.trim() + ': ' : '';
+    if (subStr) return (st + subStr).trim().slice(0, 280);
+    try { return JSON.stringify(v).slice(0, 280); } catch (_) { return ''; }
+  }
+  return '';
+}
+
+function coachClassifyInvokeError(err, data, extracted) {
+  const info = extracted || { payload: isPlainObj(data) ? data : null, status: (err && err.context && err.context.status) || 0, rawText: '' };
+  const payload = info.payload || {};
+  const status = info.status || 0;
+  const msg = coachFormatErrorValue(payload.error || payload.message || (err && err.message) || info.rawText || '');
+  const extraDetail = coachFormatErrorValue(
+    payload.detail || payload.details || payload.geminiError || payload.upstreamError || payload.geminiMessage || payload.reason || payload.hint || ''
+  );
+  const upstreamStatus = payload.upstreamStatus || payload.geminiStatus || payload.httpStatus || '';
+  const modelInfo = payload.model ? String(payload.model).trim() : '';
+  const code = String(payload.code || (err && err.code) || '');
+  const combined = msg + ' ' + extraDetail + ' ' + code + ' ' + (info.rawText || '');
+
+  if (status === 404 || (code === 'NOT_FOUND' && !upstreamStatus) || /Requested function was not found/i.test(combined)) {
+    return {
+      status: 'not_deployed',
+      code: 'EDGE_FUNCTION_NOT_FOUND',
+      detail: `Supabase Edge Function (${COACH_EDGE_FN}) bulunamadı (HTTP 404).`
+    };
+  }
+  if (/Failed to send a request to the Edge Function|Failed to fetch|NetworkError|CORS/i.test(combined)) {
+    return {
+      status: 'error',
+      code: 'CORS_OR_NETWORK_ERROR',
+      detail: 'Tarayıcı Edge Function’a ulaşamadı (CORS preflight / OPTIONS veya ağ hatası). Sunucuda OPTIONS yanıtını kontrol edin.'
+    };
+  }
+  if (status === 503 || code === 'MISSING_API_KEY' || code === 'MISSING_GEMINI_API_KEY') {
+    return {
+      status: 'not_configured',
+      code: 'MISSING_GEMINI_API_KEY',
+      detail: 'Edge Function çalışıyor ancak Supabase ortamında GEMINI_API_KEY gizli anahtarı tanımlı değil (HTTP ' + (status || 503) + ').'
+    };
+  }
+  if (status === 401 || status === 403 || code === 'INVALID_SESSION' || code === 'UNAUTHORIZED_NO_AUTH_HEADER' || /Invalid JWT/i.test(combined)) {
+    return {
+      status: 'error',
+      code: code || 'INVALID_SESSION',
+      detail: 'Oturum doğrulanamadı (HTTP ' + (status || 401) + (code ? ' · ' + code : '') + '). Yeniden giriş yapıp tekrar dene.'
+    };
+  }
+  const extraParts = [];
+  if (upstreamStatus) extraParts.push('Gemini HTTP ' + upstreamStatus);
+  if (modelInfo) extraParts.push('Model: ' + modelInfo);
+  if (extraDetail && extraDetail !== msg) extraParts.push(extraDetail.slice(0, 280));
+  const suffix = extraParts.length ? ' [' + extraParts.join(' · ') + ']' : '';
+  return {
+    status: 'error',
+    code: code || (status ? 'HTTP_' + status : 'REQUEST_FAILED'),
+    detail: (status ? 'HTTP ' + status + ' · ' : '') + (msg || 'Yapay zekâ sunucusundan geçerli yanıt alınamadı.') + suffix
+  };
+}
+
+async function coachGetAuthHeaders() {
+  try {
+    const { data } = await sbClient.auth.getSession();
+    const token = data && data.session && data.session.access_token ? data.session.access_token : '';
+    return token ? { Authorization: 'Bearer ' + token } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function coachIsHealthyPayload(data) {
+  return !!(isPlainObj(data) && (data.ok === true || data.status === 'ok' || data.healthy === true || data.connected === true));
+}
+
+function coachExtractChatReply(data) {
+  if (!isPlainObj(data)) return '';
+  const val = data.reply ?? data.text ?? data.message ?? data.answer ?? data.content ?? '';
+  return typeof val === 'string' ? val.trim() : '';
+}
+
+async function coachProbeConnection(showToast) {
+  if (!currentUser) return;
+  coachConnStatus = 'checking';
+  coachConnDetail = 'Supabase Edge Function kontrol ediliyor...';
+  if (activeTab === 'coach') renderApp();
+  try {
+    const authHeaders = await coachGetAuthHeaders();
+    if (!authHeaders) {
+      coachConnStatus = 'error';
+      coachConnDetail = 'Aktif Supabase kullanıcı oturumu (JWT) bulunamadı. Yeniden giriş yapın.';
+      coachConnProvider = '';
+      if (showToast) toast(coachConnDetail);
+    } else {
+      const { data, error } = await sbClient.functions.invoke(COACH_EDGE_FN, {
+        body: { action: 'health' },
+        headers: authHeaders
+      });
+      if (error || !coachIsHealthyPayload(data)) {
+        const extracted = await coachExtractInvokeError(error, data);
+        const cls = coachClassifyInvokeError(error, data, extracted);
+        coachConnStatus = cls.status;
+        coachConnDetail = cls.detail;
+        coachConnProvider = '';
+        if (showToast) toast(cls.detail);
+      } else {
+        coachConnStatus = 'connected';
+        coachConnProvider = String(data.model || data.provider || 'Gemini');
+        coachConnDetail = `Bağlı · ${coachConnProvider}`;
+        if (showToast) toast('YKS Koçu yapay zekâ bağlantısı aktif.');
+      }
+    }
+  } catch (e) {
+    const extracted = await coachExtractInvokeError(e, null);
+    const cls = coachClassifyInvokeError(e, null, extracted);
+    coachConnStatus = cls.status;
+    coachConnDetail = cls.detail;
+    coachConnProvider = '';
+    if (showToast) toast(cls.detail);
+  }
+  if (activeTab === 'coach' || activeTab === 'home') renderApp();
+}
+
+function coachHomeStatusLine() {
+  if (coachConnStatus === 'connected') return `<span style="color:var(--ok);">● Bağlı (${esc(coachConnProvider || 'AI')})</span> · Tüm verilerinle sohbet etmeye hazır.`;
+  if (coachConnStatus === 'checking') return `<span style="color:var(--gold);">● Bağlantı kontrol ediliyor...</span>`;
+  if (coachConnStatus === 'not_deployed') return `<span style="color:#ff8a65;">● Bağlantı kurulamadı:</span> Sunucuda <code>yks-coach</code> Edge Function bulunamadı (404).`;
+  if (coachConnStatus === 'not_configured') return `<span style="color:#ff8a65;">● Eksik yapılandırma:</span> Sunucu tarafında GEMINI_API_KEY tanımlanmamış.`;
+  if (coachConnStatus === 'error') return `<span style="color:#ff8a65;">● Hata:</span> ${esc(coachConnDetail)}`;
+  return `Gerçek yapay zekâ koçu için Edge Function bağlantısı kullanılır. <span style="color:var(--gold);cursor:pointer;font-weight:700;" onclick="openCoachTab()">Durumu gör ›</span>`;
+}
+
+function coachComputeProactiveSignals() {
+  if (!currentUser) return [];
+  const ctx = buildCoachStudentContext();
+  const out = [];
+  if (ctx.calendar.overdueCount > 0) {
+    out.push({ key: 'unfinishedTasks', level: 'warn', text: `Önceki günlerden tamamlanmayan ${ctx.calendar.overdueCount} takvim görevin var.` });
+  }
+  if (ctx.calendar.todayTotal > 0 && ctx.calendar.todayDone < ctx.calendar.todayTotal) {
+    out.push({ key: 'dailyPlan', level: 'info', text: `Bugün ${ctx.calendar.todayTotal - ctx.calendar.todayDone} takvim görevin bekliyor.` });
+  }
+  if (ctx.qbankAndWrongBook.dueReviewToday > 0 || ctx.smartCards.dueToday > 0) {
+    out.push({ key: 'reviewDue', level: 'warn', text: `Bugün ${ctx.qbankAndWrongBook.dueReviewToday} yanlış soru ve ${ctx.smartCards.dueToday} akıllı kart tekrarı bekliyor.` });
+  }
+  if (ctx.lessons.weakTopics.length > 0) {
+    const w = ctx.lessons.weakTopics[0];
+    out.push({ key: 'weeklySummary', level: 'info', text: `En yüksek yanlış oranı: ${w.subject} · ${w.topic} (%${w.wrongRatePct}).` });
+  }
+  return out;
+}
+
+function openCoachTab(sub) {
+  calEnsureLoaded();
+  coachEnsureMessagesLoaded();
+  coachEnsureSettingsLoaded();
+  if (currentUser && denemeLoadedUid !== currentUser.id && !denemeLoading && typeof denemeLoad === 'function') denemeLoad();
+  if (sub && ['chat', 'context', 'notifications'].includes(sub)) coachSubTab = sub;
+  activeTab = 'coach';
+  renderApp();
+  window.scrollTo(0, 0);
+  if (coachConnStatus === 'unknown') coachProbeConnection(false);
+}
+function coachSetSubTab(sub) { coachSubTab = sub; renderApp(); }
+
+async function openCoachAndSend(promptText) {
+  openCoachTab('chat');
+  await coachSendMessage(promptText);
+}
+
+async function coachSendFromHome() {
+  const el = $('hm-msg');
+  const v = el ? el.value.trim() : '';
+  if (!v) return toast('Önce koçuna göndermek istediğin mesajı yaz.');
+  el.value = '';
+  await openCoachAndSend(v);
+}
+
+async function coachSendMessage(overrideText, mode) {
+  if (!currentUser || coachSending) return;
+  calEnsureLoaded();
+  coachEnsureMessagesLoaded();
+  coachEnsureSettingsLoaded();
+  const input = $('cch-input');
+  const raw = typeof overrideText === 'string' ? overrideText : (input ? input.value : '');
+  const prompt = String(raw || '').trim().slice(0, 1200);
+  if (!prompt) return toast('Lütfen koçuna göndermek istediğin mesajı yaz.');
+  if (input && typeof overrideText !== 'string') input.value = '';
+
+  const userMsg = coachSanitizeMessage({ role: 'user', text: prompt, ts: Date.now() });
+  coachMessages.push(userMsg);
+  await coachPersistMessage(userMsg);
+
+  coachSending = true;
+  renderApp();
+
+  const ctx = buildCoachStudentContext();
+  const history = coachMessages
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .slice(-10)
+    .map(m => ({ role: m.role, text: m.text }));
+
+  try {
+    const authHeaders = await coachGetAuthHeaders();
+    if (!authHeaders) {
+      coachConnStatus = 'error';
+      coachConnDetail = 'Aktif Supabase kullanıcı oturumu (JWT) bulunamadı. Yeniden giriş yapın.';
+      const errMsg = coachSanitizeMessage({
+        role: 'error',
+        text: `Yanıt alınamadı (NO_SESSION): ${coachConnDetail}`,
+        errorCode: 'NO_SESSION',
+        retryPrompt: prompt,
+        ts: Date.now()
+      });
+      coachMessages.push(errMsg);
+      await coachPersistMessage(errMsg);
+      return;
+    }
+
+    const { data, error } = await sbClient.functions.invoke(COACH_EDGE_FN, {
+      body: {
+        action: 'chat',
+        mode: mode || 'chat',
+        message: prompt,
+        history,
+        studentContext: ctx
+      },
+      headers: authHeaders
+    });
+    const replyText = coachExtractChatReply(data);
+    if (error || !replyText) {
+      const extracted = await coachExtractInvokeError(error, data);
+      const cls = coachClassifyInvokeError(error, data, extracted);
+      coachConnStatus = cls.status;
+      coachConnDetail = cls.detail;
+      const errMsg = coachSanitizeMessage({
+        role: 'error',
+        text: `Yanıt alınamadı (${cls.code}): ${cls.detail}`,
+        errorCode: cls.code,
+        retryPrompt: prompt,
+        ts: Date.now()
+      });
+      coachMessages.push(errMsg);
+      await coachPersistMessage(errMsg);
+    } else {
+      coachConnStatus = 'connected';
+      coachConnProvider = String(data.model || data.provider || 'Gemini');
+      coachConnDetail = `Bağlı · ${coachConnProvider}`;
+      const rawTasks = Array.isArray(data.suggestedTasks) ? data.suggestedTasks : (Array.isArray(data.tasks) ? data.tasks : []);
+      const aiMsg = coachSanitizeMessage({
+        role: 'assistant',
+        text: replyText,
+        suggestedTasks: rawTasks,
+        ts: Date.now()
+      });
+      if (aiMsg) {
+        coachMessages.push(aiMsg);
+        await coachPersistMessage(aiMsg);
+      }
+    }
+  } catch (e) {
+    const extracted = await coachExtractInvokeError(e, null);
+    const cls = coachClassifyInvokeError(e, null, extracted);
+    coachConnStatus = cls.status;
+    coachConnDetail = cls.detail;
+    const errMsg = coachSanitizeMessage({
+      role: 'error',
+      text: `Bağlantı hatası (${cls.code}): ${cls.detail}`,
+      errorCode: cls.code,
+      retryPrompt: prompt,
+      ts: Date.now()
+    });
+    coachMessages.push(errMsg);
+    await coachPersistMessage(errMsg);
+  } finally {
+    coachSending = false;
+    if (activeTab === 'coach') renderApp();
+  }
+}
+
+async function coachApproveSuggestedTask(msgId, idx) {
+  const msg = coachMessages.find(m => m.id === msgId);
+  if (!msg || !msg.suggestedTasks || !msg.suggestedTasks[idx]) return;
+  const st = msg.suggestedTasks[idx];
+  if (st.addedToCalendar) return toast('Bu öneri zaten takvime eklendi.');
+  const res = await calStoreTask({
+    title: st.title,
+    date: st.date,
+    exam: st.exam,
+    subjectId: st.subjectId,
+    topicId: st.topicId,
+    estimatedMinutes: st.estimatedMinutes,
+    priority: st.priority,
+    status: 'todo',
+    notes: 'YKS Koçu önerisiyle eklendi.',
+    source: 'coach'
+  }, null, false);
+  if (res.error) return toast(res.error);
+  const nextTasks = msg.suggestedTasks.slice();
+  nextTasks[idx] = Object.assign({}, st, { addedToCalendar: true });
+  await coachUpdateStoredMessage(msgId, { suggestedTasks: nextTasks });
+  toast('Önerilen görev Çalışma Takvimine eklendi.');
+  renderApp();
+}
+
+async function coachApproveAllSuggestedTasks(msgId) {
+  const msg = coachMessages.find(m => m.id === msgId);
+  if (!msg || !msg.suggestedTasks || !msg.suggestedTasks.length) return;
+  const nextTasks = msg.suggestedTasks.slice();
+  let addedCount = 0;
+  for (let idx = 0; idx < nextTasks.length; idx++) {
+    const st = nextTasks[idx];
+    if (st.addedToCalendar) continue;
+    const res = await calStoreTask({
+      title: st.title, date: st.date, exam: st.exam, subjectId: st.subjectId, topicId: st.topicId,
+      estimatedMinutes: st.estimatedMinutes, priority: st.priority, status: 'todo',
+      notes: 'YKS Koçu önerisiyle eklendi.', source: 'coach'
+    }, null, true);
+    if (!res.error) {
+      nextTasks[idx] = Object.assign({}, st, { addedToCalendar: true });
+      addedCount++;
+    }
+  }
+  if (addedCount > 0) {
+    await coachUpdateStoredMessage(msgId, { suggestedTasks: nextTasks });
+    toast(`${addedCount} görev Çalışma Takvimine eklendi.`);
+    renderApp();
+  }
+}
+
+async function coachClearChatHistory() {
+  if (!currentUser) return;
+  const uid = currentUser.id, luid = normTournamentId(uid);
+  if (coachMsgMode === 'cloud') {
+    try { await sbClient.from(COACH_MESSAGES_TABLE).delete().eq('user_id', uid); } catch (_) {}
+  }
+  coachMessages = [];
+  try { localStorage.removeItem(coachMsgsLocalKey(luid)); } catch (_) {}
+  closeModal();
+  toast('Koç sohbet geçmişi temizlendi.');
+  renderApp();
+}
+
+async function coachToggleNotifEnabled() {
+  await coachSaveSettingsPatch({ notificationsEnabled: !coachSettings.notificationsEnabled });
+  renderApp();
+}
+async function coachToggleNotifCat(key) {
+  const cats = Object.assign({}, coachSettings.categories, { [key]: !coachSettings.categories[key] });
+  await coachSaveSettingsPatch({ categories: cats });
+  renderApp();
+}
+async function coachSetFrequency(val) {
+  await coachSaveSettingsPatch({ frequency: val });
+  toast('Takip sıklığı kaydedildi.');
+  renderApp();
+}
+async function coachSaveTargetForm() {
+  const targetUni = ($('cch-t-uni')?.value || '').trim();
+  const targetDepartment = ($('cch-t-dept')?.value || '').trim();
+  const targetScore = Number($('cch-t-score')?.value) || 0;
+  const dailyMinutesGoal = parseInt($('cch-t-mins')?.value, 10) || 0;
+  const res = await coachSaveSettingsPatch({ targetUni, targetDepartment, targetScore, dailyMinutesGoal });
+  if (res.error) return toast(res.error);
+  toast('Üniversite ve çalışma hedeflerin kaydedildi.');
+  renderApp();
+}
+
+function coachShowSetupGuideModal() {
+  openModal(`<h3 style="color:#fff;margin-bottom:8px;">⚙️ Gerçek AI Bağlantısı Kurulumu</h3>
+    <div style="text-align:left;font-size:12px;color:#dbeafe;line-height:1.55;max-height:60vh;overflow-y:auto;">
+      <p style="margin-bottom:8px;">Güvenlik gereği Gemini API anahtarı tarayıcı koduna (<code>index.html</code>) konulmaz. İstemci tarafı doğrudan Supabase Edge Function çağırır:</p>
+      <ol style="padding-left:18px;margin-bottom:10px;">
+        <li>Supabase projesinde <b><code>${COACH_EDGE_FN}</code></b> adında Edge Function oluşturun.</li>
+        <li>Supabase Secrets içine <b><code>GEMINI_API_KEY</code></b> ekleyin.</li>
+        <li>İstemcinin gönderdiği JWT ile kullanıcıyı doğrulayıp <code>studentContext</code> ile Gemini yanıtı + isteğe bağlı <code>suggestedTasks</code> JSON döndürün.</li>
+        <li>Kalıcı sohbet geçmişi ve proaktif takip için <code>study_tasks</code>, <code>coach_messages</code> ve <code>coach_settings</code> tablolarını RLS ile oluşturun.</li>
+      </ol>
+      <p style="color:var(--mu);">Sunucu hazır olduğunda "Bağlantıyı Test Et" düğmesi otomatik olarak gerçek yanıt verecektir.</p>
+    </div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="closeModal();coachProbeConnection(true)">🔌 Bağlantıyı Şimdi Test Et</button>
+    <button class="btn-primary" style="margin-top:8px;background:transparent;border:1px solid var(--card-border);box-shadow:none;" onclick="closeModal()">Kapat</button>`);
+}
+
+function renderCoachPage() {
+  calEnsureLoaded();
+  coachEnsureMessagesLoaded();
+  coachEnsureSettingsLoaded();
+  const ctx = buildCoachStudentContext();
+  const img = /^(https:\/\/|data:image\/)/.test(COACH_IMAGE_URL)
+    ? `<img src="${COACH_IMAGE_URL}" alt="YKS Koçu" style="width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,122,0,.4);">`
+    : `<div style="width:52px;height:52px;border-radius:14px;background:rgba(255,122,0,.18);display:flex;align-items:center;justify-content:center;font-size:24px;">🤖</div>`;
+
+  const statusBadge = coachConnStatus === 'connected'
+    ? `<span class="cch-conn ok">● Bağlı · ${esc(coachConnProvider || 'AI')}</span>`
+    : coachConnStatus === 'checking'
+      ? `<span class="cch-conn wait">● Kontrol Ediliyor...</span>`
+      : coachConnStatus === 'not_deployed'
+        ? `<span class="cch-conn missing">● Bağlantı Yok (Edge Function Eksik)</span>`
+        : coachConnStatus === 'not_configured'
+          ? `<span class="cch-conn err">● GEMINI_API_KEY Eksik</span>`
+          : coachConnStatus === 'error'
+            ? `<span class="cch-conn err">● Bağlantı Hatası</span>`
+            : `<span class="cch-conn wait">● Durum Bekleniyor</span>`;
+
+  let bodyHtml = '';
+  if (coachSubTab === 'chat') {
+    const msgsHtml = coachMessages.length
+      ? coachMessages.map(m => {
+          const timeStr = new Date(m.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          if (m.role === 'error') {
+            return `<div class="cch-msg error">
+              <div><b>Gerçek AI bağlantısı başarısız:</b> ${esc(m.text)}</div>
+              <div class="cch-msg-meta">
+                <span>${timeStr}</span>
+                <span>
+                  ${m.retryPrompt ? `<button class="cal-act-btn pri" onclick="coachSendMessage('${esc(m.retryPrompt).replace(/'/g, '&#39;')}')">↻ Tekrar Gönder</button>` : ''}
+                  <button class="cal-act-btn" onclick="coachShowSetupGuideModal()">Kurulum</button>
+                </span>
+              </div>
+            </div>`;
+          }
+          const pendingSug = m.role === 'assistant' && m.suggestedTasks ? m.suggestedTasks.filter(st => !st.addedToCalendar).length : 0;
+          const sugHtml = m.role === 'assistant' && m.suggestedTasks && m.suggestedTasks.length
+            ? `<div class="cch-suggest-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="font-size:11px;font-weight:900;color:var(--gold);">📅 KOÇ GÖREV ÖNERİLERİ</div>
+                  ${m.suggestedTasks.length > 1 && pendingSug > 0 ? `<button class="cal-act-btn pri" onclick="coachApproveAllSuggestedTasks('${m.id}')">✅ Tümünü Takvime Ekle (${pendingSug})</button>` : ''}
+                </div>
+                ${m.suggestedTasks.map((st, idx) => `<div class="cch-suggest-item">
+                  <div style="font-size:12.5px;font-weight:800;color:#fff;">${esc(st.title)}</div>
+                  <div style="font-size:11px;color:var(--mu);margin:3px 0 8px;">${dnDate(st.date)} · ${st.estimatedMinutes} dk · ${CAL_PRIORITY_LABELS[st.priority]} · ${esc(st.exam)}</div>
+                  <button class="cal-act-btn ${st.addedToCalendar ? 'ok' : 'pri'}" ${st.addedToCalendar ? 'disabled' : ''} onclick="coachApproveSuggestedTask('${m.id}',${idx})">${st.addedToCalendar ? '✓ Takvime Eklendi' : '✅ Onayla ve Takvime Ekle'}</button>
+                </div>`).join('')}
+              </div>` : '';
+          return `<div class="cch-msg ${m.role}">
+            <div>${esc(m.text).replace(/\n/g, '<br>')}</div>
+            ${sugHtml}
+            <div class="cch-msg-meta"><span>${m.role === 'user' ? 'Sen' : 'YKS Koçu'} · ${timeStr}</span></div>
+          </div>`;
+        }).join('')
+      : `<div class="ls-detail-card" style="margin:0;text-align:center;">
+          <div style="font-size:28px;margin-bottom:6px;">🤖</div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:4px;">YKS Yapay Zekâ Koçu ile Sohbet</div>
+          <div style="font-size:12px;color:var(--mu);line-height:1.5;">Koçun Derslerim, Çalışma Takvimi, Deneme Sonuçları, Yanlışlar Defteri ve Akıllı Kartlar verilerini bağlam olarak okur. Hazır sorularla veya mesaj yazarak başla.</div>
+        </div>`;
+
+    bodyHtml = `
+      ${coachConnStatus !== 'connected' ? `<div class="dn-banner err" style="margin:0 0 12px;">
+        <b>Gerçek AI Durumu:</b> ${esc(coachConnDetail)}<br>
+        <span style="font-size:11px;color:var(--mu);">Uygulama kesinlikle sahte veya hazır AI cevabı üretmez; mesaj gönderildiğinde gerçek Supabase Edge Function yanıtı beklenir.</span>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="cal-act-btn pri" onclick="coachProbeConnection(true)">🔌 Bağlantıyı Test Et</button>
+          <button class="cal-act-btn" onclick="coachShowSetupGuideModal()">⚙️ Sunucu Kurulum Bilgisi</button>
+        </div>
+      </div>` : ''}
+      <div class="cch-quick-grid">
+        <button class="cch-quick-btn" onclick="coachSendMessage('Bugünkü çalışma takvimimi ve ders ilerlememi değerlendirip öncelikli 3 görev önerir misin?','daily_plan')">📋 Günlük Planı İncele</button>
+        <button class="cch-quick-btn" onclick="coachSendMessage('Haftalık takvim tamamlama oranımı, zayıf konularımı ve akıllı kart/yanlış tekrar yükümü analiz et.','weekly_analysis')">📊 Haftalık Analiz</button>
+        <button class="cch-quick-btn" onclick="coachSendMessage('Son TYT ve AYT deneme sonuçlarıma göre en hızlı net artırabileceğim ders ve konuları sırala.','exam_review')">📈 Son Denemeyi Değerlendir</button>
+        <button class="cch-quick-btn" onclick="coachSendMessage('Yanlışlar Defteri ve Akıllı Kartlardaki tekrar bekleyenler için bugüne gerçekçi bir tekrar planı öner.','review_priority')">🔁 Tekrar Önceliklerim</button>
+      </div>
+      <div class="cch-chat-list">${msgsHtml}${coachSending ? `<div class="cch-msg assistant" style="color:var(--gold);">Koçun gerçek çalışma verilerini analiz ediyor ve yanıt hazırlıyor...</div>` : ''}</div>
+      ${coachMessages.length ? `<div style="text-align:right;margin-bottom:10px;"><button class="cal-act-btn del" onclick="openModal('<h3 style=color:var(--no)>Sohbeti Temizle</h3><p style=color:var(--mu);font-size:12px;margin:10px 0 14px>Koç sohbet geçmişin silinsin mi?</p><button class=btn-primary style=background:var(--no);margin-bottom:8px onclick=coachClearChatHistory()>Evet, Temizle</button><button class=btn-primary style=background:transparent;border:1px solid var(--card-border);box-shadow:none onclick=closeModal()>Vazgeç</button>')">🗑 Geçmişi Temizle</button></div>` : ''}
+      <div class="cch-input-bar">
+        <textarea id="cch-input" class="cch-textarea" rows="1" maxlength="1200" placeholder="Koçuna sor (örn: Bugün Matematikte hangi konuya odaklanmalıyım?)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();coachSendMessage();}"></textarea>
+        <button class="hm-send" style="min-width:44px;min-height:44px;" ${coachSending ? 'disabled' : ''} onclick="coachSendMessage()" aria-label="Gönder">${ICO.send}</button>
+      </div>
+    `;
+  } else if (coachSubTab === 'context') {
+    bodyHtml = `
+      <div class="ls-detail-card" style="margin:0 0 12px;">
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;">🧠 Koça Gönderilen Gerçek Öğrenci Bağlamı</div>
+        <div style="font-size:12px;color:var(--mu);line-height:1.5;margin-bottom:10px;">Yapay zekâ koçu yalnızca kendi hesabına ait aşağıdaki gerçek verileri kullanır (varsayım veya sahte veri eklenmez):</div>
+        <div class="ys-rank"><span>Sınava Kalan Gün</span><b>${ctx.student.daysLeftToYKS} gün</b></div>
+        <div class="ys-rank"><span>Çalışma Serisi</span><b>${ctx.student.streakDays} gün</b></div>
+        <div class="ys-rank"><span>Derslerim Genel İlerleme</span><b>${ctx.lessons.overall.completed}/${ctx.lessons.overall.total} (%${ctx.lessons.overall.pct})</b></div>
+        <div class="ys-rank"><span>Bugünkü Takvim</span><b>${ctx.calendar.todayDone}/${ctx.calendar.todayTotal} görev (${ctx.calendar.todayDoneMinutes}/${ctx.calendar.todayPlannedMinutes} dk)</b></div>
+        <div class="ys-rank"><span>Gecikmiş Takvim Görevi</span><b style="color:${ctx.calendar.overdueCount ? 'var(--no)' : 'var(--ok)'};">${ctx.calendar.overdueCount}</b></div>
+        <div class="ys-rank"><span>Soru Bankası / Aktif Yanlış</span><b>${ctx.qbankAndWrongBook.totalQuestions} soru · ${ctx.qbankAndWrongBook.activeWrongCount} yanlış</b></div>
+        <div class="ys-rank"><span>Yanlış Tekrarı / Akıllı Kart Bekleyen</span><b>${ctx.qbankAndWrongBook.dueReviewToday} soru · ${ctx.smartCards.dueToday} kart</b></div>
+        <div class="ys-rank"><span>Son TYT / AYT Denemesi</span><b>${ctx.deneme.latestTYT ? dnFmt(ctx.deneme.latestTYT.totalNet) + ' net' : 'Yok'} / ${ctx.deneme.latestAYT ? dnFmt(ctx.deneme.latestAYT.totalNet) + ' net' : 'Yok'}</b></div>
+      </div>
+    `;
+  } else {
+    const signals = coachComputeProactiveSignals();
+    bodyHtml = `
+      <div class="cch-notif-card">
+        <div style="font-size:13.5px;font-weight:900;color:var(--gold);margin-bottom:6px;">🔔 Gerçek Veri Tabanlı Proaktif Uyarılar</div>
+        ${signals.length ? signals.map(s => `<div style="font-size:12px;line-height:1.5;padding:5px 0;color:${s.level==='warn'?'#ffd2d7':'#dbeafe'};">• ${esc(s.text)}</div>`).join('') : `<div style="font-size:12px;color:var(--mu);">Şu anda acil bekleyen bir hatırlatma yok.</div>`}
+      </div>
+      <div class="ls-detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div><div style="font-size:13.5px;font-weight:900;">Proaktif Koç Takibi</div><div style="font-size:11px;color:var(--mu);">Plan ve tekrar hatırlatmaları</div></div>
+          <button class="cal-act-btn ${coachSettings.notificationsEnabled ? 'ok' : ''}" onclick="coachToggleNotifEnabled()">${coachSettings.notificationsEnabled ? '✓ Açık' : 'Kapalı'}</button>
+        </div>
+        <label class="dn-lbl">Hatırlatma Sıklığı</label>
+        <select class="qb-select" onchange="coachSetFrequency(this.value)">
+          <option value="gunluk" ${coachSettings.frequency==='gunluk'?'selected':''}>Günlük</option>
+          <option value="gunde_2" ${coachSettings.frequency==='gunde_2'?'selected':''}>Günde 2 Kez</option>
+          <option value="haftalik" ${coachSettings.frequency==='haftalik'?'selected':''}>Haftalık</option>
+          <option value="kapali" ${coachSettings.frequency==='kapali'?'selected':''}>Kapalı</option>
+        </select>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="cal-act-btn ${coachSettings.categories.dailyPlan?'ok':''}" onclick="coachToggleNotifCat('dailyPlan')">📋 Günlük Plan</button>
+          <button class="cal-act-btn ${coachSettings.categories.unfinishedTasks?'ok':''}" onclick="coachToggleNotifCat('unfinishedTasks')">⏰ Yarım Kalanlar</button>
+          <button class="cal-act-btn ${coachSettings.categories.reviewDue?'ok':''}" onclick="coachToggleNotifCat('reviewDue')">🔁 Tekrar Zamanı</button>
+          <button class="cal-act-btn ${coachSettings.categories.weeklySummary?'ok':''}" onclick="coachToggleNotifCat('weeklySummary')">📊 Haftalık Özet</button>
+          <button class="cal-act-btn ${coachSettings.categories.postExam?'ok':''}" onclick="coachToggleNotifCat('postExam')">📈 Deneme Sonrası</button>
+        </div>
+        <div style="font-size:13px;font-weight:900;margin:8px 0;">🎓 Üniversite ve Çalışma Hedeflerim</div>
+        <label class="dn-lbl">Hedef Üniversite</label>
+        <input id="cch-t-uni" class="dn-in" maxlength="80" style="margin-bottom:10px;" placeholder="Örn: İTÜ / ODTÜ / Hacettepe" value="${esc(coachSettings.targetUni)}">
+        <label class="dn-lbl">Hedef Bölüm</label>
+        <input id="cch-t-dept" class="dn-in" maxlength="80" style="margin-bottom:10px;" placeholder="Örn: Bilgisayar Mühendisliği / Tıp" value="${esc(coachSettings.targetDepartment)}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div><label class="dn-lbl">Hedef Puan</label><input id="cch-t-score" type="number" min="0" max="600" class="dn-in" value="${coachSettings.targetScore || ''}" placeholder="Örn: 510"></div>
+          <div><label class="dn-lbl">Günlük Hedef (dk)</label><input id="cch-t-mins" type="number" min="0" max="900" class="dn-in" value="${coachSettings.dailyMinutesGoal || ''}" placeholder="Örn: 240"></div>
+        </div>
+        <button class="btn-primary" onclick="coachSaveTargetForm()">Hedefleri Kaydet</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div style="margin:0 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        ${img}
+        <div style="min-width:0;">
+          <div style="font-size:16px;font-weight:900;color:#fff;">YKS Yapay Zekâ Koçu</div>
+          <div style="margin-top:4px;">${statusBadge}</div>
+        </div>
+      </div>
+      <button class="cal-act-btn" onclick="coachProbeConnection(true)">↻ Test</button>
+    </div>
+
+    <div class="cal-subtabs">
+      <div class="cal-subtab ${coachSubTab === 'chat' ? 'active' : ''}" onclick="coachSetSubTab('chat')">💬 Sohbet</div>
+      <div class="cal-subtab ${coachSubTab === 'context' ? 'active' : ''}" onclick="coachSetSubTab('context')">🧠 Verilerim</div>
+      <div class="cal-subtab ${coachSubTab === 'notifications' ? 'active' : ''}" onclick="coachSetSubTab('notifications')">🎯 Hedef &amp; Takip</div>
+    </div>
+
+    ${bodyHtml}
+  `;
 }
 
 function renderPlaceholder() { return `<div style="padding:40px;text-align:center;color:#fff;">Çok Yakında</div>`; }
