@@ -507,6 +507,31 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .dn-chart{width:100%;height:auto;display:block}
 .dn-btnrow{display:flex;gap:10px;margin:0 20px 20px}
 .dn-danger{border-color:rgba(255,92,108,.6)!important;background:rgba(255,92,108,.12)!important}
+
+/* ===== Yanlışlar Defteri: akıllı tekrar ===== */
+.ys-panel{margin:0 20px 14px;background:linear-gradient(160deg,rgba(255,122,0,.13),rgba(10,18,34,.9));border:1px solid rgba(255,122,0,.4);border-radius:18px;padding:14px}
+.ys-panel h3{font-size:14px;font-weight:900;margin-bottom:10px}
+.ys-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.ys-stats div{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 4px;text-align:center}
+.ys-stats b{display:block;font-size:20px;font-weight:900}
+.ys-stats small{font-size:9px;color:var(--mu);font-weight:800}
+.ys-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ys-b{padding:8px 11px;border-radius:10px;border:1px solid var(--card-border);background:rgba(255,255,255,.05);color:#fff;font:800 11px var(--font);cursor:pointer}
+.ys-b.pri{background:var(--or);border-color:var(--or)}
+.ys-b.ok{border-color:rgba(53,212,154,.6);color:var(--ok)}
+.ys-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ys-meta{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12);font-size:11px;line-height:1.7;color:var(--mu);font-weight:600}
+.ys-meta b{color:#fff}
+.ys-reasons{margin:0 20px 12px;padding:12px;border-radius:14px;background:rgba(255,92,108,.07);border:1px solid rgba(255,92,108,.3)}
+.ys-reasons p{font-size:12px;font-weight:800;margin-bottom:8px}
+.ys-reasons .qb-chip{display:inline-block;margin:0 6px 6px 0}
+.ys-note{font-size:10px;color:var(--mu);line-height:1.5;font-weight:600;margin-top:8px}
+.ys-num{width:34px;height:34px;border-radius:10px;border:1px solid var(--card-border);background:#0A1222;color:var(--mu);font:800 12px var(--font);cursor:pointer}
+.ys-num.done{background:rgba(255,122,0,.2);border-color:var(--or);color:#fff}
+.ys-num.cur{outline:2px solid var(--gold)}
+.ys-rank{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;font-weight:700}
+.ys-rank:last-child{border-bottom:none}
+@media(max-width:380px){.ys-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -847,6 +872,7 @@ function stopAllTimersAndChat() {
   if (typeof resetLessonsState === 'function') resetLessonsState();
   if (typeof resetQBankState === 'function') resetQBankState();
   if (typeof resetDenemeState === 'function') resetDenemeState();
+  if (typeof resetYsState === 'function') resetYsState();
   currentClan = null;
   currentClanMemberCount = null;
   currentClanMemberCountId = null;
@@ -5219,7 +5245,7 @@ function sanitizeQbQuestion(raw) {
   const diff = ['kolay', 'orta', 'zor'].includes(raw.difficulty) ? raw.difficulty : 'orta';
   const lastRes = (raw.lastResult === 'correct' || raw.lastResult === 'wrong') ? raw.lastResult : '';
   const lastCh = QB_LETTERS.includes(raw.lastChosen) ? raw.lastChosen : '';
-  return {
+  const out = {
     id: String(raw.id || ('qb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 64),
     exam: tEntry.subj.exam,
     subjectId: tEntry.subj.id,
@@ -5241,6 +5267,8 @@ function sanitizeQbQuestion(raw) {
     updatedAt: Number(raw.updatedAt) || Date.now(),
     lastSolvedAt: Number(raw.lastSolvedAt) || 0
   };
+  ysFillFields(out, raw);
+  return out;
 }
 
 function resetQBankState() {
@@ -5358,6 +5386,8 @@ function getQbFilteredQuestions() {
     if (qbFilterMode === 'wrong' && q.lastResult !== 'wrong') return false;
     if (qbFilterMode === 'later' && !q.reviewLater) return false;
     if (qbFilterMode === 'solved' && q.solvedCount <= 0) return false;
+    if (qbFilterMode === 'review' && !ysInCycle(q)) return false;
+    if (qbFilterMode === 'learned' && !q.learned) return false;
     return true;
   });
 }
@@ -5796,7 +5826,7 @@ function startQBankSolveQueue(ids, title) {
 function startQBankSolveFromFilter() {
   const list = getQbFilteredQuestions();
   if (!list.length) return toast('Bu filtrede çözülecek soru yok.');
-  const modeMap = { all: 'Tüm Sorular', unsolved: 'Çözülmemiş Sorular', wrong: 'Yanlış Sorularım', later: 'Sonra Çözülecekler', solved: 'Tekrar Çözümü' };
+  const modeMap = { all: 'Tüm Sorular', unsolved: 'Çözülmemiş Sorular', wrong: 'Yanlış Sorularım', later: 'Sonra Çözülecekler', solved: 'Tekrar Çözümü', review: 'Tekrar Listesi', learned: 'Öğrenilenler' };
   startQBankSolveQueue(list.map((q) => q.id), `${qbExam} · ${modeMap[qbFilterMode] || 'Sorular'}`);
 }
 
@@ -5853,6 +5883,7 @@ function checkQBankAnswer() {
     updatedAt: now
   });
 
+  ysApplyResult(updated, isOk, now, 'solve');
   const nextList = qbQuestions.slice();
   nextList[idx] = updated;
   if (!saveQBankQuestions(nextList)) return;
@@ -5911,6 +5942,10 @@ function renderQBankPage() {
   ensureQBankLoaded();
   if (qbView === 'add') return renderQBankAdd();
   if (qbView === 'solve') return renderQBankSolve();
+  if (qbView === 'yanalysis') return renderYsAnalysis();
+  if (qbView === 'ytsetup') return renderYsSetup();
+  if (qbView === 'ytest') return renderYsTest();
+  if (qbView === 'yhistory') return renderYsHistory();
   return renderQBankHome();
 }
 
@@ -5958,6 +5993,7 @@ function renderQBankHome() {
                 ${safeImg ? `<span class="ls-tag">🖼️ Görsel</span>` : ''}
                 ${q.source ? `<span class="ls-tag">📚 ${esc(q.source)}</span>` : ''}
               </div>
+              ${ysCardExtra(q)}
             </div>
             ${safeImg ? `<img class="qb-q-thumb" src="${esc(safeImg)}" alt="Soru görseli" onclick="openQbImageZoomModal('${q.id}')">` : ''}
           </div>
@@ -6018,6 +6054,8 @@ function renderQBankHome() {
       <div class="qb-chip ${qbFilterMode === 'all' ? 'active' : ''}" onclick="setQBankFilterMode('all')">Tümü (${examSum.total})</div>
       <div class="qb-chip warn ${qbFilterMode === 'wrong' ? 'active' : ''}" onclick="setQBankFilterMode('wrong')">❌ Yanlışlarım (${examSum.wrongActive})</div>
       <div class="qb-chip gold ${qbFilterMode === 'later' ? 'active' : ''}" onclick="setQBankFilterMode('later')">🔖 Sonra Çöz (${examSum.laterCount})</div>
+      <div class="qb-chip ${qbFilterMode === 'review' ? 'active' : ''}" onclick="setQBankFilterMode('review')">🔁 Tekrar Listesi (${ysCount(qbExam, 'cycle')})</div>
+      <div class="qb-chip ${qbFilterMode === 'learned' ? 'active' : ''}" onclick="setQBankFilterMode('learned')">✅ Öğrenilen (${ysCount(qbExam, 'learned')})</div>
       <div class="qb-chip ${qbFilterMode === 'unsolved' ? 'active' : ''}" onclick="setQBankFilterMode('unsolved')">Çözülmemiş (${Math.max(0, examSum.total - examSum.solvedUnique)})</div>
       <div class="qb-chip ${qbFilterMode === 'solved' ? 'active' : ''}" onclick="setQBankFilterMode('solved')">Çözülenler (${examSum.solvedUnique})</div>
     </div>
@@ -6027,6 +6065,7 @@ function renderQBankHome() {
       <select class="qb-select" ${activeSubj ? '' : 'disabled'} onchange="setQBankFilterTopic(this.value)">${topicOpts}</select>
     </div>
 
+    ${ysPanel()}
     <div class="qb-actions-row">
       <button class="btn-primary" style="padding:13px 10px;font-size:13px;" onclick="openQBankAdd()">➕ Soru Ekle</button>
       <button class="qb-btn-sec" onclick="startQBankSolveFromFilter()">▶ Filtreyi Çöz (${filtered.length})</button>
@@ -6196,6 +6235,7 @@ function renderQBankSolve() {
           ? `✅ Doğru Cevap! (${q.answer})`
           : `❌ Yanlış Cevap! Seçimin: ${qbSolveSelected} · Doğru Cevap: ${q.answer}`}
       </div>
+      ${isCorrectNow ? ysCorrectNote(q) : ysReasonRow(q)}
       <div class="qb-expl-box">
         <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;">💡 ÇÖZÜM AÇIKLAMASI</div>
         ${q.explanation ? esc(q.explanation) : '<span style="color:var(--mu);">Bu soru için çözüm açıklaması eklenmemiş.</span>'}
@@ -6372,6 +6412,7 @@ function coachMsgs() {
     else if (k === dayKey(new Date())) out.push({ t: 'Bugün çalıştın', m: `Bugün ${e.topic.title} konusunda çalışma yaptın.` });
     else out.push({ t: 'Kaldığın yer', m: `Son çalıştığın konu ${e.topic.title}. İstersen oradan devam edebilirsin.` });
   }
+  { const dc = ysDueCounts(); if (dc.due > 0) out.push({ t: 'Tekrar zamanı', m: `Bugün tekrar etmen gereken ${dc.due} soru var${dc.overdue ? ` (${dc.overdue} tanesi gecikmiş)` : ''}.` }); }
   if (plan.length && pend) out.push({ t: 'Bugünkü hedefler', m: `Bugünkü hedeflerini tamamlamaya hazır mısın? ${pend} görev seni bekliyor.` });
   else if (plan.length) out.push({ t: 'Harika!', m: 'Bugünkü görevlerinin hepsini tamamladın.' });
   else out.push({ t: 'Bugünkü plan', m: 'Bugün için henüz görev eklemedin. Planına ilk görevi ekleyerek başlayabilirsin.' });
@@ -6467,6 +6508,7 @@ function renderHomePage() {
       <div class="hm-row"><input class="hm-in" id="hm-task" placeholder="Örn: Matematik - Üslü Sayılar, 40 soru" maxlength="120" onkeydown="if(event.key==='Enter')addPlanTask()"><button class="hm-send" onclick="addPlanTask()" aria-label="Görev ekle" style="font-size:22px;font-weight:800">+</button></div>
     </div>
 
+    ${ysHomeCard()}
     <div class="hm-card">
       <div class="hm-h">Günlük Soru Hedefi <span onclick="editQGoal()" style="cursor:pointer">${qg ? 'Düzenle >' : 'Belirle >'}</span></div>
       ${qg ? `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px"><span>Bugün çözülen: ${qs}</span><span style="color:var(--gold)">Hedef: ${qg}</span></div><div class="hm-bar"><div style="width:${Math.min(100, Math.round(qs / qg * 100))}%"></div></div><div class="hm-note">${qs >= qg ? 'Günlük hedefini tamamladın!' : (qg - qs) + ' soru kaldı'} · Soru Bankası'ndaki çözümlerin sayılır.</div>` : `<div class="hm-empty">Henüz günlük soru hedefi belirlemedin.<br>Bugün Soru Bankası'nda kaç soru çözeceğini seç.</div><div class="hm-btns"><button class="hm-btn fill" onclick="editQGoal()">Hedef Belirle</button></div>`}
@@ -6894,6 +6936,309 @@ function renderDenemeDetail(e, top, banner) {
     <div class="hm-card"><div class="hm-h">Derslere Göre${prev ? '<span>Önceki denemeye göre fark</span>' : ''}</div>${rows}${prev ? `<div class="hm-note">Toplam: ${dnDiff(st.net - prev.net)} (önceki ${e.exam} denemesi: ${esc(list[i - 1].name)}, ${dnDate(list[i - 1].date)})</div>` : '<div class="hm-note">Bu, kayıtlı ilk ' + e.exam + ' denemen; karşılaştırma için önceki deneme yok.</div>'}</div>
     ${weak.length ? `<div class="hm-card"><div class="hm-h">Bu Denemede Zorlandığın Dersler</div><div class="dn-li">Net oranı %50'nin altında kalan dersler. Derslerim'de ilgili derse geçebilirsin:</div>${weak.map(r => `<button class="dn-link" onclick="denemeGoLessons('${e.exam}','${r.sb.key}')">${esc(r.sb.name)} → Derslerim</button>`).join('')}</div>` : ''}
     <div class="dn-btnrow"><button class="hm-btn" onclick="denemeEdit('${e.id}')">Düzenle</button><button class="hm-btn dn-danger" onclick="denemeAskDelete('${e.id}')">Sil</button></div></div>`;
+}
+
+
+// ===== YANLIŞLAR DEFTERİ: AKILLI TEKRAR, NEDEN, ANALİZ, MİNİ TEST =====
+const YS_DAY = 86400000;
+const YS_STEPS = [1, 3, 7, 14]; // gün
+const YS_REASONS = { bilgi: 'Bilgi eksikliği', dikkat: 'Dikkatsizlik', islem: 'İşlem hatası', anlama: 'Soruyu yanlış anlama', sure: 'Süre yetersizliği', diger: 'Diğer' };
+let ysTest = null, ysTests = [], ysTestsUid = '';
+let ysSetup = { scope: 'all', subj: '', topic: '', count: 10, includeLearned: false };
+function resetYsState() { ysTest = null; ysTests = []; ysTestsUid = ''; ysSetup = { scope: 'all', subj: '', topic: '', count: 10, includeLearned: false }; }
+
+function ysFillFields(out, raw) {
+  const nn = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 999999) : 0; };
+  out.wrongReason = YS_REASONS[raw.wrongReason] ? raw.wrongReason : '';
+  out.reviewStep = Math.min(3, nn(raw.reviewStep));
+  out.nextReviewAt = Number(raw.nextReviewAt) > 0 ? Number(raw.nextReviewAt) : 0;
+  out.streak = nn(raw.streak);
+  out.learned = !!raw.learned;
+  out.learnedAt = Number(raw.learnedAt) || 0;
+  out.rvCorrect = nn(raw.rvCorrect);
+  out.rvWrong = nn(raw.rvWrong);
+  out.history = Array.isArray(raw.history) ? raw.history.slice(-40).map(h => ({ t: Number(h && h.t) || 0, r: h && h.r === 'c' ? 'c' : 'w', w: h && YS_REASONS[h.w] ? h.w : '', s: h && h.s === 'test' ? 'test' : 'solve' })).filter(h => h.t > 0) : [];
+  // Eski kayıtlar: son sonucu yanlış olan soru otomatik tekrar listesine alınır (1 gün sonrası)
+  if (out.lastResult === 'wrong' && !out.nextReviewAt && !out.learned) {
+    out.nextReviewAt = (out.lastSolvedAt || out.createdAt) + YS_DAY; out.reviewStep = 0;
+  }
+}
+const ysInCycle = q => q.nextReviewAt > 0 && !q.learned;
+function ysStartOfDay(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function ysApplyResult(q, ok, now, src) {
+  const inC = ysInCycle(q), wasL = q.learned;
+  q.history = (q.history || []).concat([{ t: now, r: ok ? 'c' : 'w', w: '', s: src }]).slice(-40);
+  if (!ok) {
+    if (inC || wasL) q.rvWrong = (q.rvWrong || 0) + 1;
+    q.learned = false; q.learnedAt = 0; q.streak = 0; q.reviewStep = 0; q.wrongReason = '';
+    q.nextReviewAt = now + YS_STEPS[0] * YS_DAY; // yanlışta süreç yeniden başlar
+  } else if (inC || wasL) {
+    q.rvCorrect = (q.rvCorrect || 0) + 1; q.streak = (q.streak || 0) + 1;
+    if (inC) { q.reviewStep = Math.min((q.reviewStep || 0) + 1, 3); q.nextReviewAt = now + YS_STEPS[q.reviewStep] * YS_DAY; }
+  }
+}
+function ysDueCounts() {
+  ensureQBankLoaded();
+  const sod = ysStartOfDay(Date.now()), eod = sod + YS_DAY;
+  let due = 0, overdue = 0, cycle = 0, learned = 0;
+  qbQuestions.forEach(q => { if (q.learned) learned++; if (!ysInCycle(q)) return; cycle++; if (q.nextReviewAt < eod) { due++; if (q.nextReviewAt < sod) overdue++; } });
+  return { due, overdue, cycle, learned };
+}
+function ysCount(exam, kind) { ensureQBankLoaded(); return qbQuestions.filter(q => q.exam === exam && (kind === 'learned' ? q.learned : ysInCycle(q))).length; }
+function ysDueIds() { const eod = ysStartOfDay(Date.now()) + YS_DAY; return qbQuestions.filter(q => ysInCycle(q) && q.nextReviewAt < eod).sort((a, b) => a.nextReviewAt - b.nextReviewAt).map(q => q.id); }
+function ysStartDue() { ensureQBankLoaded(); const ids = ysDueIds(); if (!ids.length) return toast('Bugün tekrar edilecek soru yok.'); startQBankSolveQueue(ids, 'Bugünkü Tekrar'); }
+function ysNextLabel(q) {
+  if (!ysInCycle(q)) return '';
+  const d = Math.round((ysStartOfDay(q.nextReviewAt) - ysStartOfDay(Date.now())) / YS_DAY);
+  if (d < 0) return `Gecikti (${-d} gün)`; if (d === 0) return 'Bugün'; if (d === 1) return 'Yarın';
+  return new Date(q.nextReviewAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+}
+function ysStatus(q) {
+  if (q.learned) return 'Öğrenildi';
+  if (!ysInCycle(q)) return q.wrongCount > 0 ? 'Takip dışı' : '';
+  if (q.lastResult === 'wrong') return 'Tekrar gerekiyor';
+  if (q.streak >= 3) return 'Öğrenilmeye hazır';
+  if (q.streak >= 1) return `Gelişiyor (${q.streak} üst üste doğru)`;
+  return 'Takipte';
+}
+function ysBackToBook(mode) { qbView = 'home'; if (mode) qbFilterMode = mode; ysTest = null; renderApp(); window.scrollTo(0, 0); }
+
+// --- Panel, kart ekleri, neden, öğrenildi ---
+function ysPanel() {
+  if (!['wrong', 'review', 'learned'].includes(qbFilterMode)) return '';
+  const c = ysDueCounts();
+  return `<div class="ys-panel"><h3>📒 Yanlışlar Defteri · Akıllı Tekrar</h3>
+    <div class="ys-stats"><div><b style="color:var(--or)">${c.due}</b><small>BUGÜN TEKRAR</small></div><div><b style="color:var(--no)">${c.overdue}</b><small>GECİKEN</small></div><div><b>${c.cycle}</b><small>TEKRAR LİSTESİ</small></div><div><b style="color:var(--ok)">${c.learned}</b><small>ÖĞRENİLEN</small></div></div>
+    <div class="ys-btns" style="margin-top:0"><button class="ys-b pri" onclick="ysStartDue()">▶ Bugünkü Tekrarı Çöz (${c.due})</button><button class="ys-b" onclick="ysOpenTestSetup()">🧪 Mini Test</button><button class="ys-b" onclick="ysOpenAnalysis()">📊 Konu Analizi</button><button class="ys-b" onclick="ysOpenHistory()">🕘 Test Geçmişi</button></div>
+    <div class="ys-note">Yanlış yaptığın soru 1 gün sonra tekrar listesine gelir. Her doğru çözümde aralık 3 → 7 → 14 güne uzar; yanlışta süreç 1 günden yeniden başlar. Tüm veriler Soru Bankası gibi <b>bu cihazın tarayıcısında</b> saklanır.</div></div>`;
+}
+function ysCardExtra(q) {
+  if (!(q.wrongCount > 0)) return '';
+  const nx = ysNextLabel(q), st = ysStatus(q);
+  const last = q.lastSolvedAt ? new Date(q.lastSolvedAt).toLocaleDateString('tr-TR') : '—';
+  return `<div class="ys-meta">
+    <div>Tekrar: <b>${q.rvCorrect + q.rvWrong}</b> · Doğru: <b style="color:var(--ok)">${q.rvCorrect}</b> · Yanlış: <b style="color:var(--no)">${q.rvWrong}</b> · Son çözüm: <b>${last}</b></div>
+    <div>Durum: <b>${esc(st)}</b>${nx ? ` · Sonraki tekrar: <b style="color:${nx.startsWith('Gecikti') ? 'var(--no)' : 'var(--gold)'}">${nx}</b>` : ''}${q.wrongReason ? ` · Neden: <b>${YS_REASONS[q.wrongReason]}</b>` : ''}</div>
+    <div class="ys-btns"><button class="ys-b" onclick="ysAskReason('${q.id}')">${q.wrongReason ? '✎ Nedeni Değiştir' : '❓ Yanlış Nedeni'}</button><button class="ys-b" onclick="ysShowHistory('${q.id}')">🕘 Geçmiş</button>
+    ${q.learned ? `<button class="ys-b" onclick="ysReopen('${q.id}')">↺ Yeniden Çalış</button>` : (ysInCycle(q) && q.streak >= 3 ? `<button class="ys-b ok" onclick="ysMarkLearned('${q.id}')">✅ Öğrenildi</button>` : '')}</div></div>`;
+}
+function ysReasonRow(q) {
+  return `<div class="ys-reasons"><p>Neden yanlış yaptın? <span style="color:var(--mu);font-weight:600">(isteğe bağlı)</span></p>${Object.keys(YS_REASONS).map(k => `<span class="qb-chip ${q.wrongReason === k ? 'active' : ''}" onclick="ysSetReason('${q.id}','${k}')">${YS_REASONS[k]}</span>`).join('')}
+    <div class="ys-note" style="margin-top:2px">Sonraki tekrar: <b style="color:var(--gold)">${ysNextLabel(q) || '—'}</b> (süreç 1 günden yeniden başladı)</div></div>`;
+}
+function ysCorrectNote(q) {
+  if (!(q.wrongCount > 0)) return '';
+  const nx = ysNextLabel(q);
+  return `<div class="ys-reasons" style="background:rgba(53,212,154,.07);border-color:rgba(53,212,154,.3)"><p style="margin:0">${q.learned ? '✅ Bu soru öğrenildi olarak işaretli.' : `🔁 Üst üste doğru: ${q.streak}${nx ? ` · Sonraki tekrar: ${nx}` : ''}`}</p>
+    ${!q.learned && ysInCycle(q) && q.streak >= 3 ? `<div class="ys-btns"><button class="ys-b ok" onclick="ysMarkLearned('${q.id}')">✅ Öğrenildi olarak işaretle</button></div>` : ''}</div>`;
+}
+function ysUpdateQ(qid, fn) {
+  if (!ensureQBankLoaded()) return false;
+  const i = qbQuestions.findIndex(q => q.id === qid); if (i < 0) return false;
+  const u = Object.assign({}, qbQuestions[i]); fn(u); u.updatedAt = Date.now();
+  const list = qbQuestions.slice(); list[i] = u;
+  return saveQBankQuestions(list);
+}
+function ysAskReason(qid) {
+  openModal(`<h3 style="color:#fff;margin-bottom:6px;">Yanlış Nedeni</h3><p style="color:var(--mu);font-size:12px;margin-bottom:14px;">Bu bilgi konu analizinde kullanılır.</p>` +
+    Object.keys(YS_REASONS).map(k => `<button class="btn-primary" style="margin-bottom:8px;padding:12px;font-size:13px;background:rgba(255,122,0,.15);border:1px solid rgba(255,122,0,.5);box-shadow:none;" onclick="ysSetReason('${qid}','${k}')">${YS_REASONS[k]}</button>`).join(''));
+}
+function ysSetReason(qid, key) {
+  if (!YS_REASONS[key]) return;
+  const ok = ysUpdateQ(qid, u => { u.wrongReason = key; const h = (u.history || []).slice(); for (let i = h.length - 1; i >= 0; i--) { if (h[i].r === 'w') { h[i] = Object.assign({}, h[i], { w: key }); break; } } u.history = h; });
+  closeModal(); if (ok) { toast('Yanlış nedeni kaydedildi.'); renderApp(); }
+}
+function ysMarkLearned(qid) {
+  const q = getQbQuestionById(qid); if (!q) return;
+  if (q.streak < 3) return toast('Öğrenildi işareti için soruyu üst üste 3 kez doğru çözmelisin.');
+  if (ysUpdateQ(qid, u => { u.learned = true; u.learnedAt = Date.now(); u.nextReviewAt = 0; })) { toast('Öğrenildi olarak işaretlendi. Geçmişi saklanır.'); renderApp(); }
+}
+function ysReopen(qid) {
+  if (ysUpdateQ(qid, u => { u.learned = false; u.learnedAt = 0; u.streak = 0; u.reviewStep = 0; u.nextReviewAt = Date.now(); })) { toast('Soru tekrar listesine alındı (bugün).'); renderApp(); }
+}
+function ysShowHistory(qid) {
+  const q = getQbQuestionById(qid); if (!q) return;
+  const h = (q.history || []).slice().reverse();
+  openModal(`<h3 style="color:#fff;margin-bottom:10px;">Soru Geçmişi</h3><div style="max-height:50vh;overflow-y:auto;font-size:12px;line-height:1.7">` +
+    (h.length ? h.map(x => `<div class="ys-rank"><span>${new Date(x.t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${x.s === 'test' ? 'Mini test' : 'Çözüm'}</span><span style="color:${x.r === 'c' ? 'var(--ok)' : 'var(--no)'}">${x.r === 'c' ? '✔ Doğru' : '✖ Yanlış'}${x.w ? ' · ' + YS_REASONS[x.w] : ''}</span></div>`).join('') : `<p style="color:var(--mu)">Ayrıntılı kayıt yok. Bu güncellemeden önceki çözümler yalnızca sayaç olarak tutuluyor (${q.correctCount} doğru / ${q.wrongCount} yanlış).</p>`) +
+    `</div><button class="btn-primary" style="margin-top:14px" onclick="closeModal()">Kapat</button>`);
+}
+
+// --- Ana sayfa kartı ---
+function ysHomeCard() {
+  const c = ysDueCounts();
+  const body = c.cycle === 0
+    ? `<div class="hm-empty">Tekrar listen boş. Soru Bankası'nda yanlış yaptığın sorular burada, tekrar zamanı gelince görünür.</div><div class="hm-btns"><button class="hm-btn" onclick="goWrongBook()">Yanlışlar Defteri</button></div>`
+    : `<div class="hm-stats" style="grid-template-columns:repeat(3,1fr)"><div class="hm-stat"><small>Bugün tekrar</small><b style="color:var(--or)">${c.due}</b></div><div class="hm-stat"><small>Geciken</small><b style="color:${c.overdue ? 'var(--no)' : '#fff'}">${c.overdue}</b></div><div class="hm-stat"><small>Listede</small><b>${c.cycle}</b></div></div>
+       <div class="hm-btns"><button class="hm-btn fill" onclick="ysStartDue()">${c.due ? 'Tekrara Başla' : 'Bugün Tekrar Yok'}</button><button class="hm-btn" onclick="goWrongBook()">Yanlışlar Defteri</button></div>`;
+  return `<div class="hm-card"><div class="hm-h">Bugünkü Tekrar <span>Yanlışlar Defteri</span></div>${body}</div>`;
+}
+
+// --- Konu analizi ---
+function ysOpenAnalysis() { ensureQBankLoaded(); activeTab = 'qbank'; qbView = 'yanalysis'; renderApp(); window.scrollTo(0, 0); }
+function ysStartTopic(tid) {
+  ensureQBankLoaded();
+  let ids = qbQuestions.filter(q => q.topicId === tid && ysInCycle(q)).map(q => q.id);
+  if (!ids.length) ids = qbQuestions.filter(q => q.topicId === tid && q.wrongCount > 0).map(q => q.id);
+  const e = YKS_TOPIC_MAP[tid]; startQBankSolveQueue(ids, e ? `${e.subj.name} · ${e.topic.title}` : 'Konu Tekrarı');
+}
+function ysGoLesson(tid) { openLessonsTab(); openLessonTopic(tid); }
+function renderYsAnalysis() {
+  ensureQBankLoaded();
+  const wq = qbQuestions.filter(q => q.wrongCount > 0);
+  const head = `<div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;"><div class="icon-btn" onclick="ysBackToBook()">${ICO.back}</div><div style="font-size:16px;font-weight:900;">Yanlış Konu Analizi</div></div>`;
+  if (!wq.length) return head + `<div class="ls-detail-card" style="text-align:center"><div style="font-size:28px">📊</div><p style="color:var(--mu);font-size:12px;line-height:1.6;margin-top:8px">Analiz için henüz yanlış kaydı yok. Soru Bankası'nda soru çözdükçe yanlışların burada analiz edilir.</p></div>`;
+  const totalW = wq.reduce((a, q) => a + q.wrongCount, 0);
+  const subj = {}, topic = {}, reasons = {};
+  wq.forEach(q => {
+    const S = subj[q.subjectId] || (subj[q.subjectId] = { w: 0, n: 0 }); S.w += q.wrongCount; S.n += q.solvedCount;
+    const T = topic[q.topicId] || (topic[q.topicId] = { w: 0, n: 0, still: 0, better: 0, cyc: 0, due: 0 });
+    T.w += q.wrongCount; T.n += q.solvedCount;
+    if (ysInCycle(q)) { T.cyc++; if (q.nextReviewAt < ysStartOfDay(Date.now()) + YS_DAY) T.due++; }
+    if (q.learned || (q.lastResult === 'correct' && q.streak >= 2)) T.better++;
+    else if (ysInCycle(q)) T.still++;
+    (q.history || []).forEach(h => { if (h.r === 'w' && h.w) reasons[h.w] = (reasons[h.w] || 0) + 1; });
+  });
+  const pct = (w, n) => n > 0 ? ' · %' + Math.round(w / n * 100) + ' yanlış oranı' : '';
+  const sRank = Object.keys(subj).sort((a, b) => subj[b].w - subj[a].w).slice(0, 3);
+  const tRank = Object.keys(topic).sort((a, b) => topic[b].w - topic[a].w).slice(0, 5);
+  const labeled = Object.keys(reasons).reduce((a, k) => a + reasons[k], 0);
+  const rRank = Object.keys(reasons).sort((a, b) => reasons[b] - reasons[a]);
+  const better = Object.keys(topic).filter(t => topic[t].better > 0 && topic[t].still === 0);
+  const still = Object.keys(topic).filter(t => topic[t].still > 0).sort((a, b) => topic[b].still - topic[a].still).slice(0, 6);
+  const tName = t => { const e = YKS_TOPIC_MAP[t]; return e ? `${esc(e.subj.name)} · ${esc(e.topic.title)}` : t; };
+  const card = (title, inner) => `<div class="ls-detail-card"><div style="font-size:13px;font-weight:900;margin-bottom:8px">${title}</div>${inner}</div>`;
+  return head +
+    (totalW < 10 ? `<div class="dn-banner">Şimdilik ${totalW} yanlış kaydı var. Sonuçlar için daha fazla veri gerekir; aşağıdakiler <b>kesin değil, ilk izlenimdir</b>.</div>` : '') +
+    card('En çok hata yapılan dersler', sRank.map(k => `<div class="ys-rank"><span>${esc(YKS_SUBJECT_MAP[k] ? YKS_SUBJECT_MAP[k].exam + ' · ' + YKS_SUBJECT_MAP[k].name : k)}</span><span style="color:var(--no)">${subj[k].w} yanlış${pct(subj[k].w, subj[k].n)}</span></div>`).join('')) +
+    card('En çok zorlanılan konular', tRank.map(k => `<div class="ys-rank"><span>${tName(k)}</span><span style="color:var(--no)">${topic[k].w} yanlış</span></div>`).join('')) +
+    card('En sık yanlış türü', labeled >= 3
+      ? `<div class="ys-rank"><span><b>${YS_REASONS[rRank[0]]}</b></span><span>${reasons[rRank[0]]} / ${labeled} nedenli yanlış</span></div>` + rRank.slice(1).map(k => `<div class="ys-rank"><span>${YS_REASONS[k]}</span><span>${reasons[k]}</span></div>`).join('') + `<div class="ys-note">Toplam ${totalW} yanlıştan ${labeled} tanesine neden seçilmiş.</div>`
+      : `<div class="hm-empty">Yeterli veri yok: nedeni seçilmiş en az 3 yanlış gerekir (şu an ${labeled}). Soru çözerken veya kartlardaki "Yanlış Nedeni" ile neden seç.</div>`) +
+    card('Zaman içinde gelişen konular', better.length ? better.map(k => `<div class="ys-rank"><span>${tName(k)}</span><span style="color:var(--ok)">${topic[k].better} soru öğrenildi / üst üste doğru</span></div>`).join('') + '<div class="ys-note">En az bir sorusu öğrenilen veya 2+ üst üste doğru çözülen ve tekrar bekleyen sorusu kalmayan konular.</div>' : '<div class="hm-empty">Henüz gelişme gösteren konu yok. Tekrarları doğru çözdükçe burada görünür.</div>') +
+    card('Hâlâ tekrar gerektiren konular', still.length ? still.map(k => `<div class="ys-rank" style="flex-wrap:wrap"><span>${tName(k)}<br><small style="color:var(--mu)">${topic[k].still} soru bekliyor${topic[k].due ? ` · ${topic[k].due} tanesi bugün` : ''}</small></span><span><button class="ys-b pri" onclick="ysStartTopic('${k}')">Çöz</button> <button class="ys-b" onclick="ysGoLesson('${k}')">Derslerim</button></span></div>`).join('') : '<div class="hm-empty">Tekrar bekleyen konu yok.</div>') +
+    `<div class="ys-note" style="margin:0 20px 20px">Analiz yalnızca Soru Bankası kayıtlarından basit sayımlarla yapılır; yapay zekâ kullanılmaz. Neden dağılımı yalnızca bu güncellemeden sonraki kayıtları kapsar.</div>`;
+}
+
+// --- Mini test ---
+function ysTestsKey(uid) { return 'yks_ytests_v1_' + uid; }
+function ysLoadTests() {
+  if (!currentUser) return; const uid = currentUser.id; if (ysTestsUid === uid) return;
+  ysTestsUid = uid; ysTests = [];
+  try { const a = JSON.parse(localStorage.getItem(ysTestsKey(uid)) || '[]'); if (Array.isArray(a)) ysTests = a.filter(t => t && typeof t.id === 'string' && Array.isArray(t.items)).slice(-50); } catch (_) {}
+}
+function ysSaveTests() { try { localStorage.setItem(ysTestsKey(currentUser.id), JSON.stringify(ysTests.slice(-50))); return true; } catch (_) { toast('Test geçmişi kaydedilemedi: depolama alanı dolu.'); return false; } }
+function ysOpenTestSetup() { ensureQBankLoaded(); ysLoadTests(); activeTab = 'qbank'; qbView = 'ytsetup'; renderApp(); window.scrollTo(0, 0); }
+function ysOpenHistory() { ysLoadTests(); activeTab = 'qbank'; qbView = 'yhistory'; renderApp(); window.scrollTo(0, 0); }
+function ysPool() {
+  return qbQuestions.filter(q => q.wrongCount > 0 && (ysSetup.includeLearned || !q.learned) && (ysSetup.scope === 'all' || (ysSetup.subj && q.subjectId === ysSetup.subj && (!ysSetup.topic || q.topicId === ysSetup.topic))));
+}
+function ysSetScope(v) { ysSetup.scope = v; renderApp(); }
+function ysSetSubj(v) { ysSetup.subj = v; ysSetup.topic = ''; renderApp(); }
+function ysSetTopic(v) { ysSetup.topic = v; renderApp(); }
+function ysSetCount(n) { ysSetup.count = n; renderApp(); }
+function ysToggleLearned() { ysSetup.includeLearned = !ysSetup.includeLearned; renderApp(); }
+function ysShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderYsSetup() {
+  ensureQBankLoaded(); ysLoadTests();
+  const pool = ysPool();
+  const all = ['TYT', 'AYT'].map(ex => (YKS_CURRICULUM[ex] || []).map(sb => ({ id: sb.id, label: ex + ' · ' + sb.name, units: sb.units }))).reduce((a, b) => a.concat(b), []);
+  const cur = all.find(x => x.id === ysSetup.subj);
+  const subjOpts = `<option value="">Ders seç</option>` + all.map(x => `<option value="${x.id}" ${x.id === ysSetup.subj ? 'selected' : ''}>${esc(x.label)}</option>`).join('');
+  const topicOpts = cur ? `<option value="">Tüm konular</option>` + cur.units.map(u => `<optgroup label="${esc(u.title)}">${u.topics.map(t => `<option value="${t.id}" ${t.id === ysSetup.topic ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`).join('') : `<option value="">Önce ders seç</option>`;
+  const counts = [5, 10, 15, 20, 0];
+  return `<div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;"><div class="icon-btn" onclick="ysBackToBook()">${ICO.back}</div><div style="font-size:16px;font-weight:900;">Yanlışlardan Mini Test</div></div>
+    <div class="ls-detail-card">
+      <div class="dn-lbl">Kaynak</div>
+      <div class="qb-filter-chips" style="padding:0;margin:0 0 12px"><div class="qb-chip ${ysSetup.scope === 'all' ? 'active' : ''}" onclick="ysSetScope('all')">Tüm yanlışlarım</div><div class="qb-chip ${ysSetup.scope === 'sel' ? 'active' : ''}" onclick="ysSetScope('sel')">Ders / konu seç</div></div>
+      ${ysSetup.scope === 'sel' ? `<select class="qb-select" onchange="ysSetSubj(this.value)">${subjOpts}</select><select class="qb-select" ${cur ? '' : 'disabled'} onchange="ysSetTopic(this.value)">${topicOpts}</select>` : ''}
+      <div class="dn-lbl" style="margin-top:8px">Soru sayısı</div>
+      <div class="qb-filter-chips" style="padding:0;margin:0 0 12px">${counts.map(n => `<div class="qb-chip ${ysSetup.count === n ? 'active' : ''}" onclick="ysSetCount(${n})">${n ? n : 'Hepsi'}</div>`).join('')}</div>
+      <div class="qb-chip ${ysSetup.includeLearned ? 'active' : ''}" style="display:inline-block" onclick="ysToggleLearned()">${ysSetup.includeLearned ? '☑' : '☐'} Öğrenilenleri de ekle</div>
+      <div style="margin:14px 0 12px;font-size:13px;font-weight:800">Uygun soru: <span style="color:var(--gold)">${pool.length}</span>${pool.length && ysSetup.count && ysSetup.count > pool.length ? ` <small style="color:var(--mu)">(test ${pool.length} soru olacak)</small>` : ''}</div>
+      <button class="btn-primary" onclick="ysStartTest()" ${pool.length ? '' : 'style="opacity:.5"'}>🧪 Testi Başlat</button>
+      <div class="ys-note">Sorular karışık gelir. Son testte çıkan sorular, yeterli başka soru varsa tekrar seçilmez. Yanlışların tekrar listesine döner; test geçmişi bu cihazda saklanır.</div>
+    </div>`;
+}
+function ysStartTest() {
+  ensureQBankLoaded(); ysLoadTests();
+  if (ysSetup.scope === 'sel' && !ysSetup.subj) return toast('Önce bir ders seç.');
+  const pool = ysPool();
+  if (!pool.length) return toast('Seçilen kaynakta yanlış kaydı bulunan soru yok.');
+  const n = ysSetup.count ? Math.min(ysSetup.count, pool.length) : pool.length;
+  const last = ysTests.length ? new Set(ysTests[ysTests.length - 1].items.map(x => x.q)) : new Set();
+  const sh = ysShuffle(pool);
+  const ids = sh.filter(q => !last.has(q.id)).concat(sh.filter(q => last.has(q.id))).slice(0, n).map(q => q.id);
+  let scope = 'Tüm yanlışlar';
+  if (ysSetup.scope === 'sel') { const sb = YKS_SUBJECT_MAP[ysSetup.subj], tp = YKS_TOPIC_MAP[ysSetup.topic]; scope = sb ? sb.exam + ' · ' + sb.name + (ysSetup.topic && tp ? ' · ' + tp.topic.title : '') : 'Seçili ders'; }
+  ysTest = { ids: ysShuffle(ids), idx: 0, ans: {}, startedAt: Date.now(), scope, result: null };
+  qbView = 'ytest'; renderApp(); window.scrollTo(0, 0);
+}
+function ysPick(l) { if (!ysTest || ysTest.result) return; const id = ysTest.ids[ysTest.idx]; if (ysTest.ans[id] === l) delete ysTest.ans[id]; else ysTest.ans[id] = l; renderApp(); }
+function ysJump(i) { if (ysTest && !ysTest.result && i >= 0 && i < ysTest.ids.length) { ysTest.idx = i; renderApp(); window.scrollTo(0, 0); } }
+function ysQuitTest() { openModal(`<h3 style="color:var(--no);margin-bottom:10px;">Testten Çık</h3><p style="color:var(--mu);margin-bottom:18px;line-height:1.5">Test yarım bırakılırsa kaydedilmez ve sorulara işlem yapılmaz.</p><button class="btn-primary" style="background:var(--no);margin-bottom:10px;" onclick="closeModal();ysBackToBook()">Evet, Çık</button><button class="btn-primary" style="background:transparent;border:1px solid var(--card-border);box-shadow:none;" onclick="closeModal()">Devam Et</button>`); }
+function ysFinishAsk() {
+  const blanks = ysTest.ids.filter(id => !ysTest.ans[id]).length;
+  if (!blanks) return ysFinishTest();
+  openModal(`<h3 style="color:#fff;margin-bottom:10px;">Testi Bitir</h3><p style="color:var(--mu);margin-bottom:18px;line-height:1.5">${blanks} soru boş. Boşlar net hesabını etkilemez. Testi bitirmek istiyor musun?</p><button class="btn-primary" style="margin-bottom:10px;" onclick="closeModal();ysFinishTest()">Evet, Bitir</button><button class="btn-primary" style="background:transparent;border:1px solid var(--card-border);box-shadow:none;" onclick="closeModal()">Geri Dön</button>`);
+}
+function ysFinishTest() {
+  if (!ysTest || ysTest.result || !ensureQBankLoaded()) return;
+  const now = Date.now(), list = qbQuestions.slice(), items = [];
+  let c = 0, w = 0, b = 0;
+  ysTest.ids.forEach(id => {
+    const i = list.findIndex(q => q.id === id); if (i < 0) return;
+    const q = list[i], a = ysTest.ans[id];
+    if (!a) { b++; items.push({ q: id, r: 'b' }); return; }
+    const ok = a === q.answer;
+    const u = Object.assign({}, q, { solvedCount: q.solvedCount + 1, correctCount: q.correctCount + (ok ? 1 : 0), wrongCount: q.wrongCount + (ok ? 0 : 1), lastResult: ok ? 'correct' : 'wrong', lastChosen: a, lastSolvedAt: now, updatedAt: now });
+    ysApplyResult(u, ok, now, 'test'); list[i] = u;
+    if (ok) c++; else w++;
+    items.push({ q: id, r: ok ? 'c' : 'w' });
+  });
+  if (!items.length) return toast('Test soruları bulunamadı (silinmiş olabilir).');
+  if (!saveQBankQuestions(list)) return;
+  const net = Math.round((c - w / 4) * 100) / 100;
+  const rec = { id: 't' + now.toString(36), t: now, scope: ysTest.scope, total: items.length, c, w, b, net, items };
+  ysLoadTests(); ysTests.push(rec);
+  const saved = ysSaveTests();
+  ysTest.result = rec; ysTest.historySaved = saved;
+  renderApp(); window.scrollTo(0, 0);
+}
+function renderYsTest() {
+  const T = ysTest; if (!T) { qbView = 'home'; return renderQBankHome(); }
+  if (T.result) {
+    const r = T.result, wrongIds = r.items.filter(x => x.r === 'w').map(x => x.q);
+    return `<div style="padding:0 20px 14px;font-size:16px;font-weight:900;">Mini Test Sonucu</div>
+      <div class="ls-hero" style="text-align:center"><div style="font-size:11px;color:var(--mu);font-weight:700">${esc(r.scope)}</div>
+        <div style="font-size:34px;font-weight:900;color:var(--gold);font-style:italic;margin:6px 0">${dnFmt(r.net)} <small style="font-size:13px;color:var(--mu);font-style:normal">net / ${r.total}</small></div>
+        <div class="ls-stats-grid"><div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--ok)">${r.c}</div><div class="ls-stat-lbl">Doğru</div></div><div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--no)">${r.w}</div><div class="ls-stat-lbl">Yanlış</div></div><div class="ls-stat-box"><div class="ls-stat-val">${r.b}</div><div class="ls-stat-lbl">Boş</div></div><div class="ls-stat-box"><div class="ls-stat-val" style="color:var(--or)">${dnFmt(r.net)}</div><div class="ls-stat-lbl">Net</div></div></div>
+        <div class="ys-note">Net = Doğru − Yanlış ÷ 4. ${r.w ? 'Yanlış yaptığın sorular tekrar listesine döndü (1 gün sonra). ' : ''}${T.historySaved ? 'Test geçmişine kaydedildi (bu cihazda).' : ''}</div></div>
+      ${wrongIds.length ? `<div class="ls-detail-card"><div style="font-size:13px;font-weight:900;margin-bottom:8px">Yanlış yaptıkların</div>${wrongIds.map(id => { const q = getQbQuestionById(id); if (!q) return ''; const e = YKS_TOPIC_MAP[q.topicId]; return `<div class="ys-rank" style="flex-wrap:wrap"><span style="flex:1;min-width:0">${e ? esc(e.topic.title) : ''}<br><small style="color:var(--mu)">${q.text ? esc(q.text.slice(0, 60)) : 'Görselli soru'}${q.wrongReason ? ' · ' + YS_REASONS[q.wrongReason] : ''}</small></span><button class="ys-b" onclick="ysAskReason('${id}')">${q.wrongReason ? '✎ Neden' : '❓ Neden?'}</button></div>`; }).join('')}</div>` : ''}
+      <div style="margin:0 20px 20px;display:flex;flex-direction:column;gap:10px">
+        ${wrongIds.length ? `<button class="btn-primary" onclick="startQBankSolveQueue(${JSON.stringify(wrongIds).replace(/"/g, '&quot;')},'Mini Test Yanlışları')">Yanlışları Hemen Çöz</button>` : ''}
+        <button class="qb-btn-sec" onclick="ysOpenTestSetup()">🧪 Yeni Mini Test</button><button class="qb-btn-sec" onclick="ysBackToBook('wrong')">📒 Yanlışlar Defterine Dön</button></div>`;
+  }
+  const id = T.ids[T.idx], q = getQbQuestionById(id);
+  if (!q) return `<div class="ls-detail-card" style="text-align:center"><p style="color:var(--mu)">Soru bulunamadı.</p><button class="btn-primary" onclick="ysBackToBook()">Geri Dön</button></div>`;
+  const e = YKS_TOPIC_MAP[q.topicId], img = safeQuestionImageUrl(q.imageData), sel = T.ans[id];
+  const last = T.idx + 1 >= T.ids.length;
+  return `<div style="padding:0 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:11px;color:var(--or);font-weight:800">Mini Test · Soru ${T.idx + 1} / ${T.ids.length}</div><div style="font-size:12px;color:var(--mu);font-weight:700">${esc(T.scope)}</div></div><button class="ys-b" onclick="ysQuitTest()">Çık</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 20px 12px">${T.ids.map((x, i) => `<button class="ys-num ${T.ans[x] ? 'done' : ''} ${i === T.idx ? 'cur' : ''}" onclick="ysJump(${i})">${i + 1}</button>`).join('')}</div>
+    <div class="mt-q"><div class="qb-q-head"><div class="qb-q-path" style="color:var(--gold)">${e ? esc(e.topic.title) : ''}</div></div>
+      ${q.text ? `<div style="white-space:pre-wrap;word-break:break-word">${esc(q.text)}</div>` : ''}
+      ${img ? `<div class="qb-solve-img-wrap"><img class="qb-solve-img" src="${esc(img)}" alt="Soru görseli" onclick="openQbImageZoomModal('${q.id}')"></div>` : ''}</div>
+    ${QB_LETTERS.map(l => `<button type="button" class="opt ${sel === l ? 'sel' : ''}" onclick="ysPick('${l}')"><div class="qb-opt-row"><div class="qb-opt-letter">${l}</div><div style="flex:1;line-height:1.45;word-break:break-word">${esc(q.options[l] || '')}</div></div></button>`).join('')}
+    <div class="ys-note" style="margin:0 20px 10px">Seçili şıkka tekrar dokunursan seçim kalkar (boş bırakırsın).</div>
+    <div style="margin:0 20px 20px;display:flex;gap:10px">${T.idx > 0 ? `<button class="qb-btn-sec" style="flex:1" onclick="ysJump(${T.idx - 1})">← Önceki</button>` : ''}${last ? `<button class="btn-primary" style="flex:2" onclick="ysFinishAsk()">✓ Testi Bitir</button>` : `<button class="btn-primary" style="flex:2" onclick="ysJump(${T.idx + 1})">Sonraki →</button>`}</div>`;
+}
+function renderYsHistory() {
+  ysLoadTests();
+  const list = ysTests.slice().reverse();
+  return `<div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;"><div class="icon-btn" onclick="ysBackToBook()">${ICO.back}</div><div style="font-size:16px;font-weight:900;">Mini Test Geçmişi</div></div>
+    <div class="dn-banner">Test geçmişi bu cihazın tarayıcısında saklanır; başka cihazda görünmez.</div>` +
+    (list.length ? list.map(t => `<div class="dn-item" style="cursor:default"><div class="dn-item-h"><div><b>${esc(t.scope || 'Mini test')}</b><small>${new Date(t.t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${t.total} soru</small></div><div class="dn-bignet">${dnFmt(t.net)} <small>net</small></div></div><div class="dn-dyb"><span style="color:var(--ok)">D ${t.c}</span><span style="color:var(--no)">Y ${t.w}</span><span style="color:var(--mu)">B ${t.b}</span></div></div>`).join('')
+      : `<div class="ls-detail-card" style="text-align:center"><p style="color:var(--mu);font-size:12px;line-height:1.6">Henüz mini test çözmedin.</p><button class="btn-primary" onclick="ysOpenTestSetup()">Mini Test Oluştur</button></div>`);
 }
 
 function renderPlaceholder() { return `<div style="padding:40px;text-align:center;color:#fff;">Çok Yakında</div>`; }
