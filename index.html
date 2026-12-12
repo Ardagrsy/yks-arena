@@ -1319,6 +1319,8 @@ function renderProfilePage() {
   const xp = currentProfile?.xp || 0;
   const level = currentProfile?.level || 1;
   const coins = currentProfile?.coins || 0;
+  let profQb = { correct: 0, wrong: 0 };
+  try { profQb = calcQBankSummary(''); } catch (_) {}
 
   return `
     <div class="profile-header">
@@ -1337,12 +1339,12 @@ function renderProfilePage() {
     </div>
 
     <div class="stats-row">
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">⭐</div><div class="stat-val">${xp}</div><div class="stat-lbl">Toplam XP</div></div>
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--or);font-size:16px;font-weight:800;">Lv.</div><div class="stat-val">${level}</div><div class="stat-lbl">${xp % xpPer} / ${xpPer} XP</div></div>
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">🏆</div><div class="stat-val">${leagueData ? leagueData.cups : 0}</div><div class="stat-lbl">Kazanılan</div></div>
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--ok);font-size:20px;">✔</div><div class="stat-val">0</div><div class="stat-lbl">Doğru</div></div>
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--no);font-size:20px;">✖</div><div class="stat-val">0</div><div class="stat-lbl">Yanlış</div></div>
-      <div class="stat-item" onclick="toast('Detaylar yakında')"><div style="color:var(--gold);font-size:20px;">🪙</div><div class="stat-val">${coins}</div><div class="stat-lbl">Coin</div></div>
+      <div class="stat-item" onclick="openStatDetail('xp')"><div style="color:var(--gold);font-size:20px;">⭐</div><div class="stat-val">${xp}</div><div class="stat-lbl">Toplam XP</div></div>
+      <div class="stat-item" onclick="openStatDetail('level')"><div style="color:var(--or);font-size:16px;font-weight:800;">Lv.</div><div class="stat-val">${level}</div><div class="stat-lbl">${xp % xpPer} / ${xpPer} XP</div></div>
+      <div class="stat-item" onclick="openStatDetail('league')"><div style="color:var(--gold);font-size:20px;">🏆</div><div class="stat-val">${leagueData ? leagueData.cups : 0}</div><div class="stat-lbl">Kazanılan</div></div>
+      <div class="stat-item" onclick="openStatDetail('correct')"><div style="color:var(--ok);font-size:20px;">✔</div><div class="stat-val">${profQb.correct}</div><div class="stat-lbl">Doğru</div></div>
+      <div class="stat-item" onclick="openStatDetail('wrong')"><div style="color:var(--no);font-size:20px;">✖</div><div class="stat-val">${profQb.wrong}</div><div class="stat-lbl">Yanlış</div></div>
+      <div class="stat-item" onclick="openStatDetail('coin')"><div style="color:var(--gold);font-size:20px;">🪙</div><div class="stat-val">${coins}</div><div class="stat-lbl">Coin</div></div>
     </div>
 
     <div class="league-card" onclick="activeTab='leagues';renderApp()">
@@ -1367,7 +1369,7 @@ function renderProfilePage() {
 
     <div class="section-title">👥 Sosyal Profil</div>
     <div class="menu-list">
-      <div class="menu-item" onclick="openFriends()"><div class="menu-left">${ICO.friends} Arkadaşlarım</div><div class="menu-right">0 ${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="openFriends()"><div class="menu-left">${ICO.friends} Arkadaşlarım</div><div class="menu-right">${ICO.chevron}</div></div>
       <div class="menu-item" onclick="activeTab='clan';renderApp()"><div class="menu-left">${ICO.shield} Klanım</div><div class="menu-right">${currentClan ? esc(currentClan.name) : 'Yok'} ${ICO.chevron}</div></div>
       <div class="menu-item" onclick="openMatchHistory('all')"><div class="menu-left">${ICO.trophy} Yarışma Geçmişi</div><div class="menu-right">${ICO.chevron}</div></div>
       <div class="menu-item" onclick="shareProfile()"><div class="menu-left">🔗 Profil Paylaş</div><div class="menu-right">${ICO.chevron}</div></div>
@@ -4445,8 +4447,44 @@ async function handleAvatarChange(e) {
 
 function openAllBadges() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Tüm Başarımlar</h3><p style="color:var(--mu);">Henüz hiçbir başarım kazanmadın.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
 function openBadgeDetail(title, desc) { openModal(`<h3 style="color:var(--gold);margin-bottom:10px;">${title}</h3><p style="color:var(--mu);">${desc}</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
-function openFriends() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Arkadaşlarım</h3><p style="color:var(--mu);">Henüz arkadaşın yok.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
-function openHistory() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Yarışma Geçmişi</h3><p style="color:var(--mu);">Henüz yarışmaya katılmadın.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function openStatDetail(kind) {
+  const p = currentProfile || {};
+  const xp = p.xp || 0, level = p.level || 1, coins = p.coins || 0;
+  const row = (l, v, c) => `<div class="rank-row"><div class="rank-name">${l}</div><div style="text-align:right;font-weight:800;${c ? 'color:' + c + ';' : ''}">${v}</div></div>`;
+  const close = `<button class="btn-primary" style="margin-top:16px;" onclick="closeModal()">Kapat</button>`;
+  let title = '', body = '';
+  if (kind === 'xp' || kind === 'level') {
+    const into = xp % xpPer;
+    title = kind === 'xp' ? 'Toplam XP' : 'Seviye';
+    body = row('Toplam XP', xp, 'var(--gold)') + row('Seviye', level, 'var(--or)') + row('Bu seviyedeki ilerleme', into + ' / ' + xpPer) + row('Sonraki seviyeye', (xpPer - into) + ' XP');
+  } else if (kind === 'league') {
+    title = 'Lig ve Kupa';
+    if (leagueData) body = row('Mevcut lig', esc(leagueData.tier)) + row('Kupa', leagueData.cups, 'var(--gold)');
+    else body = '<p style="color:var(--mu);">Lig bilgisi henüz yüklenmedi. Ligler sekmesini açtığında güncellenir.</p>';
+    body += `<button class="btn-primary" style="margin-top:14px;background:#1A2B4C;box-shadow:none;" onclick="closeModal();activeTab='leagues';renderApp()">Ligler'e Git</button>`;
+  } else if (kind === 'correct' || kind === 'wrong') {
+    let all = { correct: 0, wrong: 0, solvedAttempts: 0 }, t = all, a = all;
+    try { all = calcQBankSummary(''); t = calcQBankSummary('TYT'); a = calcQBankSummary('AYT'); } catch (_) {}
+    const rate = all.solvedAttempts > 0 ? Math.round(all.correct / all.solvedAttempts * 100) : 0;
+    title = kind === 'correct' ? 'Doğru Cevaplar' : 'Yanlış Cevaplar';
+    body = row('Toplam çözüm', all.solvedAttempts) + row('Doğru', all.correct, 'var(--ok)') + row('Yanlış', all.wrong, 'var(--no)') + row('Başarı oranı', all.solvedAttempts > 0 ? '%' + rate : '-')
+      + row('TYT (doğru / yanlış)', t.correct + ' / ' + t.wrong) + row('AYT (doğru / yanlış)', a.correct + ' / ' + a.wrong)
+      + '<p style="color:var(--mu);font-size:11.5px;line-height:1.5;margin-top:12px;">Bu sayılar Soru Bankası\'nda çözdüğün sorulardan hesaplanır ve şu an bu cihazda saklanır. Düello ve deneme sonuçları dahil değildir.</p>'
+      + `<button class="btn-primary" style="margin-top:14px;background:#1A2B4C;box-shadow:none;" onclick="closeModal();openQBankTab()">Soru Bankası'na Git</button>`;
+  } else {
+    title = 'Coin';
+    body = row('Mevcut coin', coins, 'var(--gold)') + '<p style="color:var(--mu);font-size:12px;line-height:1.5;margin-top:12px;">Coin, yarışma ve düellolardan kazanılır; joker ve oda ödülleri için kullanılır.</p>';
+  }
+  openModal(`<h3 style="color:#fff;margin-bottom:14px;">${title}</h3><div class="menu-list" style="margin:0;">${body}</div>${close}`);
+}
+function openFriends() {
+  openModal(`<h3 style="color:#fff;margin-bottom:14px;">Arkadaşlarım</h3>
+    <p style="color:var(--mu);line-height:1.6;margin-bottom:10px;">Arkadaş ekleme ve davet sistemi henüz etkin değil. Bu sürümde arkadaş listesi, istek gönderme veya davet bulunmuyor.</p>
+    <p style="color:var(--mu);line-height:1.6;margin-bottom:18px;">Şimdilik diğer oyuncularla klan üzerinden bir araya gelebilir, Yarışmalar bölümünde rakip bulabilirsin.</p>
+    <button class="btn-primary" onclick="closeModal();activeTab='clan';renderApp()">Klanlara Git</button>
+    <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">Kapat</button>`);
+}
+function openHistory() { return openMatchHistory('all'); }
 function shareProfile() { navigator.clipboard.writeText(window.location.href + "?user=" + currentProfile.username); toast("Profil bağlantısı kopyalandı!"); }
 
 function openChangePassword() {
@@ -4485,7 +4523,10 @@ async function doLogout() {
 }
 
 function deleteAccount() {
-  openModal(`<h3 style="color:var(--no);margin-bottom:10px;">Hesabı Sil</h3><p style="color:var(--mu);margin-bottom:20px;">Bu işlem geri alınamaz.</p><button class="btn-primary" style="background:var(--no);" onclick="toast('Hesap silme API isteği gönderildi (Demo)');closeModal();">Evet, Sil</button><button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>`);
+  openModal(`<h3 style="color:var(--no);margin-bottom:10px;">Hesabı Sil</h3>
+    <p style="color:var(--mu);line-height:1.6;margin-bottom:10px;">Hesap silme bu sürümde henüz etkin değil. Şu anda hesabın ve verilerin <b style="color:#fff;">silinmedi</b>, hiçbir silme isteği gönderilmedi.</p>
+    <p style="color:var(--mu);line-height:1.6;margin-bottom:18px;">Güvenli ve kalıcı silme, sunucu tarafında ayrı bir işlem gerektiriyor. Hazır olduğunda burada net bir onay adımıyla sunulacak.</p>
+    <button class="btn-primary" style="background:#333;" onclick="closeModal()">Anladım</button>`);
 }
 
 // --- DERSLERİM (2027 YKS TYT-AYT EĞİTİM VE KONU TAKİP MERKEZİ) ---
@@ -7039,6 +7080,19 @@ function dnSorted(exam) {
 
 // --- Depolama: Supabase 'exam_results' tablosu varsa orada, yoksa yalnızca bu cihazda ---
 function dnTableMissing(err) { return /42P01|PGRST205|PGRST200|does not exist|schema cache|Could not find the table/i.test(String((err && err.message) || '') + ' ' + String((err && err.code) || '')); }
+const CLOUD_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Yerelde kalmış (id'si uuid olmayan) kayıtları buluta ekler. Hata olursa fırlatır; yerel veri asla silinmez.
+async function cloudPushPending(table, uid, localItems, toPayload) {
+  const pending = (localItems || []).filter(x => x && !CLOUD_UUID_RE.test(String(x.id || '')));
+  const saved = [];
+  for (let i = 0; i < pending.length; i += 50) {
+    const rows = pending.slice(i, i + 50).map(x => ({ user_id: uid, data: toPayload ? toPayload(x) : x }));
+    const { data, error } = await sbClient.from(table).insert(rows).select('id,data,created_at');
+    if (error) throw error;
+    saved.push(...(data || []));
+  }
+  return saved;
+}
 function dnLocalKey(uid) { return 'yks_deneme_local_v1_' + uid; }
 function dnReadLocal(uid) {
   try { const a = JSON.parse(localStorage.getItem(dnLocalKey(uid)) || '[]'); return Array.isArray(a) ? a.map(x => x && dnSanitize(x, x.id, x.createdAt)).filter(Boolean) : []; } catch (_) { return []; }
@@ -7057,9 +7111,18 @@ async function denemeLoad() {
       if (dnTableMissing(error)) { denemeMode = 'local'; denemeList = dnReadLocal(uid); denemeLoadedUid = uid; }
       else { denemeMode = 'error'; denemeErr = 'Deneme sonuçların yüklenemedi: ' + (error.message || 'bilinmeyen hata'); }
     } else {
-      denemeMode = 'cloud';
-      denemeList = (data || []).map(r => dnSanitize(r.data, r.id, r.created_at)).filter(Boolean);
-      denemeLoadedUid = uid;
+      const dnLocalNow = dnReadLocal(uid);
+      let dnPushed = [], dnFail = false;
+      try { dnPushed = await cloudPushPending(DENEME_TABLE, uid, dnLocalNow, x => ({ name: x.name, exam: x.exam, date: x.date, source: x.source, subjects: x.subjects })); } catch (_) { dnFail = true; }
+      if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+      if (dnFail) {
+        denemeMode = 'local'; denemeList = dnLocalNow; denemeLoadedUid = uid;
+      } else {
+        denemeMode = 'cloud';
+        denemeList = (data || []).concat(dnPushed).map(r => dnSanitize(r.data, r.id, r.created_at)).filter(Boolean);
+        denemeLoadedUid = uid;
+        if (dnPushed.length) { try { dnWriteLocal(uid, denemeList); } catch (_) {} }
+      }
     }
   } catch (e) {
     if (epoch === authEpoch) { denemeMode = 'error'; denemeErr = 'Deneme sonuçların yüklenemedi: ' + ((e && e.message) || 'bağlantı hatası'); }
@@ -7767,10 +7830,18 @@ async function fcSyncCloudLoad() {
     if (error) {
       fcMode = 'local';
     } else {
-      fcMode = 'cloud';
-      fcCards = (data || []).map(r => fcSanitizeCard(r.data, r.id)).filter(Boolean);
-      fcLoadedUid = normTournamentId(uid);
-      fcWriteLocal(fcLoadedUid, fcCards);
+      const fcLocalNow = fcReadLocal(normTournamentId(uid));
+      let fcPushed = [], fcFail = false;
+      try { fcPushed = await cloudPushPending(FC_TABLE, uid, fcLocalNow); } catch (_) { fcFail = true; }
+      if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+      if (fcFail) {
+        fcMode = 'local'; fcCards = fcLocalNow; fcLoadedUid = normTournamentId(uid);
+      } else {
+        fcMode = 'cloud';
+        fcCards = (data || []).concat(fcPushed).map(r => fcSanitizeCard(r.data, r.id)).filter(Boolean);
+        fcLoadedUid = normTournamentId(uid);
+        fcWriteLocal(fcLoadedUid, fcCards);
+      }
       if (activeTab === 'smartcards' || activeTab === 'home') renderApp();
     }
   } catch (_) {
@@ -8399,10 +8470,18 @@ async function calSyncCloudLoad() {
     if (error) {
       calMode = 'local';
     } else {
-      calMode = 'cloud';
-      calTasks = (data || []).map(r => calSanitizeTask(r.data, r.id)).filter(Boolean);
-      calLoadedUid = normTournamentId(uid);
-      calWriteLocal(calLoadedUid, calTasks);
+      const calLocalNow = calReadLocal(normTournamentId(uid));
+      let calPushed = [], calFail = false;
+      try { calPushed = await cloudPushPending(CAL_TABLE, uid, calLocalNow); } catch (_) { calFail = true; }
+      if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+      if (calFail) {
+        calMode = 'local'; calTasks = calLocalNow; calLoadedUid = normTournamentId(uid);
+      } else {
+        calMode = 'cloud';
+        calTasks = (data || []).concat(calPushed).map(r => calSanitizeTask(r.data, r.id)).filter(Boolean);
+        calLoadedUid = normTournamentId(uid);
+        calWriteLocal(calLoadedUid, calTasks);
+      }
       if (activeTab === 'calendar' || activeTab === 'home') renderApp();
     }
   } catch (_) {
@@ -9001,6 +9080,9 @@ async function coachSyncSettingsCloud() {
       if (data && data.data) {
         coachSettings = coachNormalizeSettings(data.data);
         try { localStorage.setItem(coachSettingsLocalKey(normTournamentId(uid)), JSON.stringify(coachSettings)); } catch (_) {}
+      } else if (localStorage.getItem(coachSettingsLocalKey(normTournamentId(uid)))) {
+        const up = await sbClient.from(COACH_SETTINGS_TABLE).upsert({ user_id: uid, data: coachSettings });
+        if (up.error) coachSettingsMode = 'local';
       }
       if (activeTab === 'coach' || activeTab === 'home') renderApp();
     }
@@ -9050,9 +9132,18 @@ async function coachSyncMessagesCloud() {
     if (error) {
       coachMsgMode = 'local';
     } else {
-      coachMsgMode = 'cloud';
-      coachMessages = (data || []).map(r => coachSanitizeMessage(r.data, r.id)).filter(Boolean);
-      try { localStorage.setItem(coachMsgsLocalKey(normTournamentId(uid)), JSON.stringify(coachMessages.slice(-60))); } catch (_) {}
+      let cmLocalNow = [];
+      try { const arr = JSON.parse(localStorage.getItem(coachMsgsLocalKey(normTournamentId(uid))) || '[]'); cmLocalNow = Array.isArray(arr) ? arr.map(m => coachSanitizeMessage(m)).filter(Boolean) : []; } catch (_) {}
+      let cmPushed = [], cmFail = false;
+      try { cmPushed = await cloudPushPending(COACH_MESSAGES_TABLE, uid, cmLocalNow); } catch (_) { cmFail = true; }
+      if (epoch !== authEpoch || !currentUser || currentUser.id !== uid) return;
+      if (cmFail) {
+        coachMsgMode = 'local'; coachMessages = cmLocalNow.slice(-60);
+      } else {
+        coachMsgMode = 'cloud';
+        coachMessages = (data || []).concat(cmPushed).map(r => coachSanitizeMessage(r.data, r.id)).filter(Boolean).slice(-60);
+        try { localStorage.setItem(coachMsgsLocalKey(normTournamentId(uid)), JSON.stringify(coachMessages)); } catch (_) {}
+      }
       if (activeTab === 'coach') renderApp();
     }
   } catch (_) {
