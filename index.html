@@ -32,47 +32,72 @@ window.addEventListener('error', function (e) {
 <style>
 :root {
   --bg: #050B14;
-  --nav-bg: rgba(5, 11, 20, 0.95);
-  --card-bg: rgba(13, 23, 42, 0.85);
-  --card-border: rgba(255, 255, 255, 0.08);
+  --bg-elev: #0B1424;
+  --nav-bg: rgba(7, 13, 25, 0.94);
+  --card-bg: linear-gradient(160deg, rgba(16, 28, 52, 0.9), rgba(10, 18, 34, 0.94));
+  --card-solid: #0D172A;
+  --card-border: rgba(142, 158, 187, 0.15);
+  --card-border-hi: rgba(255, 122, 0, 0.38);
   --or: #FF7A00;
-  --or-glow: rgba(255, 122, 0, 0.3);
+  --or-2: #FF9A3C;
+  --or-soft: rgba(255, 122, 0, 0.14);
+  --or-glow: rgba(255, 122, 0, 0.32);
   --gold: #FFD700;
   --tx: #FFFFFF;
   --mu: #8E9EBB;
   --ok: #35D49A;
   --no: #FF5C6C;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --font: 'Montserrat', sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
 body {
   font-family: var(--font); background-color: var(--bg); color: var(--tx);
-  background-image: radial-gradient(circle at 50% 100%, rgba(255, 122, 0, 0.15) 0%, transparent 60%), radial-gradient(circle at 50% 0%, rgba(26, 43, 76, 0.8) 0%, #050B14 70%);
+  background-image:
+    radial-gradient(circle at 85% -5%, rgba(255, 122, 0, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 15% 100%, rgba(255, 122, 0, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 50% 0%, rgba(26, 48, 88, 0.85) 0%, #050B14 72%);
   background-repeat: no-repeat; background-attachment: fixed;
   min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; width: 100%; max-width: 100vw;
+  -webkit-font-smoothing: antialiased;
 }
 
 input[type="file"], input[type="file"]::-webkit-file-upload-button { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; opacity: 0 !important; position: absolute !important; z-index: -9999 !important; pointer-events: none !important; }
 
-.bg-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -1; background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)), radial-gradient(2px 2px at 160px 120px, #fff, rgba(0,0,0,0)); background-repeat: repeat; background-size: 200px 200px; opacity: 0.3; }
+.bg-overlay { position: fixed; inset: 0; pointer-events: none; z-index: -1; background-image: radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,0.85), rgba(0,0,0,0)), radial-gradient(1.5px 1.5px at 45px 80px, rgba(255,190,120,0.8), rgba(0,0,0,0)), radial-gradient(1.5px 1.5px at 110px 45px, rgba(255,255,255,0.7), rgba(0,0,0,0)), radial-gradient(1.5px 1.5px at 165px 135px, rgba(255,255,255,0.75), rgba(0,0,0,0)); background-repeat: repeat; background-size: 220px 220px; opacity: 0.24; }
 
 /* Header */
 .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; position: relative; z-index: 10; }
-.header-logo { font-size: 20px; font-weight: 900; font-style: italic; }
+.header-logo { font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: -0.3px; text-shadow: 0 2px 14px rgba(0,0,0,0.45); }
 .header-logo span { color: var(--or); }
-.header-actions { display: flex; gap: 10px; }
-.icon-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; position: relative; }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.icon-btn { background: rgba(16, 28, 52, 0.78); border: 1px solid var(--card-border); width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; position: relative; box-shadow: 0 4px 14px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06); }
 .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .badge { position: absolute; top: -2px; right: -2px; background: #FF3D00; color: #fff; font-size: 10px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
 
 /* Giriş Ekranı */
-.auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.auth-box { width: 100%; max-width: 400px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 24px; padding: 32px 24px; backdrop-filter: blur(20px); }
-.auth-title { font-size: 32px; font-weight: 900; text-align: center; font-style: italic; margin-bottom: 8px; }
+.auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; }
+.auth-box { width: 100%; max-width: 410px; background: linear-gradient(165deg, rgba(19, 33, 61, 0.94), rgba(9, 16, 31, 0.97)); border: 1px solid rgba(255, 122, 0, 0.28); border-radius: 26px; padding: 30px 24px 26px; backdrop-filter: blur(20px); box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 45px rgba(255,122,0,0.08), inset 0 1px 0 rgba(255,255,255,0.08); animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.auth-crest { width: 58px; height: 58px; border-radius: 18px; margin: 0 auto 14px; background: linear-gradient(135deg, var(--or), #FF9D3B); display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 10px 26px rgba(255,122,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
+.auth-title { font-size: 32px; font-weight: 900; text-align: center; font-style: italic; margin-bottom: 8px; letter-spacing: -0.5px; }
 .auth-title span { color: var(--or); }
-.input-field { width: 100%; background: #050B14; border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 16px; color: #fff; font-size: 15px; font-family: inherit; margin-bottom: 12px; }
-.btn-primary { background: var(--or); color: #fff; border: none; padding: 16px; border-radius: 12px; font-weight: 800; font-size: 16px; width: 100%; cursor: pointer; box-shadow: 0 4px 20px var(--or-glow); }
+.auth-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.07); }
+.auth-feat { background: rgba(5, 11, 20, 0.55); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px 6px; text-align: center; font-size: 10px; font-weight: 700; color: var(--mu); line-height: 1.35; }
+.auth-feat b { display: block; font-size: 15px; margin-bottom: 3px; }
+.input-field { width: 100%; background: rgba(5, 11, 20, 0.9); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px 16px; color: #fff; font-size: 15px; font-family: inherit; margin-bottom: 12px; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+.input-field:focus { outline: none; border-color: var(--or); box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.16); }
+.btn-primary { background: linear-gradient(135deg, var(--or) 0%, #FF9429 100%); color: #fff; border: none; padding: 15px 18px; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 15px; width: 100%; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 122, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.28); transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.14s ease; }
+.btn-sec { background: linear-gradient(155deg, rgba(26, 46, 82, 0.95), rgba(16, 29, 55, 0.96)); color: #fff; border: 1px solid rgba(142, 158, 187, 0.24); padding: 14px 18px; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 14px; width: 100%; min-height: 46px; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.08); transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease; }
+.btn-sec:active { transform: scale(0.985); }
+.btn-ghost { background: rgba(255, 255, 255, 0.06); color: #dce6f7; border: 1px solid rgba(255, 255, 255, 0.12); padding: 14px 18px; border-radius: 14px; font-family: inherit; font-weight: 700; font-size: 14px; width: 100%; min-height: 46px; cursor: pointer; transition: transform 0.14s ease, background 0.18s ease; }
+.btn-ghost:active { transform: scale(0.985); background: rgba(255, 255, 255, 0.1); }
+.btn-danger { background: linear-gradient(135deg, #FF5C6C, #E03E52); color: #fff; border: none; padding: 14px 18px; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 14px; width: 100%; min-height: 46px; cursor: pointer; box-shadow: 0 8px 22px rgba(255, 92, 108, 0.28), inset 0 1px 0 rgba(255,255,255,0.22); transition: transform 0.14s ease, opacity 0.14s ease; }
+.btn-danger:active { transform: scale(0.985); }
+.btn-hdr-out { background: rgba(255, 92, 108, 0.1); border: 1px solid rgba(255, 92, 108, 0.45); color: #FF808C; padding: 8px 13px; min-height: 40px; border-radius: 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform 0.14s ease, background 0.18s ease; }
+.btn-hdr-out:active { transform: scale(0.96); background: rgba(255, 92, 108, 0.2); }
 
 /* Profil Kartı */
 .profile-header { margin: 0 20px 20px; border-radius: 20px; padding: 24px; background: linear-gradient(145deg, rgba(20, 35, 65, 0.95), rgba(10, 18, 35, 0.95)); border: 1px solid rgba(255, 157, 0, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.4); position: relative; display: flex; gap: 16px; align-items: flex-start; overflow: hidden; }
@@ -227,22 +252,23 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .res-big h1 { font-size: 30px; font-weight: 900; font-style: italic; }
 
 .opt.sel { background: rgba(255,122,0,0.2); border-color: var(--or); }
-@keyframes pulse { 50% { transform: scale(1.15); } }
-.pulse { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.pulse { animation: pulse 1.2s ease-in-out infinite; }
 
 /* Alt Menü */
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 8px 2px calc(8px + env(safe-area-inset-bottom)); z-index: 100; width: 100%; }
-.nav-item { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--mu); font-size: 9px; font-weight: 700; cursor: pointer; transition: color 0.2s; white-space: nowrap; text-align: center; padding: 0 1px; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; }
+.nav-item { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--mu); font-size: 9px; font-weight: 700; cursor: pointer; transition: color 0.2s, transform 0.14s ease, background-color 0.2s; white-space: nowrap; text-align: center; padding: 0 1px; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; }
+.nav-item:active { transform: scale(0.94); }
 .nav-item.active { color: var(--or); }
-.nav-item svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
-.nav-item.active svg { filter: drop-shadow(0 0 8px var(--or-glow)); }
+.nav-item svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; transition: transform 0.2s ease; }
+.nav-item.active svg { filter: drop-shadow(0 0 8px var(--or-glow)); transform: translateY(-1px); }
 @media (max-width: 375px) { .nav-item { font-size: 8.3px; letter-spacing: -0.3px; } .nav-item svg { width: 18px; height: 18px; } }
 
 /* Modallar */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 300; display: none; align-items: flex-end; backdrop-filter: blur(5px); }
+.modal-overlay { position: fixed; inset: 0; background: rgba(3, 7, 15, 0.84); z-index: 300; display: none; align-items: flex-end; backdrop-filter: blur(8px); }
 .modal-overlay.open { display: flex; }
-.modal-content { width: 100%; background: #0F1523; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 24px; border-top: 1px solid var(--card-border); animation: slideUp 0.3s ease-out; max-height: 85vh; overflow-y: auto; }
-@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-content { width: 100%; background: linear-gradient(180deg, #121D34 0%, #0A1120 100%); border-top-left-radius: 26px; border-top-right-radius: 26px; padding: 24px; border-top: 1px solid rgba(255, 122, 0, 0.26); box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6); animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); max-height: 85vh; overflow-y: auto; }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
 /* Tam Sayfa Ayarlar */
 .settings-page { display: none; padding: 20px; }
@@ -602,13 +628,158 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .cch-textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;background:#050B14;border:1px solid var(--card-border);border-radius:14px;padding:11px 13px;color:#fff;font:600 13px var(--font);outline:none}
 .cch-textarea:focus{border-color:var(--or)}
 .cch-notif-card{margin:0 20px 14px;background:linear-gradient(155deg,rgba(255,215,0,.1),rgba(10,18,34,.92));border:1px solid rgba(255,215,0,.38);border-radius:18px;padding:14px}
+
+/* ===== Tasarım Bütünlüğü, Derinlik, Animasyonlar & Mobil İyileştirmeler ===== */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.app-shell{width:100%;max-width:860px;margin:0 auto}
+.app-shell.view-enter{animation:viewEnter .22s cubic-bezier(0.16,1,0.3,1)}
+@keyframes viewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalPop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes uiSpin{to{transform:rotate(360deg)}}
+@keyframes fxCardIn{0%{opacity:0;transform:translate(-50%,-12px) scale(.92)}15%{opacity:1;transform:translate(-50%,0) scale(1)}85%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(.97)}}
+@keyframes fxSpark{0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate3d(var(--tx,0px),var(--ty,-70px),0) scale(.35) rotate(var(--rot,180deg))}}
+
+.header{width:100%;max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
+.icon-btn{min-width:42px;min-height:42px;transition:transform .14s ease,background-color .14s ease,border-color .14s ease}
+.icon-btn:active{transform:scale(.92);background:rgba(255,122,0,.15);border-color:rgba(255,122,0,.45)}
+.btn-primary{min-height:48px;transition:transform .14s ease,opacity .14s ease,box-shadow .18s ease}
+.btn-primary:active{transform:scale(.975)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+.card,.hm-card,.ls-detail-card,.qb-q-card,.dn-item,.cal-task-card,.clan-card,.t-card,.countdown-box,.stats-row,.menu-list{box-shadow:var(--shadow-sm)}
+.card{margin:0 20px 16px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:18px}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:rgba(255,92,108,.08);border:1px solid rgba(255,92,108,.45);color:var(--no);font-family:var(--font);font-size:14px;font-weight:800;border-radius:14px;transition:transform .14s ease,background-color .14s ease}
+.btn-outline:active{transform:scale(.98);background:rgba(255,92,108,.18)}
+.auth-screen{min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.auth-sub{text-align:center;color:var(--mu);font-size:12.5px;line-height:1.5;font-weight:600;margin-top:-2px}
+.modal-content{max-width:640px;margin:0 auto;padding:14px 20px calc(24px + env(safe-area-inset-bottom));border-left:1px solid rgba(255,122,0,.18);border-right:1px solid rgba(255,122,0,.18)}
+.modal-content::before{content:'';display:block;width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.24);margin:0 auto 16px}
+.nav-item{min-height:46px;justify-content:center}
+.tab,.cal-subtab,.chip,.qb-chip,.dn-chip{transition:transform .14s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.tab,.cal-subtab{min-height:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tab:active,.cal-subtab:active,.chip:active,.qb-chip:active,.dn-chip:active{transform:scale(.95)}
+.menu-item,.drw-it{min-height:52px;transition:background-color .14s ease,transform .14s ease}
+.menu-item:active,.drw-it:active{background:rgba(255,122,0,.07)}
+.hm-btn,.qb-btn-sec,.cal-act-btn,.ys-b,.join-btn,.qb-mini-btn,.ls-toggle-btn,.fc-rate-btn,.hm-q,.hub-sum-card,.cat-card,.ls-subj-card,.cal-day-pill,.cal-month-cell,.opt{transition:transform .14s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+.hm-btn,.qb-btn-sec,.cal-act-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.hm-btn:active,.qb-btn-sec:active,.cal-act-btn:active,.ys-b:active,.join-btn:active,.qb-mini-btn:active,.ls-toggle-btn:active,.fc-rate-btn:active,.hm-q:active,.cal-day-pill:active,.cal-month-cell:active{transform:scale(.965)}
+@media(hover:hover){
+  .btn-primary:hover:not(:disabled){box-shadow:0 10px 28px rgba(255,122,0,.44),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+  .btn-sec:hover,.hm-q:hover,.hub-sum-card:hover,.cat-card:hover,.ls-subj-card:hover,.clan-card:hover,.t-card:hover,.dn-item:hover{border-color:rgba(255,122,0,.4);transform:translateY(-1px)}
+  .opt:hover:not(:disabled){border-color:rgba(255,122,0,.48);background:rgba(20,34,62,.92)}
+}
+.hm-stat b,.ls-stat-val,.ls-hero-pct,.stat-val,.my-league-stat-val,.my-stat-val,.dn-bignet,.dn-net b,.rank-pts,.hm-cd b,.countdown-val{font-variant-numeric:tabular-nums}
+button:focus-visible,.icon-btn:focus-visible,.tab:focus-visible,.cal-subtab:focus-visible,.nav-item:focus-visible,.menu-item:focus-visible,.drw-it:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 10px}
+.stat-item{border-right:none;background:rgba(5,11,20,.45);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 6px;transition:transform .14s ease,border-color .16s ease}
+.stat-item:active{transform:scale(.96);border-color:rgba(255,122,0,.4)}
+.hub-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 20px 18px}
+.hub-sum-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:14px;cursor:pointer;min-width:0;box-shadow:var(--shadow-sm)}
+.hub-sum-card:active{transform:scale(.975);border-color:rgba(255,122,0,.45)}
+.hub-sum-card small{display:block;font-size:10.5px;color:var(--mu);font-weight:700}
+.hub-sum-card b{display:block;font-size:21px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.hub-sum-card span{display:block;font-size:10.5px;color:var(--mu);font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Home Hero & Coach Spotlight */
+.hm-hero{margin:calc(12px + env(safe-area-inset-top)) 20px 16px;background:linear-gradient(145deg,rgba(24,42,78,.96) 0%,rgba(10,18,36,.98) 65%,rgba(34,22,12,.92) 100%);border:1px solid rgba(255,122,0,.35);border-radius:24px;padding:16px;box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+.hm-hero::after{content:'';position:absolute;top:-55px;right:-40px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,0,.22) 0%,transparent 70%);pointer-events:none}
+.hm-hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.hm-hero .hm-top{padding:0;margin:0}
+.hm-hero-sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;position:relative;z-index:2}
+.hm-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:rgba(5,11,20,.58);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:700;color:#e8effd}
+.hm-pill b{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.hm-hero-cd{margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(95deg,rgba(255,122,0,.22),rgba(255,215,0,.07));border:1px solid rgba(255,122,0,.42);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.hm-hero-cd b{font-size:28px;font-weight:900;color:var(--gold);font-style:italic;line-height:1;font-variant-numeric:tabular-nums}
+.hm-hero-cd small{display:block;font-size:10.5px;color:#dce5f5;font-weight:700;margin-top:3px;opacity:.85}
+.hm-hero-xp{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(5,11,20,.56);border:1px solid rgba(255,255,255,.07);position:relative;z-index:2}
+.hm-hero-xp-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;margin-bottom:6px}
+.hm-coach-card{background:linear-gradient(155deg,rgba(20,35,66,.95),rgba(10,18,34,.97));border:1px solid rgba(255,122,0,.38);box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+.hm-coach-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--or),var(--gold),var(--or))}
+.hm-coach-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.hm-coach-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--gold);letter-spacing:.3px}
+.hm-coach-link{font-size:11px;font-weight:800;color:var(--or);cursor:pointer}
+.hm-bubble{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.hm-q{box-shadow:var(--shadow-sm);border-radius:18px;padding:15px 8px}
+.hm-q-ico{width:40px;height:40px;border-radius:12px;background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.28);display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.hm-q .hm-q-ico svg{margin:0;width:21px;height:21px}
+
+/* Yükleme, Boş Durum & Kutlama */
+.ui-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:48px 20px;text-align:center;color:var(--mu);font-size:13px;font-weight:700}
+.ui-loader.full{min-height:100vh;min-height:100dvh}
+.ui-spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,122,0,.18);border-top-color:var(--or);border-right-color:var(--gold);animation:uiSpin .75s linear infinite}
+.ui-empty{margin:0 20px 18px;background:var(--card-bg);border:1px dashed rgba(142,158,187,.28);border-radius:20px;padding:28px 20px;text-align:center;box-shadow:var(--shadow-sm)}
+.ui-empty-ico{width:54px;height:54px;border-radius:16px;background:rgba(255,122,0,.14);border:1px solid rgba(255,122,0,.3);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
+.ui-empty h3{font-size:15px;font-weight:800;color:#fff;margin-bottom:6px}
+.ui-empty p{font-size:12px;color:var(--mu);line-height:1.55;margin-bottom:16px}
+.ui-page-bar{padding:0 20px 14px;display:flex;align-items:center;gap:12px}
+.ui-page-bar-txt{font-size:15px;font-weight:900;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-page-bar-sub{font-size:12px;color:var(--mu);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-chat-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(5,11,20,.65);border-bottom:1px solid var(--card-border);font-size:12px;font-weight:800;color:#fff}
+.ui-live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ok)}
+.ui-live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* Toast & Kutlama Overlay */
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(13,24,45,.96);color:#fff;border:1px solid rgba(255,122,0,.55);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 24px rgba(255,122,0,.16);backdrop-filter:blur(14px);padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;transition:opacity .24s ease,transform .24s cubic-bezier(0.16,1,0.3,1);pointer-events:none;z-index:99999;font-size:13px;line-height:1.4;max-width:min(92vw,440px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(53,212,154,.65);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 24px rgba(53,212,154,.18)}
+#toast.err{border-color:rgba(255,92,108,.7);background:rgba(36,12,20,.96);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 24px rgba(255,92,108,.2)}
+#toast.gold{border-color:rgba(255,215,0,.75);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 28px rgba(255,215,0,.22)}
+#fx-layer{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+.fx-banner{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;background:linear-gradient(135deg,rgba(23,40,74,.97),rgba(13,22,40,.98));border:1px solid rgba(255,215,0,.65);box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 32px rgba(255,122,0,.25);border-radius:18px;padding:12px 18px;display:flex;align-items:center;gap:12px;max-width:min(90vw,380px);animation:fxCardIn 2.4s cubic-bezier(0.16,1,0.3,1) forwards}
+.fx-banner-ico{width:38px;height:38px;border-radius:12px;background:rgba(255,215,0,.16);border:1px solid rgba(255,215,0,.4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.fx-banner b{display:block;font-size:13px;font-weight:900;color:var(--gold)}
+.fx-banner span{display:block;font-size:11.5px;font-weight:600;color:#e8effd;margin-top:2px}
+.fx-spark{position:fixed;width:8px;height:8px;border-radius:2px;animation:fxSpark 1.15s cubic-bezier(0.16,1,0.3,1) forwards}
+
+.soon-hero{margin:0 20px 16px;background:linear-gradient(145deg,rgba(20,35,65,.95),rgba(10,18,35,.95));border:1px solid rgba(255,215,0,.32);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:var(--shadow-md)}
+.soon-ico{width:68px;height:68px;border-radius:20px;margin:0 auto 14px;background:rgba(255,122,0,.16);border:1px solid rgba(255,122,0,.45);display:flex;align-items:center;justify-content:center;color:var(--or)}
+.soon-ico svg{width:34px;height:34px}
+.soon-title{font-size:22px;font-weight:900;font-style:italic;color:#fff;margin-bottom:8px;text-wrap:balance}
+.soon-desc{font-size:13px;color:var(--mu);line-height:1.6;max-width:460px;margin:0 auto}
+.soon-list{margin:0 20px 16px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:6px 16px;box-shadow:var(--shadow-sm)}
+.soon-row{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;font-weight:600;color:#eef4ff;line-height:1.45}
+.soon-row:last-child{border-bottom:none}
+.soon-row small{display:block;color:var(--mu);font-size:11.5px;font-weight:600;margin-top:2px}
+.set-prof{margin:0 20px 18px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm)}
+.set-prof-info{flex:1;min-width:0}
+.set-prof-info b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-prof-info small{display:block;font-size:11.5px;color:var(--mu);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-row{flex-wrap:wrap}
+@media(min-width:640px){.stats-row{grid-template-columns:repeat(6,1fr)}.hub-summary{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:767px){.input-field,.hm-in,.dn-in,.qb-select,.ls-textarea,.cch-textarea,.chat-input input{font-size:16px}}
+@media(max-width:480px){
+  .profile-header{padding:18px 16px;gap:14px}
+  .avatar-container{width:76px;height:76px}
+  .btn-edit{position:static;margin-top:12px;width:fit-content}
+  .profile-name{font-size:19px;flex-wrap:wrap}
+  .ls-stats-grid{gap:6px}
+  .hm-coach{flex-direction:row}
+  .hm-cimg{width:37%;min-width:104px}
+}
+@media(max-width:400px){
+  .header,.hm-top{padding-left:16px;padding-right:16px}
+  .hm-hero,.hm-cd,.hm-lv,.hm-card,.profile-header,.stats-row,.league-card,.section-title,.badges-row,.menu-list,.card,.clan-card,.my-clan-stats,.chat-container,.countdown-box,.my-league-card,.cat-grid,.mt-scores,.mt-q,.expl,.t-card,.t-round,.t-prize-grid,.t-err-box,.ls-hero,.ls-subj-grid,.ls-unit-head,.ls-detail-card,.ls-toggle-grid,.qb-actions-row,.qb-q-card,.qb-res-banner,.qb-expl-box,.dn-top,.dn-banner,.dn-chips,.dn-item,.dn-btnrow,.ys-panel,.ys-reasons,.fc-card-wrap,.fc-rate-grid,.cal-subtabs,.cal-week-strip,.cal-month-grid,.cal-task-card,.cch-quick-grid,.cch-chat-list,.cch-input-bar,.cch-notif-card,.hub-summary,.soon-hero,.soon-list,.set-prof,.ui-empty{margin-left:14px;margin-right:14px}
+  .ls-stats-grid{grid-template-columns:repeat(2,1fr)}
+  .cch-quick-grid{grid-template-columns:1fr}
+  .cal-month-cell{min-height:46px;padding:4px 3px}
+  .cal-week-strip,.cal-month-grid{gap:4px}
+  .dn-grid{grid-template-columns:1fr 1fr 1fr 56px;gap:6px}
+  .dn-row .nm{width:100%;margin-bottom:2px}
+  .opt{width:calc(100% - 28px);margin-left:14px;margin-right:14px}
+  .tabs{margin-left:14px;margin-right:14px}
+  .qb-filter-chips{padding-left:14px;padding-right:14px}
+  .badges-row{margin-left:14px;margin-right:14px}
+  .hm-hero{padding:14px}
+  .hm-cimg{width:35%;min-width:96px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.fx-spark{display:none!important}}
 </style>
 </head>
 <body>
 <div class="bg-overlay"></div>
 <div id="app"></div>
+<div id="fx-layer" aria-hidden="true"></div>
 <div id="modal" class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-content" id="modal-content"></div></div>
-<div id="toast" style="position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 24px;border-radius:20px;font-weight:700;opacity:0;transition:0.3s;pointer-events:none;z-index:99999;font-size:13px;max-width:92%;text-align:center;"></div>
+<div id="toast"></div>
 
 <!-- Gizli Dosya Yükleyici (Kesinlikle Ekranda Görünmez) -->
 <input type="file" id="avatar-uploader" accept="image/*" onchange="handleAvatarChange(event)">
@@ -628,7 +799,8 @@ const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 let currentUser = null, currentProfile = null;
 let authEpoch = 0, profileRevision = 0;
 let authMode = "login";
-let activeTab = "home"; // profile, settings, home, duels, leagues, clan
+let activeTab = "home"; // profile, settings, home, duels, leagues, clan, soon
+let soonPageKey = "rooms";
 let currentClan = null, currentClanMemberCount = null, currentClanMemberCountId = null, currentClanMemberError = false;
 let clanTab = "discover";
 let leagueTab = "individual"; // individual, club
@@ -677,10 +849,53 @@ const ICO = {
   send: `<svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`
 };
 
-function toast(msg) {
+function uiLoader(text, full) {
+  return `<div class="ui-loader${full ? ' full' : ''}"><div class="ui-spinner" aria-hidden="true"></div><div>${esc(text || 'Yükleniyor...')}</div></div>`;
+}
+
+function celebrateFx(title, sub, ico) {
+  const layer = $("fx-layer");
+  if (!layer) return;
+  clearTimeout(celebrateFx.t);
+  layer.innerHTML = '';
+  const banner = document.createElement('div');
+  banner.className = 'fx-banner';
+  banner.innerHTML = `<div class="fx-banner-ico">${esc(ico || '🎉')}</div><div><b>${esc(title || 'Tebrikler!')}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
+  layer.appendChild(banner);
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    const colors = ['#FF7A00', '#FFD700', '#35D49A', '#FFFFFF'];
+    for (let i = 0; i < 16; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'fx-spark';
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.35 - 0.17);
+      const dist = 54 + Math.random() * 96;
+      sp.style.left = '50%';
+      sp.style.top = 'calc(86px + env(safe-area-inset-top))';
+      sp.style.background = colors[i % colors.length];
+      sp.style.setProperty('--tx', Math.round(Math.cos(angle) * dist) + 'px');
+      sp.style.setProperty('--ty', Math.round(Math.sin(angle) * dist - 14) + 'px');
+      sp.style.setProperty('--rot', Math.round(Math.random() * 320 - 160) + 'deg');
+      layer.appendChild(sp);
+    }
+  }
+  celebrateFx.t = setTimeout(() => { if (layer) layer.innerHTML = ''; }, 2450);
+}
+
+function toast(msg, kind) {
   const el = $("toast");
-  el.textContent = msg; el.style.opacity = "1";
-  clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.opacity = "0"; }, 6000);
+  if (!el) return;
+  const txt = String(msg || '');
+  let k = kind || '';
+  if (!k) {
+    if (/hata|başarısız|olamaz|eksik|boş|yetersiz|kesildi|iptal|alınmış|hatalı|geçersiz|yetki|izin|dolu/i.test(txt)) k = 'err';
+    else if (/seviye|kazandın|şampiyon|tebrik/i.test(txt)) k = 'gold';
+    else if (/kaydedildi|güncellendi|eklendi|katıldın|kuruldu|tamamlandı|kopyalandı|aktif|başarılı/i.test(txt)) k = 'ok';
+  }
+  el.textContent = txt;
+  el.className = 'show' + (k ? ' ' + k : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { el.classList.remove('show'); }, 5200);
 }
 
 function sanitizeUsername(raw) {
@@ -697,7 +912,7 @@ function buildUniqueUsername(base, userId, fullId) {
 // --- BAŞLANGIÇ ---
 async function init() {
   const epoch = ++authEpoch;
-  $("app").innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;color:#fff;font-weight:bold;font-family:sans-serif;">Yükleniyor...</div>`;
+  $("app").innerHTML = uiLoader('YKS ARENA hazırlanıyor...', true);
   const { data, error } = await sbClient.auth.getSession();
   if (epoch !== authEpoch) return;
   if (error) {
@@ -807,11 +1022,14 @@ function setAuthMode(mode) {
 
 function renderAuth() {
   stopAllTimersAndChat();
+  lastRouteSig = '';
   const isReg = authMode === 'register';
   $("app").innerHTML = `
     <div class="auth-screen">
       <div class="auth-box">
+        <div class="auth-crest" aria-hidden="true">⚔️</div>
         <h1 class="auth-title"><span>YKS</span> ARENA</h1>
+        <p class="auth-sub">TYT ve AYT hazırlığını planla, tekrar et ve rakiplerinle yarış.</p>
         <div class="tabs" style="margin:16px 0 18px;">
           <div class="tab ${!isReg ? 'active' : ''}" onclick="setAuthMode('login')">Giriş Yap</div>
           <div class="tab ${isReg ? 'active' : ''}" onclick="setAuthMode('register')">Kayıt Ol</div>
@@ -823,6 +1041,11 @@ function renderAuth() {
         <input id="a_email" class="input-field" type="email" placeholder="E-posta" autocomplete="email">
         <input id="a_pass" class="input-field" type="password" placeholder="Şifre${isReg ? ' (en az 6 karakter)' : ''}" autocomplete="${isReg ? 'new-password' : 'current-password'}" onkeydown="if(event.key==='Enter')${isReg ? 'register()' : 'login()'}">
         <button id="auth-submit" class="btn-primary" onclick="${isReg ? 'register()' : 'login()'}">${isReg ? 'Kayıt Ol' : 'Giriş Yap'}</button>
+        <div class="auth-feats">
+          <div class="auth-feat"><b>📚</b>TYT &amp; AYT Takip</div>
+          <div class="auth-feat"><b>⚔️</b>Online Düello</div>
+          <div class="auth-feat"><b>🤖</b>YKS Koçu</div>
+        </div>
       </div>
     </div>`;
 }
@@ -1007,12 +1230,30 @@ function headerSignOut() {
   sbClient.auth.signOut().then(() => init());
 }
 
+let lastRouteSig = '';
+function getRouteSig() {
+  if (activeTab === 'duels') return 'duels:' + duelView;
+  if (activeTab === 'lessons') return 'lessons:' + lessonsView;
+  if (activeTab === 'qbank') return 'qbank:' + qbView;
+  if (activeTab === 'smartcards') return 'smartcards:' + fcView;
+  if (activeTab === 'calendar') return 'calendar:' + calView + ':' + calSubTab;
+  if (activeTab === 'coach') return 'coach:' + coachSubTab;
+  if (activeTab === 'clan') return 'clan:' + clanTab;
+  if (activeTab === 'leagues') return 'leagues:' + leagueTab;
+  if (activeTab === 'deneme') return 'deneme:' + denemeView;
+  if (activeTab === 'soon') return 'soon:' + soonPageKey;
+  return activeTab;
+}
+
 // --- ANA RENDER ---
 function renderApp() {
   stopInactiveTimers();
+  const routeSig = getRouteSig();
+  const enterCls = routeSig !== lastRouteSig ? ' view-enter' : '';
 
   if (activeTab === "clan" && clanTab === "myclan" && currentClan) {
     if ($("chat-area")) {
+      lastRouteSig = routeSig;
       updateMyClanStatsDom();
       setupChat(currentClan.id);
       return;
@@ -1020,7 +1261,8 @@ function renderApp() {
   }
 
   if (activeTab === "settings") {
-    $("app").innerHTML = renderSettingsPage();
+    lastRouteSig = routeSig;
+    $("app").innerHTML = `<div class="app-shell${enterCls}">${renderSettingsPage()}</div>${renderNav()}${renderDrawer()}`;
     return;
   }
 
@@ -1041,20 +1283,26 @@ function renderApp() {
                   activeTab === "clan" ? renderClanPage() : 
                   activeTab === "leagues" ? renderLeaguePage() :
                   activeTab === "duels" ? renderDuelsPage() :
+                  activeTab === "soon" ? renderSoonPage(soonPageKey) :
                   renderPlaceholder();
 
+  const bellDot = (activeTab === "profile" && typeof coachComputeProactiveSignals === "function" && coachComputeProactiveSignals().length > 0)
+    ? `<span style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--gold);"></span>`
+    : '';
+
+  lastRouteSig = routeSig;
   $("app").innerHTML = `
     <div class="header" ${activeTab === 'home' ? 'style="display:none"' : ''}>
       <div class="icon-btn" onclick="openDrawer()" aria-label="Menü">${ICN.menu}</div>
       <div class="header-logo"><span>YKS</span> ARENA</div>
       <div class="header-actions">
         ${activeTab === "profile" ? `
-          <div class="icon-btn" onclick="openCoachTab('notifications')">${ICO.bell}</div>
-          <div class="icon-btn" onclick="activeTab='settings';renderApp()">${ICO.gear}</div>
-        ` : `<button onclick="headerSignOut()" style="background:transparent;border:1px solid #FF3D00;color:#FF3D00;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">Çıkış</button>`}
+          <div class="icon-btn" onclick="openCoachTab('notifications')" aria-label="Bildirimler">${ICO.bell}${bellDot}</div>
+          <div class="icon-btn" onclick="activeTab='settings';renderApp()" aria-label="Ayarlar">${ICO.gear}</div>
+        ` : `<button class="btn-hdr-out" onclick="headerSignOut()">Çıkış</button>`}
       </div>
     </div>
-    ${content}
+    <div class="app-shell${enterCls}">${content}</div>
     ${renderNav()}
     ${renderDrawer()}
   `;
@@ -1084,8 +1332,8 @@ function renderProfilePage() {
         <div class="profile-username">@${esc(username)}</div>
         <div class="clan-badge" onclick="activeTab='clan';renderApp()">${ICO.shield} ${currentClan ? esc(currentClan.name) : 'Klan Yok'} <span style="color:var(--mu);font-size:10px;margin-left:4px;">${currentClan ? 'Aç' : 'Katıl'}</span></div>
         <div class="join-date">${ICO.calendar} Katılım: ${new Date(currentUser.created_at).toLocaleDateString('tr-TR')}</div>
+        <button class="btn-edit" onclick="openEditProfile()">${ICO.edit} Profili Düzenle</button>
       </div>
-      <button class="btn-edit" onclick="openEditProfile()">${ICO.edit} Profili Düzenle</button>
     </div>
 
     <div class="stats-row">
@@ -1121,7 +1369,7 @@ function renderProfilePage() {
     <div class="menu-list">
       <div class="menu-item" onclick="openFriends()"><div class="menu-left">${ICO.friends} Arkadaşlarım</div><div class="menu-right">0 ${ICO.chevron}</div></div>
       <div class="menu-item" onclick="activeTab='clan';renderApp()"><div class="menu-left">${ICO.shield} Klanım</div><div class="menu-right">${currentClan ? esc(currentClan.name) : 'Yok'} ${ICO.chevron}</div></div>
-      <div class="menu-item" onclick="openHistory()"><div class="menu-left">${ICO.trophy} Yarışma Geçmişi</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="openMatchHistory('all')"><div class="menu-left">${ICO.trophy} Yarışma Geçmişi</div><div class="menu-right">${ICO.chevron}</div></div>
       <div class="menu-item" onclick="shareProfile()"><div class="menu-left">🔗 Profil Paylaş</div><div class="menu-right">${ICO.chevron}</div></div>
     </div>
 
@@ -1491,7 +1739,12 @@ async function showResult() {
   if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return; }
   mtResult = data;
   await loadProfile();
-  if (data.level > mt.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  if (data.level > mt.prevLevel) {
+    toast('🎉 Seviye atladın! Seviye ' + data.level, 'gold');
+    celebrateFx('Seviye Atladın!', 'Yeni seviye: Seviye ' + data.level, '⭐');
+  } else if (data.win || data.rank === 1) {
+    celebrateFx('Tebrikler, Kazandın!', '+' + (data.xp || 0) + ' XP · +' + (data.coins || 0) + ' Coin', '🏆');
+  }
   duelView = 'result'; renderApp();
 }
 
@@ -1778,7 +2031,12 @@ async function duelFinish() {
   mtResult = tCtx ? Object.assign({}, data, { _tournamentId: tCtx.tournamentId }) : data;
   tMatchCtx = null;
   await loadProfile();
-  if (data && data.level > prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  if (data && data.level > prevLevel) {
+    toast('🎉 Seviye atladın! Seviye ' + data.level, 'gold');
+    celebrateFx('Seviye Atladın!', 'Yeni seviye: Seviye ' + data.level, '⭐');
+  } else if (data && (data.win || data.rank === 1)) {
+    celebrateFx('Düello Zaferi!', '+' + (data.xp || 0) + ' XP · +' + (data.coins || 0) + ' Coin', '🏆');
+  }
   dActive = null; dActiveChecked = false;
   duelView = 'result';
   if (activeTab === 'duels') renderApp();
@@ -2043,7 +2301,12 @@ async function gFinish() {
   if (error) { toast(error.message); gm = null; duelView = 'solo'; if (activeTab === 'duels') renderApp(); return; }
   mtResult = data;
   await loadProfile();
-  if (data.level > gm.prevLevel) toast('🎉 Seviye atladın! Seviye ' + data.level);
+  if (data.level > gm.prevLevel) {
+    toast('🎉 Seviye atladın! Seviye ' + data.level, 'gold');
+    celebrateFx('Seviye Atladın!', 'Yeni seviye: Seviye ' + data.level, '⭐');
+  } else if (data.win || data.rank === 1) {
+    celebrateFx('Yarışmayı Kazandın!', '+' + (data.xp || 0) + ' XP · +' + (data.coins || 0) + ' Coin', '🏆');
+  }
   dActive = null; dActiveChecked = false;
   duelView = 'result'; if (activeTab === 'duels') renderApp();
 }
@@ -3758,21 +4021,37 @@ async function sendMessage() {
 
 // --- AYARLAR SAYFASI ---
 function renderSettingsPage() {
+  const name = (currentProfile && currentProfile.display_name) || 'Oyuncu';
+  const username = (currentProfile && currentProfile.username) || 'kullanici';
+  const email = (currentUser && currentUser.email) || '';
   return `
     <div class="header" style="border-bottom:none;">
-      <div class="icon-btn" onclick="activeTab='profile';renderApp()">${ICO.back}</div>
-      <div class="header-logo" style="font-size:18px;">Ayarlar</div>
-      <div style="width:40px;"></div>
+      <div class="icon-btn" onclick="activeTab='profile';renderApp()" aria-label="Geri">${ICO.back}</div>
+      <div class="header-logo" style="font-size:18px;font-style:normal;">Ayarlar</div>
+      <div style="width:42px;"></div>
     </div>
-    <div style="padding: 0 20px;">
-      <div class="section-title" style="margin:0 0 12px;">Hesap Ayarları</div>
-      <div class="menu-list">
-        <div class="menu-item" onclick="openChangePassword()"><div class="menu-left">Şifre Değiştir</div></div>
+    <div class="set-prof">
+      ${avatarHtml(52)}
+      <div class="set-prof-info">
+        <b>${esc(name)}</b>
+        <small>@${esc(username)}${email ? ' · ' + esc(email) : ''}</small>
       </div>
-      <div class="section-title" style="margin:20px 0 12px; color:var(--no);">Tehlikeli Bölge</div>
-      <div class="menu-list">
-        <div class="menu-item" onclick="deleteAccount()"><div class="menu-left" style="color:var(--no);">Hesabı Kalıcı Olarak Sil</div></div>
-      </div>
+      <button class="cal-act-btn" onclick="openEditProfile()">Düzenle</button>
+    </div>
+    <div class="section-title">Hesap ve Güvenlik</div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openEditProfile()"><div class="menu-left">${ICO.edit} Profil Bilgilerini Düzenle</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="openChangePassword()"><div class="menu-left">${ICN.shield} Şifre Değiştir</div><div class="menu-right">${ICO.chevron}</div></div>
+    </div>
+    <div class="section-title">Tercihler ve Takip</div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openCoachTab('notifications')"><div class="menu-left">${ICO.bell} Hedef ve Hatırlatma Tercihleri</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="shareProfile()"><div class="menu-left">${ICN.users} Profil Bağlantısını Kopyala</div><div class="menu-right">${ICO.chevron}</div></div>
+    </div>
+    <div class="section-title" style="color:var(--no);">Oturum ve Tehlikeli Bölge</div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="confirmLogout()"><div class="menu-left">${ICN.door} Çıkış Yap</div><div class="menu-right">${ICO.chevron}</div></div>
+      <div class="menu-item" onclick="deleteAccount()"><div class="menu-left" style="color:var(--no);">${ICN.trash} Hesabı Kalıcı Olarak Sil</div><div class="menu-right">${ICO.chevron}</div></div>
     </div>
   `;
 }
@@ -4948,8 +5227,10 @@ function toggleTopicFlag(topicId, field) {
   const patch = { [field]: nextVal };
   if (field === 'completed' && nextVal && !cur.studied) patch.studied = true;
   updateTopicProgress(topicId, patch);
-  if (field === 'completed' && nextVal && typeof calSyncTopicCompletion === 'function') {
-    calSyncTopicCompletion(topicId, true);
+  if (field === 'completed' && nextVal) {
+    if (typeof calSyncTopicCompletion === 'function') calSyncTopicCompletion(topicId, true);
+    const e = YKS_TOPIC_MAP[topicId];
+    celebrateFx('Konu Tamamlandı!', e ? e.topic.title : 'Harika ilerleme', '✅');
   }
   renderApp();
 }
@@ -5981,6 +6262,10 @@ function checkQBankAnswer() {
 function nextQbQuestion() {
   if (qbSolveIdx + 1 >= qbSolveQueue.length) {
     qbSolveDone = true;
+    if (qbSolveStats.correct > 0) {
+      const acc = qbSolveStats.answered > 0 ? Math.round((qbSolveStats.correct / qbSolveStats.answered) * 100) : 0;
+      celebrateFx('Oturum Tamamlandı!', `${qbSolveStats.correct} doğru · %${acc} başarı`, '🎯');
+    }
     renderApp();
     window.scrollTo(0, 0);
     return;
@@ -6361,6 +6646,13 @@ const ICN = {
   shield: sv('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>')
 };
 function soon(label) { toast(label + ' yakında eklenecek.'); }
+function openSoonPage(key) {
+  soonPageKey = key === 'timer' ? 'timer' : 'rooms';
+  activeTab = 'soon';
+  closeDrawer();
+  renderApp();
+  window.scrollTo(0, 0);
+}
 function openDrawer() { const d = $('drw'), o = $('drw-ov'); if (d) d.classList.add('open'); if (o) o.classList.add('open'); }
 function closeDrawer() { const d = $('drw'), o = $('drw-ov'); if (d) d.classList.remove('open'); if (o) o.classList.remove('open'); }
 function goCoach() { openCoachTab('chat'); }
@@ -6386,7 +6678,7 @@ const DRAWER_MENU = [
     [ICN.bot, 'YKS Yapay Zekâ Koçu', "openCoachTab('chat')"]
   ]],
   ['Sosyal ve Rekabet', [
-    [ICN.users, 'Çalışma Odaları', '', 1],
+    [ICN.users, 'Çalışma Odaları', "openSoonPage('rooms')", 1],
     [ICN.sword, 'Yarışmalar', "activeTab='duels';renderApp()"],
     [ICN.shield, 'Klanlar', "activeTab='clan';renderApp()"],
     [ICN.cup, 'Ligler', "activeTab='leagues';renderApp()"]
@@ -6412,7 +6704,7 @@ function renderNav() {
   return `<div class="bottom-nav">
     <div class="nav-item ${on('home')}" onclick="activeTab='home';renderApp()">${ICO.home}<span>Ana Sayfa</span></div>
     <div class="nav-item ${on('lessons')}" onclick="openLessonsTab()">${ICO.lessons}<span>Dersler</span></div>
-    <div class="nav-item ${on('study', 'qbank', 'deneme', 'smartcards', 'calendar', 'coach')}" onclick="activeTab='study';renderApp()">${ICN.target}<span>Çalışma</span></div>
+    <div class="nav-item ${on('study', 'qbank', 'deneme', 'smartcards', 'calendar', 'coach', 'soon')}" onclick="activeTab='study';renderApp()">${ICN.target}<span>Çalışma</span></div>
     <div class="nav-item ${on('compete', 'duels', 'leagues', 'clan')}" onclick="activeTab='compete';renderApp()">${ICO.trophy}<span>Rekabet</span></div>
     <div class="nav-item ${on('profile', 'settings')}" onclick="activeTab='profile';renderApp()">${ICO.user}<span>Profil</span></div>
   </div>`;
@@ -6636,28 +6928,63 @@ function renderHomePage() {
 
 function hubItems(list) {
   return `<div class="menu-list">` + list.map(([ico, label, desc, act, isSoon]) =>
-    `<div class="menu-item" onclick="${isSoon ? `soon('${label}')` : act}"><div class="menu-left" style="gap:12px"><span style="width:22px;height:22px;color:var(--or);display:flex">${ico.replace('<svg', '<svg style="width:22px;height:22px"')}</span><span>${label}${isSoon ? '<span class="soon">Yakında</span>' : `<div style="font-size:11px;color:var(--mu);font-weight:600;margin-top:2px">${desc}</div>`}</span></div><div class="menu-right">${ICO.chevron}</div></div>`).join('') + `</div>`;
+    `<div class="menu-item" onclick="${act || `soon('${label}')`}"><div class="menu-left" style="gap:12px"><span style="width:22px;height:22px;color:var(--or);display:flex;flex-shrink:0">${ico.replace('<svg', '<svg style="width:22px;height:22px"')}</span><span>${label}${isSoon ? '<span class="soon">Yakında</span>' : ''}<div style="font-size:11px;color:var(--mu);font-weight:600;margin-top:2px">${desc}</div></span></div><div class="menu-right">${ICO.chevron}</div></div>`).join('') + `</div>`;
 }
 function renderStudyHub() {
-  return `<div class="hm"><div class="section-title">Çalışma Merkezi</div>` + hubItems([
-    [ICN.book, 'Derslerim', 'TYT ve AYT konu takibi', 'openLessonsTab()'],
-    [ICN.list, 'Soru Bankası', 'Kendi sorularını ekle ve çöz', 'openQBankTab()'],
-    [ICN.alert, 'Yanlışlar Defteri', 'Yanlış yaptığın soruları tekrar et', 'goWrongBook()'],
-    [ICN.chart, 'Deneme Sonuçları', 'Netlerini kaydet, gelişimini izle', 'openDeneme()'],
-    [ICN.cards, 'Akıllı Kartlar', 'Aralıklı tekrar bilgi kartların', 'openSmartCardsTab()'],
-    [ICN.cal, 'Çalışma Takvimi', 'Günlük, haftalık ve aylık planın', "openCalendarTab('day')"],
-    [ICN.bot, 'YKS Yapay Zekâ Koçu', 'Gerçek verilerinle kişisel koçluk', "openCoachTab('chat')"],
-    [ICN.target, 'Hedeflerim', 'Üniversite ve günlük çalışma hedeflerin', "openCoachTab('notifications')"],
-    [ICN.clock, 'Kronometre', '', '', 1],
-    [ICN.users, 'Çalışma Odaları', '', '', 1]
-  ]) + `</div>`;
+  ensureLessonsLoaded(); ensureQBankLoaded(); calEnsureLoaded(); ensureSmartCardsLoaded();
+  const ls = calcOverallLessonStats();
+  const qb = calcQBankSummary('');
+  const fc = fcStatsSummary('');
+  const cal = calDayStats(calTodayStr());
+  return `<div class="hm">
+    <div class="league-top">
+      <div class="league-icon-big">${ICN.target.replace('<svg', '<svg style="width:30px;height:30px;color:#fff"')}</div>
+      <div class="league-title-main">ÇALIŞMA MERKEZİ</div>
+      <div class="league-sub-main">Tüm ders, tekrar ve planlama araçların tek yerde</div>
+    </div>
+    <div class="hub-summary">
+      <div class="hub-sum-card" onclick="openLessonsTab()"><small>Derslerim</small><b style="color:var(--or)">%${ls.pct}</b><span>${ls.completed}/${ls.total} konu tamamlandı</span></div>
+      <div class="hub-sum-card" onclick="openQBankTab()"><small>Soru Bankası</small><b>${qb.total}</b><span>${qb.wrongActive} aktif yanlış</span></div>
+      <div class="hub-sum-card" onclick="openSmartCardsTab()"><small>Akıllı Kartlar</small><b style="color:var(--gold)">${fc.due}</b><span>${fc.total} kart · tekrar bekleyen</span></div>
+      <div class="hub-sum-card" onclick="openCalendarTab('day')"><small>Bugünkü Plan</small><b style="color:var(--ok)">${cal.done}/${cal.total}</b><span>${cal.doneMin} dk tamamlandı</span></div>
+    </div>
+    <div class="section-title">Eğitim Merkezi</div>` + hubItems([
+      [ICN.book, 'Derslerim', 'TYT ve AYT konu takibi ve çalışma kayıtları', 'openLessonsTab()'],
+      [ICN.list, 'Soru Bankası', 'Kişisel soru arşivin ve çözüm takibin', 'openQBankTab()'],
+      [ICN.alert, 'Yanlışlar Defteri', 'Yanlış soruları aralıklı tekrar et', 'goWrongBook()'],
+      [ICN.chart, 'Deneme Sonuçları', 'Netlerini kaydet, grafiklerle gelişimini izle', 'openDeneme()'],
+      [ICN.cards, 'Akıllı Kartlar', 'Kişisel bilgi kartları ve tekrar modu', 'openSmartCardsTab()']
+    ]) + `<div class="section-title">Planlama ve Gelişim</div>` + hubItems([
+      [ICN.cal, 'Çalışma Takvimi', 'Günlük, haftalık ve aylık planın', "openCalendarTab('day')"],
+      [ICN.clock, 'Çalışma Geçmişim', 'Tamamlanan görevlerin ve çalışma serin', "openCalendarTab('history')"],
+      [ICN.target, 'Hedeflerim', 'Üniversite, bölüm ve günlük çalışma hedeflerin', "openCoachTab('notifications')"],
+      [ICN.bot, 'YKS Yapay Zekâ Koçu', 'Gerçek verilerinle kişisel koçluk', "openCoachTab('chat')"]
+    ]) + `<div class="section-title">Yakında Eklenecekler</div>` + hubItems([
+      [ICN.clock, 'Odak Kronometresi', 'Pomodoro ve ders bazlı çalışma sayacı', "openSoonPage('timer')", 1],
+      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla ortak odaklanma odaları', "openSoonPage('rooms')", 1]
+    ]) + `</div>`;
 }
 function renderCompeteHub() {
-  return `<div class="hm"><div class="section-title">Rekabet Merkezi</div>` + hubItems([
-    [ICN.sword, 'Yarışmalar', 'Düello, turnuva ve klan savaşı', "activeTab='duels';renderApp()"],
-    [ICN.cup, 'Ligler', 'Haftalık lig sıralaman', "activeTab='leagues';renderApp()"],
-    [ICN.shield, 'Klanlar', 'Klanını yönet veya yeni klan bul', "activeTab='clan';renderApp()"]
-  ]) + `</div>`;
+  const p = currentProfile || {};
+  const xp = p.xp || 0, lvl = p.level || 1, coins = p.coins || 0;
+  return `<div class="hm">
+    <div class="league-top">
+      <div class="league-icon-big">${ICN.cup.replace('<svg', '<svg style="width:30px;height:30px;color:#fff"')}</div>
+      <div class="league-title-main">REKABET MERKEZİ</div>
+      <div class="league-sub-main">Düello, lig ve klan mücadelelerine katıl</div>
+    </div>
+    <div class="hub-summary">
+      <div class="hub-sum-card" onclick="activeTab='profile';renderApp()"><small>Seviye</small><b style="color:var(--or)">${lvl}</b><span>${xp} toplam XP</span></div>
+      <div class="hub-sum-card" onclick="activeTab='profile';renderApp()"><small>Coin</small><b style="color:var(--gold)">${coins}</b><span>Joker ve oda ödülleri</span></div>
+      <div class="hub-sum-card" onclick="activeTab='clan';renderApp()"><small>Klan</small><b style="font-size:15px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${currentClan ? esc(currentClan.name) : 'Klan Yok'}</b><span>${currentClan ? 'Klanını aç' : 'Bir klana katıl'}</span></div>
+      <div class="hub-sum-card" onclick="activeTab='leagues';renderApp()"><small>Kupa</small><b style="color:var(--ok)">${leagueData ? leagueData.cups : 0}</b><span>Lig performansın</span></div>
+    </div>
+    <div class="section-title">Rekabet ve Sosyal</div>` + hubItems([
+      [ICN.sword, 'Yarışmalar', '1v1 düello, 4 kişilik, turnuva ve klan savaşı', "activeTab='duels';renderApp()"],
+      [ICN.cup, 'Ligler', 'Haftalık bireysel ve kulüp sıralaması', "activeTab='leagues';renderApp()"],
+      [ICN.shield, 'Klanlar', 'Ekibini kur, sohbet et ve puan topla', "activeTab='clan';renderApp()"],
+      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla birlikte odaklanarak çalış', "openSoonPage('rooms')", 1]
+    ]) + `</div>`;
 }
 
 
@@ -7765,6 +8092,9 @@ async function fcRateCurrent(rating) {
   fcQueueStats.reviewed++;
   fcQueueIdx++;
   fcFlipped = false;
+  if (fcQueueIdx >= fcQueue.length) {
+    celebrateFx('Kart Tekrarı Bitti!', `${fcQueueStats.reviewed} akıllı kart tekrar edildi`, '🃏');
+  }
   renderApp();
 }
 
@@ -8158,6 +8488,12 @@ async function calSetTaskStatus(id, status) {
     completedAt: status === 'done' ? Date.now() : 0
   }, id, true);
   if (res.error) return toast(res.error);
+  if (status === 'done' && t.date === calTodayStr()) {
+    const ds = calDayStats(calTodayStr());
+    if (ds.total > 0 && ds.done === ds.total) {
+      celebrateFx('Bugünkü Plan Tamamlandı!', `${ds.done}/${ds.total} görev · ${ds.doneMin} dk çalışma`, '🎉');
+    }
+  }
   renderApp();
 }
 
@@ -9427,7 +9763,51 @@ function renderCoachPage() {
   `;
 }
 
-function renderPlaceholder() { return `<div style="padding:40px;text-align:center;color:#fff;">Çok Yakında</div>`; }
+function renderSoonPage(key) {
+  const isTimer = key === 'timer';
+  const title = isTimer ? 'Odak Kronometresi' : 'Çalışma Odaları';
+  const icon = isTimer ? ICN.clock : ICN.users;
+  const desc = isTimer
+    ? 'Pomodoro ve serbest çalışma sayaçlarıyla ders bazlı odak süreni takip edebileceğin araç hazırlanıyor.'
+    : 'Arkadaşlarınla ve klan üyelerinle birlikte sessiz veya zamanlayıcılı odaklanma odaları hazırlanıyor.';
+  const features = isTimer
+    ? [
+        ['Pomodoro ve Serbest Sayaç', '25/5, 50/10 ve kişisel odak aralıkları'],
+        ['Ders ve Konu Eşleşmesi', 'Çalışma süreni doğrudan Derslerim konularıyla kaydetme'],
+        ['Takvim Entegrasyonu', 'Tamamlanan odak seanslarını Çalışma Takvimi geçmişine ekleme']
+      ]
+    : [
+        ['Ortak Odak Oturumları', 'Aynı anda çalışan öğrencilerle eş zamanlı çalışma'],
+        ['Klan ve Arkadaş Odaları', 'Özel davet koduyla kapalı grup çalışma odası kurma'],
+        ['Günlük Süre ve Katılım Özeti', 'Oturum sonunda gerçek çalışma süreni kendi geçmişinde görme']
+      ];
+  return `
+    <div style="padding:0 20px 14px;display:flex;align-items:center;gap:12px;">
+      <div class="icon-btn" onclick="activeTab='study';renderApp()" aria-label="Geri">${ICO.back}</div>
+      <div style="font-size:13px;color:var(--mu);font-weight:700;">Çalışma Merkezi / ${esc(title)}</div>
+    </div>
+    <div class="soon-hero">
+      <div class="soon-ico">${icon}</div>
+      <div style="margin-bottom:10px;"><span class="soon" style="margin:0;font-size:10.5px;padding:3px 9px;">Yakında</span></div>
+      <div class="soon-title">${esc(title)}</div>
+      <p class="soon-desc">${esc(desc)}</p>
+    </div>
+    <div class="section-title">Planlanan Özellikler</div>
+    <div class="soon-list">
+      ${features.map(([t, d]) => `<div class="soon-row">${esc(t)}<small>${esc(d)}</small></div>`).join('')}
+    </div>
+    <div class="section-title">Şimdi Kullanabileceğin Araçlar</div>
+    <div class="hm-btns" style="margin:0 20px 16px;flex-wrap:wrap;">
+      <button class="hm-btn fill" onclick="openCalendarTab('day')">Çalışma Takvimi</button>
+      <button class="hm-btn" onclick="openLessonsTab()">Derslerim</button>
+      <button class="hm-btn" onclick="${isTimer ? 'openSmartCardsTab()' : "activeTab='clan';renderApp()"}">${isTimer ? 'Akıllı Kartlar' : 'Klanlar'}</button>
+    </div>
+  `;
+}
+
+function renderPlaceholder() {
+  return renderSoonPage('rooms');
+}
 
 init().catch(e => bootLog('HATA (init): ' + (e && e.message)));
 </script>
