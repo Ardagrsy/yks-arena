@@ -936,7 +936,153 @@ body{
 .ya-back-btn:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}
 .header{flex-wrap:wrap;row-gap:8px}
 </style>
+<style id="yks-arena-4">
+.focus-card{text-align:center}
+.focus-clock{font-size:52px;font-weight:900;letter-spacing:1px;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}
+.focus-state-line{font-size:12px;color:var(--gold);font-weight:800;letter-spacing:1px;margin-top:4px}
+.soc-dot{width:12px;height:12px;border-radius:50%;background:#5B6B8C;flex-shrink:0}
+.soc-dot.on{background:#35D49A;box-shadow:0 0 8px rgba(53,212,154,.8)}
+.np-prefs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.np-pref{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.03);border:1px solid var(--ya2-line,rgba(148,176,255,.14));border-radius:12px;padding:10px;min-height:44px;cursor:pointer}
+.np-pref input{width:20px;height:20px;flex-shrink:0}
+.soc-fol-counts{display:inline-flex;gap:6px;flex-wrap:wrap}
+@media(max-width:430px){.focus-clock{font-size:42px}.np-prefs{grid-template-columns:1fr 1fr}}
+.fol-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px 20px}
+.fol-row .fol-item{min-height:64px;display:flex;flex-direction:column;justify-content:center}
+@media(min-width:640px){.fol-row{margin-left:14px;margin-right:14px}}
+</style>
+<style id="yks-vc">
+.vc-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 20px 16px}
+@media(min-width:640px){.vc-grid{grid-template-columns:1fr 1fr;margin-left:14px;margin-right:14px}}
+.vc-card{background:linear-gradient(160deg,rgba(37,32,69,.92),rgba(5,11,20,.92));border:1px solid rgba(148,176,255,.18);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.vc-card.full{opacity:.65}
+.vc-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vc-badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px}
+.vc-badge.open{background:rgba(53,212,154,.16);color:#35D49A;border:1px solid rgba(53,212,154,.4)}
+.vc-badge.private{background:rgba(255,122,0,.14);color:#FF9A3D;border:1px solid rgba(255,122,0,.4)}
+.vc-sub{color:var(--mu);font-size:12px}
+.vc-cap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.vc-bar{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.vc-bar i{display:block;height:100%;background:linear-gradient(90deg,#7C5CFF,#00D2FF)}
+.vc-tools{display:grid;gap:10px;margin:14px 20px}
+@media(min-width:640px){.vc-tools{margin-left:14px;margin-right:14px}}
+.vc-code-row{display:flex;gap:8px}
+.vc-code-row .hm-in{flex:1}
+.rc-lbl{display:block;font-size:12px;font-weight:800;color:var(--gold);margin-bottom:5px}
+.vc-wrap{padding:2px 14px 24px}
+.vc-board{background:linear-gradient(180deg,#12233f,#0b1626);border:2px solid rgba(0,210,255,.35);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:inset 0 0 24px rgba(0,210,255,.08)}
+.vc-board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.vc-board-head b{font-size:17px;color:#fff;display:block}
+.vc-board-head small{color:#8FB3D9;font-size:12px}
+.vc-board-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:900px){.vc-board-grid{grid-template-columns:repeat(4,1fr)}}
+.vc-board-grid small{display:block;color:#8FB3D9;font-size:11px;font-weight:800;margin-bottom:3px}
+.vc-board-grid b{color:#EAF6FF;font-size:14px}
+.vc-board-desc{margin-top:10px;color:var(--mu);font-size:12px;border-top:1px solid rgba(148,176,255,.14);padding-top:10px}
+.vc-desk{background:linear-gradient(180deg,#3a2a1c,#241a12);border:1px solid rgba(255,170,80,.35);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;color:#FFD9A8;font-weight:800;font-size:13px;margin-bottom:12px}
+.vc-desk small{color:#C9A87A;font-weight:600}
+.vc-userbar{display:flex;flex-wrap:wrap;gap:6px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(148,176,255,.14);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mu);margin-bottom:12px}
+.vc-userbar b{color:#fff}
+.vc-seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:640px){.vc-seats{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1000px){.vc-seats{grid-template-columns:repeat(6,1fr)}}
+.vc-seat{position:relative;border-radius:14px;padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:118px;border:1px solid rgba(148,176,255,.16);background:rgba(10,18,32,.85)}
+.vc-seat.empty{border-style:dashed;color:var(--mu);cursor:pointer}
+.vc-seat.empty:hover{border-color:rgba(53,212,154,.6);color:#35D49A}
+.vc-seat.mine{border-color:#35D49A;background:rgba(53,212,154,.08)}
+.vc-seat.occupied{background:rgba(29,24,60,.9)}
+.vc-seat-no{position:absolute;top:6px;left:8px;font-size:10px;font-weight:900;color:var(--mu)}
+.vc-empty-ic{font-size:26px;line-height:1;color:inherit}
+.vc-seat-name{font-size:11px;font-weight:800;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-seat-state{font-size:10px;color:var(--mu)}
+.vc-seat-state.on{color:#35D49A;font-weight:800}
+.vc-kick{position:absolute;top:6px;right:6px;font-size:10px;padding:3px 7px}
+.vc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.vc-actions .hm-btn{flex:1 1 auto}
+.vc-chat{margin-top:14px;background:rgba(5,11,20,.9);border:1px solid rgba(148,176,255,.18);border-radius:16px;padding:12px}
+.vc-chat-head{display:flex;justify-content:space-between;margin-bottom:8px}
+.vc-chat-head small{color:var(--mu);font-size:11px}
+.vc-chat-msgs{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.rc-msg{display:flex;flex-direction:column;max-width:85%;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px;font-size:13px}
+.rc-msg.me{align-self:flex-end;background:rgba(124,92,255,.22)}
+.rc-msg-who{font-size:10px;color:var(--mu);margin-bottom:2px}
+@media(max-width:430px){.vc-seats{grid-template-columns:repeat(3,1fr)}.vc-board-grid{grid-template-columns:1fr 1fr}.vc-wrap{padding:2px 10px 24px}}
+</style>
+
+<style id="yks-vc-board2">
+.vc-smartboard{background:linear-gradient(180deg,#334155,#1e293b);border-radius:20px;padding:10px 10px 6px;margin-bottom:10px;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15)}
+.vc-sb-frame-top{display:flex;align-items:center;gap:8px;padding:2px 6px 8px;color:#cbd5e1;font-size:10px;font-weight:900;letter-spacing:.12em}
+.vc-sb-dot{width:9px;height:9px;border-radius:50%;background:#64748b}
+.vc-sb-dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.vc-sb-lesson{color:#93c5fd;letter-spacing:0;font-size:11px;font-weight:800}
+.vc-sb-code{margin-left:auto;background:rgba(255,255,255,.08);color:#e2e8f0;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.vc-smartboard .vc-board{background:linear-gradient(160deg,#fdfef8,#eef6f0 55%,#e6f0e9);border:1px solid #cfe3d3;border-radius:12px;padding:14px;color:#16324a;box-shadow:inset 0 0 0 1px #fff,inset 0 -14px 24px rgba(22,101,52,.06);margin:0}
+.vc-smartboard .vc-board-head b{color:#0f2740;font-size:19px}
+.vc-smartboard .vc-board-head small{color:#52708c}
+.vc-board-stats{display:flex;gap:8px}
+.vc-stat{background:#0f2740;color:#fff;border-radius:12px;padding:8px 12px;min-width:104px;text-align:center;box-shadow:0 4px 10px rgba(15,39,64,.25)}
+.vc-stat small{display:block;font-size:9px;letter-spacing:.1em;color:#93c5fd;font-weight:900}
+.vc-stat b{font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+.vc-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-left:4px;box-shadow:0 0 6px #22c55e}
+.vc-board-writing{margin-top:12px;background:rgba(255,255,255,.65);border:1px dashed rgba(22,101,52,.28);border-radius:12px;padding:12px 14px}
+.vc-board-note-label{font-size:11px;font-weight:900;color:#15803d;margin-bottom:6px}
+.vc-board-note-text{font-size:16px;line-height:1.5;font-weight:700;color:#123;background:repeating-linear-gradient(transparent,transparent 27px,rgba(37,99,235,.12) 28px)}
+.vc-board-goal{margin-top:8px;display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px}
+.vc-board-edit{margin-top:12px;background:#fff;border:1px solid #bfdbfe;border-radius:12px;padding:10px}
+.vc-board-textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;font-weight:600;color:#0f2740;background:#f8fafc;resize:vertical}
+.vc-board-edit-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.vc-board-goal-input{flex:1 1 180px}
+.vc-board-hint{font-size:11px;color:#64748b;margin-top:6px}
+.vc-sb-tray{display:flex;gap:6px;align-items:center;padding:7px 8px 3px}
+.vc-sb-tray span{width:34px;height:5px;border-radius:999px;background:#94a3b8}
+.vc-marker{width:26px;height:8px;border-radius:999px}
+.vc-marker.pink{background:#ec4899}.vc-marker.blue{background:#3b82f6}
+.vc-desk-row{margin-bottom:10px}
+.vc-desk-label{font-size:12px;font-weight:900;color:#fbbf24;margin-bottom:6px;letter-spacing:.02em}
+.vc-desk-seat .vc-seat{width:180px;min-height:104px}
+.vc-seat.teacher{border-color:rgba(251,191,36,.55);background:linear-gradient(180deg,rgba(251,191,36,.12),rgba(10,18,32,.9))}
+.vc-seat.empty-teacher{border-style:solid}
+.vc-owner-only{font-size:12px;color:var(--mu);background:rgba(255,255,255,.04);border:1px solid rgba(148,176,255,.16);border-radius:12px;padding:10px 12px;flex:1 1 auto}
+.vc-manage{margin-top:12px;background:rgba(255,255,255,.03);border:1px solid rgba(148,176,255,.16);border-radius:14px;padding:12px}
+.vc-manage summary{cursor:pointer;font-weight:900;color:#fff;font-size:13px}
+@media(max-width:520px){.vc-board-stats{width:100%}.vc-stat{flex:1}.vc-board-head{flex-wrap:wrap}.vc-desk-seat .vc-seat{width:150px}}
+</style>
+
+<style id="yks-vc-statfix">
+.vc-smartboard .vc-stat .vc-stat-num,.vc-smartboard .vc-board-head .vc-stat b{color:#fff!important;font-size:20px!important;font-variant-numeric:tabular-nums}
+.vc-smartboard .vc-stat{color:#fff}
+.vc-stat-state{display:block;font-size:10px;font-weight:800;color:#7dd3a8;letter-spacing:.04em;margin-top:2px}
+.vc-board-textarea{background:#fff!important;color:#0f2740!important}
+</style>
+
+<style id="yks-vc-bottomfix">
+.vc-actions{clear:both}
+.vc-ownerbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,122,0,.08);border:1px solid rgba(255,122,0,.35);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;color:#fff}
+.vc-ownerbar span{flex:1 1 160px;font-weight:700}
+.vc-ownerbar .hm-btn{flex:0 1 auto}
+.vc-statusline{font-size:12px;color:var(--mu);margin:8px 2px 0}
+.vc-chat .soc-search-row{position:relative;z-index:2}
+.vc-manage{position:relative;z-index:1;margin-top:12px}
+.hm-btns .hm-btn{flex:1 1 120px}
+</style>
+
+<style id="yks-vc-att">
+.vc-att-list{margin-top:14px;background:rgba(255,255,255,.03);border:1px solid rgba(148,176,255,.18);border-radius:16px;padding:12px}
+.vc-att-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.vc-att-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.03);border:1px solid rgba(148,176,255,.12);border-radius:12px;padding:8px 10px;margin-bottom:6px;color:#fff;cursor:pointer;font-weight:700;font-size:13px}
+.vc-att-mark{margin-left:auto;font-size:14px}
+.vc-att-ok{color:#35D49A;font-weight:900}
+.vc-att-no{color:#ff6b6b;font-weight:900}
+.vc-att-wait{color:#fbbf24;font-size:12px}
+.vc-att-hint{font-size:11px;color:var(--mu);margin-top:6px}
+.vc-att-card{margin-top:12px;background:linear-gradient(160deg,rgba(124,92,255,.25),rgba(5,11,20,.92));border:1px solid rgba(124,92,255,.5);border-radius:16px;padding:14px;color:#fff;font-size:14px}
+#vc-att-left{color:#fbbf24;font-weight:900}
+.vc-att-btns{display:flex;gap:8px;margin-top:10px}
+.vc-att-btns .hm-btn{flex:1}
+</style>
 </head>
+
+
 
 
 
@@ -1343,6 +1489,7 @@ function stopAllTimersAndChat() {
   cleanupChat();
 }
 function stopInactiveTimers() {
+  if (activeTab !== "social" || socTab !== "chats" || !socConvPeer) { if(typeof socCleanupDm==='function') socCleanupDm(); }
   if (activeTab !== "leagues") clearLeagueTimer();
   if (!(activeTab === "clan" && clanTab === "myclan" && currentClan)) cleanupChat();
   if (!(activeTab === "duels" && duelView === "match")) clearMatchTimer();
@@ -1365,6 +1512,7 @@ function stopInactiveTimers() {
 }
 function syncTimers() {
   stopInactiveTimers();
+  if (typeof focusState!=='undefined' && focusState && focusState.running) focusStartTick();
   if (activeTab === "clan" && clanTab === "myclan" && currentClan) {
     setupChat(currentClan.id);
   }
@@ -1410,6 +1558,8 @@ function getRouteSig() {
   if (activeTab === 'deneme') return 'deneme:' + denemeView;
   if (activeTab === 'soon') return 'soon:' + soonPageKey;
   if (activeTab === 'social') return 'social:' + socTab + ':' + (socConvPeer||'');
+  if (activeTab === 'timer') return 'timer';
+  if (activeTab === 'rooms') return 'rooms:' + roomTab + ':' + (roomCurrent||'');
   return activeTab;
 }
 
@@ -1451,13 +1601,13 @@ function navBack(){
   if(navRestoring) return;
   if(activeTab==='social' && socConvPeer){ socConvPeer=null; renderApp(); navScrollSave('social',(navStack[navStack.length-1]||{}).scroll); return; }
   var prev=navStack.pop();
-  if(!prev){ activeTab='home'; renderApp(); return; }
+  if(!prev){ activeTab='home'; renderApp(); navArmGuard(); return; }
   navRestoring=true;
   navApply(prev);
   renderApp();
   navRestoring=false;
   navScrollSave(prev.tab, prev.scroll);
-  try{ if(history && history.state && history.state.navModal) history.back(); }catch(_){}
+  if(activeTab==='home'&&!navStack.length) navArmGuard();
 }
 function navScrollSave(tab,y){ requestAnimationFrame(function(){ try{ window.scrollTo(0, y||0); }catch(_){} }); }
 function navCanBack(){ return activeTab!=='home' && (navStack.length>0 || activeTab==='social' && socConvPeer); }
@@ -1473,10 +1623,861 @@ function navPushBrowser(){
     history.pushState({navModal:true,sig:s.qbankSig},'','#'+s.tab);
   }catch(_){}
 }
+var navGuardArmed=false;
+function navArmGuard(){
+  /* Tek koruma kaydi: geri ilk basista popstate ile navBack()'i tetikler.
+     Guard, sayfa icindeyken (navStack doluyken) ASLA yeniden basilmaz; boylece
+     ilk geri basisi yutulmaz. Yalnizca home'da ve stack bosken geri basilirsa
+     uygulamaya donen tek bir koruma kurulmasi icin burada degerlendirilir. */
+  if(navGuardArmed) return;
+  try{ history.pushState({yaGuard:true},'','#'+activeTab); navGuardArmed=true; }catch(_){}
+}
 window.addEventListener('popstate',function(e){
   if(navRestoring) return;
-  if(navStack.length){ navBack(); }
+  navGuardArmed=false; /* basilan kayit tukendi; gerekirse popstate icinde navBack sonrasi yeniden kurulacak */
+  if(activeTab==='social'&&socConvPeer){ navBack(); }
+  else if(navStack.length){ navBack(); }
+  else if(activeTab!=='home'){
+    navBack();
+  } else {
+    navArmGuard(); /* home + bos gecmis: siteden cikma, koruma kaydi kur */
+  }
 });
+
+
+
+/* ===== Odak Kronometresi (4.0) — tek aktif sayac, kalici, arka plan dahil dogru ===== */
+let focusState=null, focusTickInt=null, focusPersistTimer=null, focusSyncing=false;
+const FOCUS_LS='yks_focus_v2_';
+function focusKey(){return FOCUS_LS+(socUid()||'anon')}
+function focusLoad(){
+  try{const raw=localStorage.getItem(focusKey()); focusState=raw?JSON.parse(raw):null;}catch(_){focusState=null}
+  if(!focusState||typeof focusState!=='object') focusState={running:false,accumMs:0,startedAt:0,subject:'',topicId:'',sessionId:null,sessionStartedAt:0};
+  focusState._nowMono=Date.now();
+}
+function focusElapsedMs(nowTs){
+  const s=focusState; if(!s) return 0;
+  const now=typeof nowTs==='number'?nowTs:Date.now();
+  let ms=s.accumMs||0;
+  if(s.running&&s.startedAt) ms+=Math.max(0,now-s.startedAt);
+  return ms;
+}
+function focusFmt(ms){
+  ms=Math.max(0,Math.floor((ms||0)/1000));
+  const h=Math.floor(ms/3600),m=Math.floor((ms%3600)/60),s=ms%60;
+  const p=n=>String(n).padStart(2,'0');
+  return h>0?`${h}:${p(m)}:${p(s)}`:`${p(m)}:${p(s)}`;
+}
+function focusPersist(){
+  try{const s=Object.assign({},focusState);delete s._nowMono;localStorage.setItem(focusKey(),JSON.stringify(s));}catch(_){}
+  focusPersistSoon();
+}
+function focusPersistSoon(){ if(focusPersistTimer) return; focusPersistTimer=setTimeout(()=>{focusPersistTimer=null;focusSync();},4000); }
+async function focusSync(){
+  if(focusSyncing||!socUid()||!focusState||!focusState.sessionId) return;
+  focusSyncing=true;
+  try{ await sbClient.from('study_sessions').update({duration_seconds:Math.round(focusElapsedMs()/1000)}).eq('id',focusState.sessionId).eq('user_id',socUid()); }catch(_){}
+  focusSyncing=false;
+}
+function focusRenderTick(){
+  const el=$('focus-clock'); if(el) el.textContent=focusFmt(focusElapsedMs());
+  const st=$('focus-state-line'); if(st&&focusState) st.textContent=focusState.running?'Çalışıyor':'Duraklatıldı';
+}
+function focusStartTick(){ if(focusTickInt) return; focusTickInt=setInterval(focusRenderTick,250); focusRenderTick(); }
+function focusStopTick(){ if(focusTickInt){clearInterval(focusTickInt);focusTickInt=null;} }
+async function focusStart(){
+  focusLoad();
+  if(focusState.running) return toast('Kronometre zaten çalışıyor. Aynı anda tek kronometre çalışabilir.');
+  const subj=(($('focus-subject')||{}).value||focusState.subject||'').trim().slice(0,80);
+  focusState.subject=subj;
+  focusState.running=true; focusState.startedAt=Date.now(); focusState._nowMono=Date.now();
+  if(!focusState.sessionId){ focusState.sessionStartedAt=focusState.startedAt; focusState.accumMs=0;
+    try{ const {data}=await sbClient.from('study_sessions').insert({user_id:socUid(),subject:subj||null,started_at:new Date(focusState.sessionStartedAt).toISOString(),duration_seconds:0}).select('id').single(); if(data&&data.id) focusState.sessionId=data.id; }catch(_){}
+  }
+  focusPersist(); focusStartTick(); roomHeartbeat();
+  if(activeTab==='timer'||activeTab==='soon') renderApp();
+}
+function focusPause(){
+  focusLoad();
+  if(!focusState.running) return;
+  focusState.accumMs=focusElapsedMs(); focusState.running=false; focusState.startedAt=0;
+  focusPersist(); focusStopTick(); focusSync(); roomHeartbeat();
+  if(activeTab==='timer'||activeTab==='soon') renderApp();
+}
+async function focusFinish(){
+  focusLoad();
+  focusState.accumMs=focusElapsedMs(); focusState.running=false; focusState.startedAt=0;
+  const sec=Math.round(focusState.accumMs/1000);
+  if(sec>0) focusRecordHistory();
+  if(focusState.sessionId&&sec>0){
+    try{ await sbClient.from('study_sessions').update({ended_at:new Date().toISOString(),duration_seconds:sec}).eq('id',focusState.sessionId).eq('user_id',socUid()); }catch(_){}
+  }
+  if(roomCurrent&&sec>0){ try{ const m=roomMembers[socUid()]; const tot=((m&&m.total_focus_seconds)||0)+sec; await sbClient.from('study_room_members').update({total_focus_seconds:tot,studying:false,last_heartbeat:new Date().toISOString()}).eq('room_id',roomCurrent).eq('user_id',socUid()); if(m) m.total_focus_seconds=tot; }catch(_){} }
+  focusHistCache=null; focusHistAt=0;
+  focusState={running:false,accumMs:0,startedAt:0,subject:focusState.subject||'',topicId:'',sessionId:null,sessionStartedAt:0};
+  focusPersist(); focusStopTick(); roomHeartbeat();
+  toast('Çalışma kaydedildi: '+focusFmt(sec*1000));
+  if(activeTab==='timer'||activeTab==='soon') renderApp();
+}
+function focusReset(){
+  if(!confirm('Kronometre sıfırlansın mı? Kaydedilmemiş süre silinir.')) return;
+  focusState={running:false,accumMs:0,startedAt:0,subject:'',topicId:'',sessionId:null,sessionStartedAt:0};
+  focusPersist(); focusStopTick();
+  if(activeTab==='timer'||activeTab==='soon') renderApp();
+}
+function focusTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function focusHistoryKey(){return 'yks_focus_hist_v1_'+(socUid()||'anon')}
+function focusReadHistory(){try{const a=JSON.parse(localStorage.getItem(focusHistoryKey())||'{}');return a&&typeof a==='object'?a:{}}catch(_){return {}}}
+function focusTodayMs(){ const h=focusReadHistory(); const t=focusTodayStr(); return (h[t]||0)*1000; }
+function focusRecordHistory(){
+  /* Tamamlanan sureyi gunluk toplamlara ekle (yerel; bulut study_sessions tablosunda) */
+  try{const h=focusReadHistory(); const t=focusTodayStr(); h[t]=(h[t]||0)+Math.round((focusState?focusElapsedMs():0)/1000); localStorage.setItem(focusHistoryKey(),JSON.stringify(h));}catch(_){}
+}
+let focusHistCache=null, focusHistAt=0;
+async function focusLoadHistory(){
+  const now=Date.now(); if(focusHistCache&&now-focusHistAt<30000) return focusHistCache;
+  let rows=[];
+  try{ const {data}=await sbClient.from('study_sessions').select('*').eq('user_id',socUid()).order('started_at',{ascending:false}).limit(100); rows=Array.isArray(data)?data:[]; }catch(_){}
+  focusHistCache=rows; focusHistAt=now; return rows;
+}
+function focusDayTotalMs(rows,dayStr){
+  let ms=focusTodayMs();
+  (rows||[]).forEach(r=>{ if(r.started_at&&r.started_at.slice(0,10)===dayStr) ms+=(r.duration_seconds||0)*1000; });
+  return ms;
+}
+function openTimerTab(){ activeTab='timer'; focusLoad(); if(focusState.running) focusStartTick(); renderApp(); focusLoadHistory().then(()=>{ if(activeTab==='timer') renderApp(); }); }
+function renderTimerPage(){
+  focusLoad();
+  const subjOptions=['','Matematik','Türkçe','Fen Bilimleri','Sosyal Bilimler','Edebiyat','Fizik','Kimya','Biyoloji','Tarih','Coğrafya','Felsefe','Din Kültürü','İngilizce'];
+  const rows=focusHistCache||[];
+  const hist=rows.slice(0,10).map(r=>`<div class="soc-notif"><span>${esc(r.subject||'Genel çalışma')}<small style="display:block">${esc((r.started_at||'').slice(0,16).replace('T',' '))}</small></span><b>${focusFmt((r.duration_seconds||0)*1000)}</b></div>`).join('');
+  return `<div class="hm"><div class="league-top"><div class="league-icon-big">${ICN.clock?ICN.clock.replace('<svg','<svg style="width:30px;height:30px;color:#fff"'):''}</div><div class="league-title-main">ODAK KRONOMETRESİ</div><div class="league-sub-main">Çalışma süren sayfa değiştirsen de kaybolmaz</div></div>
+  <div class="hm-card ya2-card focus-card">
+    <div class="focus-clock" id="focus-clock">${focusFmt(focusElapsedMs())}</div>
+    <div class="focus-state-line" id="focus-state-line">${focusState.running?'Çalışıyor':'Duraklatıldı'}</div>
+    <div class="soc-search-row" style="margin:12px 0"><input class="hm-in" id="focus-subject" placeholder="Ders / konu (örn: Matematik - Üslü Sayılar)" maxlength="80" value="${esc(focusState.subject||'')}"></div>
+    <div class="hm-btns">${focusState.running?`<button class="hm-btn fill" onclick="focusPause()">Duraklat</button>`:`<button class="hm-btn fill" onclick="focusStart()">Başlat / Devam Et</button>`}<button class="hm-btn" onclick="focusFinish()">Bitir &amp; Kaydet</button><button class="hm-btn" onclick="focusReset()">Sıfırla</button></div>
+    <div class="hm-note" style="margin-top:10px">Bugün toplam (yerel kayıt + bulut): <b style="color:var(--gold)">${focusFmt(focusDayTotalMs(rows,focusTodayStr()))}</b> · Aynı anda tek kronometre çalışır.</div>
+  </div>
+  <div class="hm-card ya2-card"><div class="hm-h">Çalışma Geçmişim <span>study_sessions</span></div>${rows.length?hist:'<div class="hm-empty">Henüz kayıtlı çalışma oturumu yok. Kronometreyi başlatıp bitirdiğinde burada görünecek. (study_sessions tablosu uygulanmadıysa bu liste boş kalır.)</div>'}</div></div>`;
+}
+
+/* ===== Bildirimler 4.0 ===== */
+let npPrefs={dm:true,friend_request:true,friend_accepted:true,follow:true,room_invite:true,task_reminder:true,study_reminder:true,goal:true};
+async function npLoadPrefs(){
+  try{ const {data}=await sbClient.from('notification_prefs').select('*').eq('user_id',socUid()).maybeSingle(); if(data) npPrefs=Object.assign({},npPrefs,data); }catch(_){}
+}
+async function npSavePrefs(patch){
+  npPrefs=Object.assign({},npPrefs,patch);
+  try{ const {error}=await sbClient.from('notification_prefs').upsert({user_id:socUid(),...patch,updated_at:new Date().toISOString()});
+    if(error){ console.warn('[YKS4] prefs',error); toast('Tercih kaydedilemedi: '+error.message); return; }
+    toast('Bildirim tercihi kaydedildi.'); }catch(e){ toast('Tercih kaydedilemedi: '+(e&&e.message||e)); }
+}
+let npChannel=null;
+async function npNotify(uid,type,payload,dedupe){ if(!uid||uid===socUid()) return; try{ const {error}=await sbClient.rpc('notify_user',{p_user:uid,p_type:type,p_payload:payload||{},p_dedupe:dedupe||null}); if(error) console.warn('[YKS4.1] notify',error.message); }catch(e){ console.warn('[YKS4.1] notify',e); } }
+function npSubscribe(){
+  if(npChannel||!socUid()) return;
+  try{ npChannel=sbClient.channel('notif_'+socUid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${socUid()}`},(p)=>{
+    const n=p&&p.new; if(!n) return;
+    socNotifCount++; socNotifs.unshift(n);
+    if(activeTab==='social'){ if(socTab==='notifications') renderApp(); else renderApp(); }
+  }).subscribe(); }catch(e){ console.warn('[YKS4] notif channel',e); }
+}
+async function npMarkOne(id){
+  try{ await sbClient.from('notifications').update({is_read:true}).eq('id',id).eq('user_id',socUid()); }catch(_){}
+  socNotifs.forEach(n=>{if(n.id===id)n.is_read=true}); socNotifCount=Math.max(0,socNotifCount-1); renderApp();
+}
+function npOpen(n){
+  const p=n.payload||{};
+  npMarkOne(n.id);
+  if(n.type==='dm'&&p.from_user) return socOpenChat(p.from_user);
+  if(n.type==='dm_request'){ activeTab='social'; socTab='chats'; socConvPeer=null; renderApp(); socLoadMsgRequests(); return; }
+  if(n.type==='dm_request_accepted'&&p.from_user) return socOpenChat(p.from_user);
+  if(n.type==='friend_request'||n.type==='friend_accepted') return openSocialTab('requests');
+  if(n.type==='follow'&&p.from_user) return socOpenProfile(p.from_user);
+  if(n.type==='room_invite'&&p.room_id) return roomJoin(p.room_id,true);
+  if(n.type==='task_reminder'||n.type==='study_reminder'||n.type==='goal') return openCalendarTab('day');
+  if(n.type==='clan_invite') { activeTab='clan'; renderApp(); return; }
+  if(n.type==='tournament') { activeTab='duels'; duelView='tournaments'; renderApp(); return; }
+}
+/* Yerel hatirlatmalar: gercek veriden (takvim gorevleri) — sahte bildirim uretilmez */
+let npLocalDone={};
+function npCheckLocalReminders(){
+  try{
+    if(typeof calTasks==='undefined'||!npPrefs.task_reminder) return;
+    calEnsureLoaded();
+    const today=calTodayStr();
+    (calTasks||[]).filter(t=>t.status!=='done'&&t.date&&t.date<=today).slice(0,5).forEach(t=>{
+      const key='task_'+t.id+'_'+today;
+      if(npLocalDone[key]) return; npLocalDone[key]=true;
+      socNotifs.unshift({id:'local_'+key,type:'task_reminder',payload:{text:'Görev hatırlatması: '+t.title},is_read:false,created_at:new Date().toISOString(),local:true});
+      socNotifCount++;
+    });
+    if((calTasks||[]).some(t=>t.status!=='done'&&t.date&&t.date<=today)&&activeTab==='social'&&socTab==='notifications') renderApp();
+  }catch(_){}
+}
+
+/* ===== Takip sistemi 4.0 ===== */
+let folFollowing={}, folCounts={}, folLoadPromise=null;
+async function folLoadMine(){
+  if(!socUid()) return;
+  if(folLoadPromise) return folLoadPromise;
+  folLoadPromise=(async()=>{ try{ const {data}=await sbClient.from('follows').select('followee_id').eq('follower_id',socUid()).limit(500); folFollowing={}; (data||[]).forEach(r=>folFollowing[r.followee_id]=true); folReverse={}; }catch(_){} })().finally(()=>{folLoadPromise=null});
+  return folLoadPromise;
+}
+let folReverse={}, folReversePromise=null;
+async function folLoadReverse(){
+  if(!socUid()) return;
+  if(folReversePromise) return folReversePromise;
+  folReversePromise=(async()=>{ try{ const {data}=await sbClient.from('follows').select('follower_id').eq('followee_id',socUid()).limit(500); folReverse={}; (data||[]).forEach(r=>folReverse[r.follower_id]=true); }catch(_){} })().finally(()=>{folReversePromise=null});
+  return folReversePromise;
+}
+function folIAmFollowing(uid){ return !!folFollowing[uid]; }
+function folTheyFollowMe(uid){ return !!folReverse[uid]; }
+async function folEnsure(uid){ await folLoadMine(); await folLoadReverse(); }
+function socDmMode(uid){
+  /* 'dm' | 'request' | 'request_pending' | 'request_rejected' | 'blocked' | 'none' | 'unknown' */
+  if(!uid||uid===socUid()) return 'unknown';
+  if(socBlocks.includes(uid)) return 'blocked';
+  const req=socMsgReqs.find(r=>r.sender_id===socUid()&&r.receiver_id===uid)||socMsgReqs.find(r=>r.sender_id===uid&&r.receiver_id===socUid());
+  if(req&&req.status==='accepted') return 'dm';
+  const iF=folIAmFollowing(uid), tF=folTheyFollowMe(uid);
+  if(iF&&tF) return 'dm';
+  if(iF&&!tF){
+    if(req&&req.sender_id===socUid()){ if(req.status==='pending') return 'request_pending'; if(req.status==='rejected') return 'request_rejected'; }
+    if(req&&req.sender_id===uid&&req.status==='pending') return 'dm';
+    return 'request';
+  }
+  return 'none';
+}
+async function socRefreshDmMode(uid){
+  await folEnsure(uid);
+  if(socDmMode(uid)==='none'&&!folIAmFollowing(uid)){
+    try{ const {data}=await sbClient.from('message_requests').select('*').or(`and(sender_id.eq.${socUid()},receiver_id.eq.${uid}),and(sender_id.eq.${uid},receiver_id.eq.${socUid()})`).limit(10);
+      if(data) data.forEach(r=>{ if(!socMsgReqs.some(x=>x.id===r.id)) socMsgReqs.push(r); });
+    }catch(_){}
+  }
+}
+async function folCountsFor(uid){
+  if(folCounts[uid]) return folCounts[uid];
+  let followers=0,following=0;
+  try{ const a=await sbClient.from('follows').select('*',{count:'exact',head:true}).eq('followee_id',uid); followers=a.count||0; }catch(_){}
+  try{ const b=await sbClient.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',uid); following=b.count||0; }catch(_){}
+  folCounts[uid]={followers,following}; return folCounts[uid];
+}
+function folPaintCounts(uid,c){
+  if(!uid||!c) return;
+  const f1=document.getElementById('folprof-followers'), f2=document.getElementById('folprof-following');
+  if(socUid()===uid){ if(f1) f1.textContent=c.followers; if(f2) f2.textContent=c.following; }
+  const el=document.getElementById('folc-'+uid);
+  if(el) el.innerHTML=`<button class="soc-btn ghost" onclick="folOpenList('${uid}','followers')">${c.followers} Takipçi</button> <button class="soc-btn ghost" onclick="folOpenList('${uid}','following')">${c.following} Takip Edilen</button>`;
+}
+function folLoadOwnCounts(force){
+  const uid=socUid(); if(!uid) return;
+  if(force) delete folCounts[uid];
+  folCountsFor(uid).then(c=>folPaintCounts(uid,c)).catch(()=>{});
+}
+async function folToggle(uid){
+  if(!uid||uid===socUid()) return toast('Kendi profilini takip edemezsin.');
+  const on=!!folFollowing[uid];
+  try{
+    if(on){ const {error}=await sbClient.from('follows').delete().eq('follower_id',socUid()).eq('followee_id',uid); if(error) throw error; folFollowing[uid]=false; delete folCounts[uid]; toast('Takip bırakıldı.'); }
+    else { const {error}=await sbClient.from('follows').insert({follower_id:socUid(),followee_id:uid}); if(error&&error.code!=='23505') throw error; else if(error&&error.code==='23505'){ /* zaten takip ediliyor */ } folFollowing[uid]=true; delete folCounts[uid];
+      try{ await sbClient.rpc('notify_user',{p_user:uid,p_type:'follow',p_payload:{from_user:socUid(),from_name:(currentProfile&&currentProfile.display_name)||''},p_dedupe:'follow_'+socUid()+'_'+uid}); }catch(_){}
+      toast('Takip edildi.'); }
+    delete folCounts[socUid()]; folReverse={};
+    folLoadOwnCounts(true);
+    folCountsFor(uid).then(c=>folPaintCounts(uid,c)).catch(()=>{});
+    document.querySelectorAll('button').forEach(b=>{ try{ if(b.getAttribute('onclick')===("folToggle('"+uid+"')")){ b.textContent=on?'Takip Et':'Takip Ediliyor'; b.classList.toggle('ghost',!on);} }catch(_){} });
+    if(activeTab==='social'||activeTab==='profile') renderApp();
+  }catch(e){ toast('Takip işlemi yapılamadı: '+(e&&e.message||e)+' (follows tablosu uygulanmadıysa migration gerekli)'); }
+}
+function folBtnHtml(uid,cls){
+  if(!uid||uid===socUid()) return '';
+  var on=!!folFollowing[uid];
+  return `<button class="${cls||'soc-btn'} ${on?'ghost':''}" onclick="folToggle('${uid}')">${on?'Takip Ediliyor':'Takip Et'}</button>`;
+}
+async function folOpenList(uid,kind){
+  let rows=[];
+  try{
+    if(kind==='followers'){ const {data}=await sbClient.from('follows').select('follower_id').eq('followee_id',uid).limit(100); rows=(data||[]).map(r=>r.follower_id); }
+    else { const {data}=await sbClient.from('follows').select('followee_id').eq('follower_id',uid).limit(100); rows=(data||[]).map(r=>r.followee_id); }
+  }catch(e){ return toast('Liste yüklenemedi: '+(e&&e.message||e)); }
+  await socLoadProfiles(rows); await folLoadMine();
+  openModal(`<h3 style="color:#fff;margin-bottom:10px">${kind==='followers'?'Takipçiler':'Takip Edilenler'}</h3>${rows.length?rows.map(id=>{const p=socProfiles[id];return p?socUserRow(p,folBtnHtml(id,'soc-btn ghost')):''}).join(''):'<div class="hm-empty">Liste boş.</div>'}<button class="btn-primary" style="background:#333;margin-top:12px" onclick="closeModal()">Kapat</button>`);
+}
+
+/* ===== Calisma Odalari 4.0 (gercek tablolar; yoksa acik hata) ===== */
+let roomList=[], roomMembers={}, roomCurrent=null, roomTab='list', roomErr='', roomHeartbeatInt=null;
+function roomHeartbeatStart(){ if(roomHeartbeatInt) return; roomHeartbeatInt=setInterval(roomHeartbeat,30000); roomHeartbeat(); }
+function roomHeartbeatStop(){ if(roomHeartbeatInt){clearInterval(roomHeartbeatInt);roomHeartbeatInt=null;} }
+async function roomLoadList(){
+  try{ const {data,error}=await sbClient.from('study_rooms').select('*').order('created_at',{ascending:false}).limit(50);
+    if(error){ roomErr='study_rooms tablosu yok/erişilemiyor: '+error.message+' (supabase/migrations/20261212_focus_social.sql uygulanmalı)'; roomList=[]; }
+    else { roomList=Array.isArray(data)?data:[]; roomErr=''; }
+  }catch(e){ roomErr='Oda listesi yüklenemedi: '+(e&&e.message||e); roomList=[]; }
+  if(activeTab==='rooms') renderApp();
+}
+function openRoomsTab(roomId){
+  activeTab='rooms'; roomTab=roomId?'room':'list';
+  if(roomId) roomOpen(roomId); else { renderApp(); roomLoadList(); }
+}
+function roomErrText(e){
+  const m=(e&&e.message)||String(e||'bilinmeyen hata');
+  if(/invite_required/.test(m)) return 'Bu oda davetli: önce oda sahibinden davet almalısın.';
+  if(/room_not_found/.test(m)) return 'Oda bulunamadı (belki sahibi kapattı).';
+  if(/new row violates row-level security|permission denied|42501/i.test(m)) return 'Yetkin yok. Oturumun açık olduğundan emin ol; sorun sürerse migration (20261212_rooms_dm.sql) uygulanmış mı kontrol et.';
+  if(/unique|duplicate key/i.test(m)) return 'Bu işlem zaten yapılmış görünüyor.';
+  if(/room_full/.test(m)) return 'Bu sınıf dolu (12/12).';
+  if(/wrong_password/.test(m)) return 'Şifre yanlış.';
+  if(/seat_taken/.test(m)) return 'Bu sıra dolu.';
+  if(/not_member/.test(m)) return 'Bu sınıfa üye değilsin.';
+  if(/network|fetch|Failed to fetch/i.test(m)) return 'Bağlantı sorunu: internetini kontrol edip tekrar dene.';
+  return m;
+}
+async function roomCreate(){
+  const name=(($('room-name')||{}).value||'').trim(), desc=(($('room-desc')||{}).value||'').trim().slice(0,300);
+  const lesson=(($('room-lesson')||{}).value||'Diğer'), topic=(($('room-topic')||{}).value||'').trim().slice(0,80), goal=(($('room-goal')||{}).value||'').trim().slice(0,120);
+  const pubEl=$('room-public'); const pub=pubEl?!!pubEl.checked:true;
+  const pwd=pub?null:((($('room-password')||{}).value||'').trim()||null);
+  if(!pub&&pwd&&pwd.length<4) return toast('Özel sınıf şifresi en az 4 karakter olmalı (ya da boş bırak).');
+  if(name.length<2) return toast('Oda adı en az 2 karakter olmalı.');
+  if(!socUid()) return toast('Oda oluşturmak için giriş yapmalısın.');
+  const btn=document.querySelector('[onclick^="roomCreate"]'); if(btn) btn.disabled=true;
+  try{
+    /* Tercih edilen yol: create_study_room RPC (oda + sahibi atomik ekler, hata yoksa sessiz gecme yok) */
+    let roomId=null, rpcErr=null, vdata=null;
+    try{ const r=await sbClient.rpc('create_virtual_room',{p_name:name,p_description:desc||null,p_lesson:lesson,p_topic:topic||null,p_goal:goal||null,p_public:pub,p_password:pwd}); vdata=(r&&r.data)||null; roomId=(vdata&&vdata.id)||null; rpcErr=(r&&r.error)||null; }catch(e){ rpcErr=e; }
+    if(!roomId){ try{ const r=await sbClient.rpc('create_study_room',{p_name:name,p_description:desc||null,p_subject:[lesson,topic].filter(Boolean).join(' · ')||null,p_public:pub}); roomId=(r&&r.data)||null; rpcErr=(r&&r.error)||rpcErr; }catch(e){} }
+    if(!roomId){
+      /* Fallback (RPC yoksa): dogrudan insert + uyelik hatasini GORUNTULE */
+      const ins=await sbClient.from('study_rooms').insert({owner_id:socUid(),name,description:desc||null,subject:[lesson,topic].filter(Boolean).join(' · ')||null,topic:topic||null,goal:goal||null,is_public:pub}).select('id,name,description,subject,is_public,owner_id,created_at').single();
+      if(ins.error) return toast('Oda oluşturulamadı: '+roomErrText(ins.error||rpcErr));
+      roomId=ins.data.id;
+      const mem=await sbClient.from('study_room_members').insert({room_id:roomId,user_id:socUid(),role:'owner',studying:false,last_heartbeat:new Date().toISOString()});
+      if(mem.error&&mem.error.code!=='23505') return toast('Oda oluştu ama sahiplik kaydı yapılamadı: '+roomErrText(mem.error)+' (Oda listede; tekrar girmeyi dene.)');
+    }
+    /* Oda listesine aninda yansit + heartbeat baslat */
+    if(!roomList.some(r=>r.id===roomId)) roomList.unshift({id:roomId,name,description:desc||null,subject:lesson,topic:topic||null,goal:goal||null,is_public:pub,owner_id:socUid(),invite_code:(vdata&&vdata.invite_code)||null,created_at:new Date().toISOString()});
+    closeModal(); roomHeartbeatStart();
+    toast(pub?'Sınıf oluşturuldu (herkese açık).':'Sınıf oluşturuldu (özel).'+((vdata&&vdata.invite_code)?' Kodun: '+vdata.invite_code:''));
+    roomOpen(roomId);
+  }catch(e){ toast('Oda oluşturulamadı: '+roomErrText(e)); }
+  finally{ if(btn) btn.disabled=false; }
+}
+async function roomOpen(id){
+  roomCurrent=id; roomTab='room';
+  if(!roomList.some(r=>r.id===id)){ try{ const {data}=await sbClient.from('study_rooms').select('*').eq('id',id).maybeSingle(); if(data&&!roomList.some(r=>r.id===data.id)) roomList.unshift(data); }catch(_){} }
+  renderApp();
+  try{ const {data}=await sbClient.from('study_room_members').select('*').eq('room_id',id).limit(200);
+    roomMembers={}; (data||[]).forEach(m=>roomMembers[m.user_id]=m);
+    const iAm=roomMembers[socUid()];
+    if(!iAm){
+      const _room=roomList.find(r=>r.id===id)||{};
+      if(_room.owner_id===socUid()||_room.is_public) await roomEnsureMember();
+    }
+    await socLoadProfiles(Object.keys(roomMembers));
+    if(roomMembers[socUid()]){ roomHeartbeatStart(); roomFocusLoad(); roomAutoSeat(); roomWatchMsgs(); roomLoadMsgs(); } else { roomWatchMsgs(); roomLoadMsgs(); }
+    renderApp();
+  }catch(e){ toast('Oda üyeleri yüklenemedi: '+(e&&e.message||e)); }
+}
+function openRoomTab(id){ openRoomsTab(id); }
+async function roomJoin(id,invited,opts){
+  opts=opts||{};
+  let room=roomList.find(r=>r.id===id);
+  if(!room){ try{ const {data}=await sbClient.from('study_rooms').select('*').eq('id',id).maybeSingle(); room=data||null; if(room&&!roomList.some(r=>r.id===room.id)) roomList.unshift(room); }catch(_){} }
+  if(!room) return toast('Oda bulunamadı.');
+  if(!room.is_public&&room.owner_id!==socUid()&&!invited) return toast('Bu oda davetli. Oda sahibinin davet bildirimine tıklayarak katılabilirsiniz.');
+  try{
+    let joined=false, joinErr=null;
+    try{ const r=await sbClient.rpc('join_virtual_room',{p_room:id,p_password:(opts&&opts.password)||null}); joinErr=(r&&r.error)||null; joined=!joinErr; }catch(e){ joinErr=e; }
+    if(!joined&&!(joinErr&&/room_full|wrong_password|invite_required/.test((joinErr.message||'')))){ try{ const r2=await sbClient.rpc('join_study_room',{p_room:id}); joinErr=(r2&&r2.error)||joinErr; joined=!(r2&&r2.error); }catch(e){} }
+    if(!joined){
+      const fb=await sbClient.from('study_room_members').insert({room_id:id,user_id:socUid(),role:'member',studying:!!(focusState&&focusState.running),current_subject:(focusState&&focusState.subject)||null,last_heartbeat:new Date().toISOString()});
+      if(fb.error&&fb.error.code!=='23505') return toast('Odaya katılınamadı: '+roomErrText(fb.error||joinErr));
+    }
+    toast('Odaya katıldın.'); roomHeartbeatStart(); roomOpen(id);
+  }catch(e){ toast('Odaya katılınamadı: '+(e&&e.message||e)); }
+}
+async function roomLeave(id){
+  await roomFocusFinishAndLeave();
+  roomHeartbeatStop(); roomFocusStopTick(); roomFocusState={running:false,accumMs:0,startedAt:0,loaded:false};
+  try{
+    const r=await sbClient.rpc('leave_study_room',{p_room:id});
+    if(r&&r.error) throw r.error;
+  }catch(e){
+    try{ const d=await sbClient.from('study_room_members').delete().eq('room_id',id).eq('user_id',socUid());
+      if(d.error) return toast('Odadan ayrılınamadı: '+roomErrText(d.error));
+    }catch(_){ return toast('Odadan ayrılınamadı: '+roomErrText(e)); }
+  }
+  toast('Odadan ayrıldın.');
+  roomCurrent=null; roomTab='list'; renderApp(); roomLoadList();
+}
+async function roomKick(roomId,uid){
+  const room=roomList.find(r=>r.id===roomId)||{}; if(room.owner_id!==socUid()) return toast('Yalnızca oda sahibi üye çıkarabilir.');
+  if(uid===socUid()) return toast('Kendi hesabını buradan çıkaramazsın; ayrılmayı kullan.');
+  try{ const {error}=await sbClient.from('study_room_members').delete().eq('room_id',roomId).eq('user_id',uid); if(error) throw error; delete roomMembers[uid]; toast('Üye çıkarıldı.'); renderApp(); }catch(e){ toast('Üye çıkarılamadı: '+(e&&e.message||e)); }
+}
+async function roomInvite(roomId,uid){
+  try{ await sbClient.rpc('notify_user',{p_user:uid,p_type:'room_invite',p_payload:{from_user:socUid(),from_name:(currentProfile&&currentProfile.display_name)||'',room_id:roomId},p_dedupe:'roominvite_'+roomId+'_'+uid+'_'+Date.now()}); toast('Davet bildirimi gönderildi.'); }catch(e){ toast('Davet gönderilemedi: '+(e&&e.message||e)); }
+}
+function roomHeartbeat(){
+  if(!roomCurrent||!socUid()) return;
+  const now=new Date().toISOString();
+  sbClient.from('study_room_members').update({last_heartbeat:now,studying:!!(focusState&&focusState.running),current_subject:(focusState&&focusState.subject)||null}).eq('room_id',roomCurrent).eq('user_id',socUid()).then(()=>{}).catch(()=>{});
+}
+/* Realtime: oda uyelik/durum degisimi */
+let roomChan=null;
+function roomSubscribe(){
+  if(roomChan||!socUid()) return;
+  try{ roomChan=sbClient.channel('rooms_'+socUid())
+    .on('postgres_changes',{event:'*',schema:'public',table:'study_room_members'},(p)=>{
+      const row=(p&&(p.new&&Object.keys(p.new).length?p.new:p.old))||{}; if(row&&row.room_id===roomCurrent){ if(p.eventType==='DELETE'){ if(row.user_id) delete roomMembers[row.user_id]; } else if(row.user_id) roomMembers[row.user_id]=row; if(activeTab==='rooms') renderApp(); }
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'study_rooms'},(p)=>{
+      const row=p&&p.new; if(!row||row.id!==roomCurrent) return;
+      const room=roomList.find(r=>r.id===roomCurrent); if(room) Object.assign(room,row);
+      roomFocusTickUI();
+      if(activeTab==='rooms') renderApp();
+    })
+    .subscribe(); }catch(e){ console.warn('[YKS4] room channel',e); }
+}
+function renderRoomsPage(){
+  roomSubscribe();
+  if(roomTab==='room'&&roomCurrent){
+    if(!roomFocusLoaded()) roomFocusLoad();
+    roomFocusStartTick(); roomAttendanceTickStart();
+    return renderClassroomPage();
+  }
+  return renderRoomsListPage();
+}
+
+/* ===== Sanal Sinif 4.3 (koltuk, oda kodu, tahta, oda kronometresi, sohbet) ===== */
+const ROOM_LESSONS=['TYT Matematik','TYT Türkçe','TYT Fizik','TYT Kimya','TYT Biyoloji','AYT Matematik','AYT Fizik','AYT Kimya','AYT Biyoloji','AYT Edebiyat','TYT Fen','AYT Sözel','Diğer'];
+let roomMsgs=[], roomMsgChan=null, roomChatOpen=false, roomLessonFilter='', roomSearchQuery='', roomCounts={}, roomFocusTimerInt=null, roomFocusState={running:false,accumMs:0,startedAt:0,loaded:false};
+const ROOM_FOCUS_LS='yks_room_focus_v1_';
+function roomFocusLoaded(){ return roomFocusState.loaded; }
+function roomFocusKey(){ return ROOM_FOCUS_LS+(socUid()||'anon')+'_'+(roomCurrent||'x'); }
+function roomFocusLoad(){
+  try{ const raw=JSON.parse(localStorage.getItem(roomFocusKey())||'null'); if(raw) roomFocusState=Object.assign({running:false,accumMs:0,startedAt:0},raw); }catch(_){}
+  roomFocusState.loaded=true;
+}
+function roomFocusElapsedMs(){ const s=roomFocusState; let ms=s.accumMs||0; if(s.running&&s.startedAt) ms+=Math.max(0,Date.now()-s.startedAt); return ms; }
+function roomFocusPersist(){ try{ localStorage.setItem(roomFocusKey(),JSON.stringify({running:roomFocusState.running,accumMs:roomFocusState.accumMs,startedAt:roomFocusState.startedAt})); }catch(_){} }
+function roomFocusTickUI(){
+  const el=$('room-personal-clock'); if(el) el.textContent=focusFmt(roomFocusElapsedMs());
+  const st=$('room-personal-state'); if(st) st.textContent=roomFocusState.running?'Çalışıyor':'Duraklatıldı';
+  const rb=$('room-board-timer'), rt=$('room-board-count'), rb2=$('room-board-timer2'), rbs=$('room-board-state');
+  const room=roomList.find(r=>r.id===roomCurrent)||{};
+  if(rb||rb2){ const base=(room.timer_accum_seconds||0)*1000; const extra=(room.timer_running&&room.timer_started_at)?Math.max(0,Date.now()-new Date(room.timer_started_at).getTime()):0; const txt=focusFmt(base+extra); if(rb) rb.textContent=txt; if(rb2) rb2.textContent=txt; }
+  if(rt){ const n=Object.values(roomMembers).filter(m=>m.studying).length; rt.textContent=n+' kişi'; } if(rbs){ rbs.textContent=room.timer_running?'● Çalışıyor':'○ Bekliyor'; }
+}
+function roomFocusStartTick(){ if(roomFocusTimerInt) return; roomFocusTimerInt=setInterval(roomFocusTickUI,500); roomFocusTickUI(); }
+function roomFocusStopTick(){ if(roomFocusTimerInt){clearInterval(roomFocusTimerInt);roomFocusTimerInt=null;} }
+function roomFocusStart(){ roomFocusLoad(); if(roomFocusState.running) return toast('Kişisel kronometren zaten çalışıyor.'); roomFocusState.running=true; roomFocusState.startedAt=Date.now(); roomFocusPersist(); roomFocusStartTick(); roomHeartbeat(); if(activeTab==='rooms') renderApp(); }
+function roomFocusPause(){ roomFocusLoad(); if(!roomFocusState.running) return; roomFocusState.accumMs=roomFocusElapsedMs(); roomFocusState.running=false; roomFocusState.startedAt=0; roomFocusPersist(); roomFocusStopTick(); roomHeartbeat(); if(activeTab==='rooms') renderApp(); }
+async function roomFocusFinishAndLeave(){
+  roomFocusLoad();
+  const sec=Math.round(roomFocusElapsedMs()/1000);
+  roomFocusState.accumMs=roomFocusElapsedMs(); roomFocusState.running=false; roomFocusState.startedAt=0;
+  roomFocusPersist(); roomFocusStopTick();
+  if(roomCurrent&&sec>0){
+    try{ const r=await sbClient.rpc('room_add_focus',{p_room:roomCurrent,p_seconds:sec}); if(r&&r.error) throw r.error;
+      const m=roomMembers[socUid()]; if(m) m.total_focus_seconds=(m.total_focus_seconds||0)+sec;
+    }catch(e){
+      try{ await sbClient.from('study_room_members').update({total_focus_seconds:((roomMembers[socUid()]&&roomMembers[socUid()].total_focus_seconds)||0)+sec,studying:false,last_heartbeat:new Date().toISOString()}).eq('room_id',roomCurrent).eq('user_id',socUid()); }catch(_){}
+    }
+  }
+  if(sec>0) toast('Bu sınıfta '+focusFmt(sec*1000)+' çalıştın. Süre toplamına eklendi.');
+  return sec;
+}
+async function roomTimerCmd(action){
+  if(!roomCurrent) return;
+  const room=roomList.find(x=>x.id===roomCurrent)||{};
+  if(room.owner_id!==socUid()) return toast('Ortak süreyi yalnızca hoca/sahip başlatabilir.');
+  const cur=roomList.find(x=>x.id===roomCurrent);
+  const applyLocal=(started)=>{
+    if(!cur) return;
+    if(action==='start'){ cur.timer_running=true; cur.timer_started_at=new Date().toISOString(); }
+    else if(action==='pause'){ const extra=cur.timer_started_at?Math.max(0,Math.round((Date.now()-new Date(cur.timer_started_at).getTime())/1000)):0; cur.timer_accum_seconds=(cur.timer_accum_seconds||0)+extra; cur.timer_running=false; cur.timer_started_at=null; }
+    else if(action==='finish'){ const extra=cur.timer_running&&cur.timer_started_at?Math.max(0,Math.round((Date.now()-new Date(cur.timer_started_at).getTime())/1000)):0; const fin=(cur.timer_accum_seconds||0)+extra; cur.timer_accum_seconds=0; cur.timer_running=false; cur.timer_started_at=null; toast('Ortak süre bitirildi: '+focusFmt(fin*1000)); return fin; }
+  };
+  try{ const r=await sbClient.rpc('room_timer_control',{p_room:roomCurrent,p_action:action});
+    if(r&&r.error) throw r.error;
+    if(cur&&r.data){ if('timer_running' in r.data) cur.timer_running=r.data.timer_running; else if('running' in r.data) cur.timer_running=r.data.running;
+      if('timer_started_at' in r.data) cur.timer_started_at=r.data.timer_started_at; else if('started_at' in r.data) cur.timer_started_at=r.data.started_at;
+      if('timer_accum_seconds' in r.data) cur.timer_accum_seconds=r.data.timer_accum_seconds; else if('accum_seconds' in r.data) cur.timer_accum_seconds=r.data.accum_seconds;
+    }
+    if(action==='finish') toast('Ortak süre bitirildi: '+focusFmt(((r.data&&r.data.finished_seconds)||0)*1000));
+    else toast(action==='start'?'Ortak süre başladı — tüm sınıf görüyor.':'Ortak süre duraklatıldı.');
+  }catch(e){
+    const m=(e&&e.message)||'';
+    if(/only_owner/.test(m)){ toast('Ortak süreyi yalnızca hoca/sahip başlatabilir.'); return; }
+    /* RPC yoksa/hataliysa dogrudan sahip guncellemesi (RLS: yalnizca sahip) */
+    try{
+      const c2=roomList.find(x=>x.id===roomCurrent)||{}; const extra=c2.timer_running&&c2.timer_started_at?Math.max(0,Math.round((Date.now()-new Date(c2.timer_started_at).getTime())/1000)):0;
+      let upd=null;
+      if(action==='start') upd={timer_running:true,timer_started_at:new Date().toISOString()};
+      else if(action==='pause') upd={timer_running:false,timer_started_at:null,timer_accum_seconds:(c2.timer_accum_seconds||0)+extra};
+      else if(action==='finish') upd={timer_running:false,timer_started_at:null,timer_accum_seconds:0};
+      if(!upd) return;
+      const {error:uerr}=await sbClient.from('study_rooms').update(upd).eq('id',roomCurrent).eq('owner_id',socUid());
+      if(uerr) throw uerr;
+      Object.assign(c2,upd);
+      toast(action==='start'?'Ortak süre başladı — tüm sınıf görüyor.':(action==='finish'?'Ortak süre bitirildi.':'Ortak süre duraklatıldı.'));
+    }catch(e2){ toast('Ortak süre çalıştırılamadı: '+roomErrText(e2||e)+' (fix2 migration calistirildi mi?)'); return; }
+  }
+  roomFocusTickUI();
+  try{ const {data:fr}=await sbClient.from('study_rooms').select('timer_running,timer_started_at,timer_accum_seconds,announcement,goal').eq('id',roomCurrent).maybeSingle(); if(fr){ const c2=roomList.find(x=>x.id===roomCurrent); if(c2) Object.assign(c2,fr); } }catch(_){}
+  roomFocusTickUI();
+  if(activeTab==='rooms') renderApp();
+}
+async function roomWriteBoard(){
+  const ann=((($('room-board-input')||{}).value||'')).trim().slice(0,500);
+  const goal=((($('room-board-goal-input')||{}).value||'')).trim().slice(0,160);
+  const room=roomList.find(x=>x.id===roomCurrent)||{};
+  if(room.owner_id!==socUid()) return toast('Tahtaya yalnızca hoca/sahip yazabilir.');
+  try{ const r=await sbClient.rpc('update_virtual_room',{p_room:roomCurrent,p_description:null,p_announcement:ann||null,p_goal:goal||null,p_password:null});
+    if(r&&r.error) throw r.error;
+    const cur=roomList.find(x=>x.id===roomCurrent); if(cur){ cur.announcement=ann; cur.goal=goal; }
+    toast('Tahtaya yazıldı — herkes görüyor.'); renderApp();
+  }catch(e){ toast('Tahtaya yazılamadı: '+roomErrText(e)); }
+}
+async function roomLoadMsgs(){
+  if(!roomCurrent) return;
+  try{ const {data,error}=await sbClient.from('study_room_messages').select('*').eq('room_id',roomCurrent).order('created_at',{ascending:true}).limit(100);
+    if(error){ try{ const r2=await sbClient.from('study_room_messages').select('*').eq('room_id',roomCurrent).order('created_at',{ascending:true}).limit(100); if(!r2.error&&Array.isArray(r2.data)){ roomMsgs=r2.data; await socLoadProfiles(roomMsgs.map(m=>m.sender_id)); } }catch(_){} } else if(Array.isArray(data)){ roomMsgs=data; await socLoadProfiles(roomMsgs.map(m=>m.sender_id)); }
+  }catch(_){}
+  if(activeTab==='rooms') renderApp();
+}
+function roomWatchMsgs(){
+  if(roomMsgChan||!socUid()) return;
+  try{ roomMsgChan=sbClient.channel('roommsg_'+socUid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'study_room_messages'},(p)=>{
+    const m=p&&p.new; if(!m||m.room_id!==roomCurrent) return;
+    if(roomMsgs.some(x=>x.id===m.id)) return;
+    roomMsgs.push(m); socLoadProfiles([m.sender_id]);
+    if(activeTab==='rooms'){ const w=$('room-chat-msgs'); if(w){ const d=document.createElement('div'); d.className='rc-msg '+(m.sender_id===socUid()?'me':''); const pr=socProfiles[m.sender_id]; d.innerHTML=`<span class="rc-msg-who">${esc(socName(pr))} · ${socFmtMsgTime(m.created_at)}</span><span>${esc(m.content||'')}</span>`; w.appendChild(d); w.scrollTop=w.scrollHeight; } else renderApp(); }
+  }).subscribe(); }catch(_){}
+}
+async function roomSendMsg(){
+  const inp=$('room-chat-input'); if(!inp||!inp.value.trim()||!roomCurrent) return;
+  const txt=inp.value.trim(); inp.value='';
+  try{
+    const okm=await roomEnsureMember();
+    if(!okm) throw new Error('not_member');
+    let sent=false;
+    try{ const r=await sbClient.rpc('send_room_message',{p_room:roomCurrent,p_content:txt});
+      if(r&&r.error) throw r.error; sent=true;
+    }catch(rerr){
+      /* Yedek: dogrudan insert (uyeyse RLS izin verir) */
+      const ins=await sbClient.from('study_room_messages').insert({room_id:roomCurrent,sender_id:socUid(),content:txt});
+      if(ins&&ins.error) throw ins.error; sent=true;
+    }
+    if(sent){ const mine={id:'local_'+Date.now(),room_id:roomCurrent,sender_id:socUid(),content:txt,created_at:new Date().toISOString()}; roomMsgs.push(mine); if(activeTab==='rooms') renderApp(); setTimeout(()=>roomLoadMsgs(),350); }
+  }catch(e){ toast('Mesaj gönderilemedi: '+roomErrText(e)+' (üyelik gerekli)'); inp.value=txt; }
+}
+function roomToggleChat(){ roomChatOpen=!roomChatOpen; renderApp(); if(roomChatOpen) roomLoadMsgs(); }
+async function roomReloadMembers(){
+  try{ const {data,error}=await sbClient.from('study_room_members').select('*').eq('room_id',roomCurrent).limit(200);
+    if(error){ window.__vcReloadErr=(error.message||'reload hata')+' kod:'+(error.code||''); return false; }
+    if(Array.isArray(data)){ roomMembers={}; data.forEach(m=>roomMembers[m.user_id]=m); try{ await socLoadProfiles(Object.keys(roomMembers)); }catch(_){} return true; }
+  }catch(e){ window.__vcReloadErr=(e&&e.message)||'reload istisna'; }
+  return false;
+}
+async function roomEnsureMember(){
+  if(!roomCurrent||!socUid()) return false;
+  if(roomMembers[socUid()]) return true;
+  const room=roomList.find(r=>r.id===roomCurrent)||{};
+  let joined=false;
+  try{ const jr=await sbClient.rpc('join_virtual_room',{p_room:roomCurrent,p_password:null});
+    if(!(jr&&jr.error)) joined=true; else window.__vcJoinErr=(jr.error.message||'virtual hata');
+  }catch(e){ window.__vcJoinErr=(e&&e.message)||'virtual istisna'; }
+  if(!joined){ try{ const jr2=await sbClient.rpc('join_study_room',{p_room:roomCurrent}); if(!(jr2&&jr2.error)) joined=true; else window.__vcJoinErr2=(jr2.error.message||'study hata'); }catch(e){ window.__vcJoinErr2=(e&&e.message)||'study istisna'; } }
+  if(!joined){
+    try{ const ins=await sbClient.from('study_room_members').insert({room_id:roomCurrent,user_id:socUid(),role:(room.owner_id===socUid()?'owner':'member'),studying:false,last_heartbeat:new Date().toISOString()});
+      if(ins&&!ins.error) joined=true;
+      else if(ins&&ins.error&&ins.error.code==='23505') joined=true; else if(ins&&ins.error) window.__vcJoinErr3=(ins.error.message||'insert hata')+' kod:'+(ins.error.code||'');
+    }catch(_){}
+  }
+  if(joined){ await roomReloadMembers(); }
+  if(!roomMembers[socUid()]){ await roomReloadMembers(); if(joined&&!roomMembers[socUid()]){ /* gecici: gercek kayit DB'de, liste RLS'si gecici bos dondu */ } }
+  if(joined&&!roomMembers[socUid()]){
+    /* Katilma RPC'si basarili ama liste gec dondu: uyeligi yerel kabul et (koltuk atama gercek kaydi dogrular) */
+    roomMembers[socUid()]={user_id:socUid(),room_id:roomCurrent,role:(room.owner_id===socUid()?'owner':'member'),seat_number:(room.owner_id===socUid()?0:null),studying:false,total_focus_seconds:0,last_heartbeat:new Date().toISOString()};
+  }
+  return !!roomMembers[socUid()];
+}
+async function roomJoinClassroom(){
+  if(!roomCurrent) return;
+  const ok=await roomEnsureMember();
+  if(!ok) return toast('Katılamadın: '+((window.__vcJoinErr||'')+' | '+(window.__vcJoinErr2||'')+' | '+(window.__vcJoinErr3||'')+' | '+(window.__vcReloadErr||'bilinmeyen')));
+  roomHeartbeatStart(); roomFocusLoad();
+  const _mySeat=roomMembers[socUid()]&&roomMembers[socUid()].seat_number;
+  await roomReloadMembers();
+  if(_mySeat!=null&&roomMembers[socUid()]&&roomMembers[socUid()].seat_number==null) roomMembers[socUid()].seat_number=_mySeat;
+  roomAutoSeat(); roomWatchMsgs(); roomLoadMsgs();
+  if(activeTab==='rooms') renderApp();
+  toast('Sınıfa katıldın.');
+}
+async function roomAssignSeat(seat,silent){
+  if(!roomCurrent) return;
+  const ok=await roomEnsureMember();
+  if(!ok&&!silent) return toast('Koltuğa oturabilmek için önce sınıfa katılmalısın.');
+  /* Dolu koltuk kontrolu (istemci) + RPC; ayrica dogrudan update yedegi */
+  const taken=Object.values(roomMembers).find(m=>m.seat_number===seat&&m.user_id!==socUid());
+  if(taken){ if(!silent) toast('Bu koltuk dolu — başka bir koltuğa otur.'); try{ const {data}=await sbClient.from('study_room_members').select('*').eq('room_id',roomCurrent).limit(200); roomMembers={}; (data||[]).forEach(m=>roomMembers[m.user_id]=m); }catch(_){} if(activeTab==='rooms') renderApp(); return; }
+  try{ const r=await sbClient.rpc('assign_room_seat',{p_room:roomCurrent,p_seat:seat});
+    if(r&&r.error) throw r.error;
+  }catch(e){
+    const m=(e&&e.message)||'';
+    if(/seat_taken/.test(m)){ if(!silent) toast('Bu koltuk dolu — başka bir koltuğa otur.'); return; }
+    /* Yedek: dogrudan koltuk guncelleme (RLS yalnizca kendi satirina izin verir; unique index korur) */
+    try{
+      const up=await sbClient.from('study_room_members').update({seat_number:seat,last_heartbeat:new Date().toISOString()}).eq('room_id',roomCurrent).eq('user_id',socUid());
+      if(up&&up.error) throw up.error;
+      const {data:chk}=await sbClient.from('study_room_members').select('user_id,seat_number').eq('room_id',roomCurrent).eq('user_id',socUid()).maybeSingle();
+      if(!chk||chk.seat_number!==seat) throw new Error('seat_not_saved');
+    }catch(e2){ if(!silent) toast('Koltuğa oturulamadı: '+roomErrText(e2)+' (fix2 migration gerekli olabilir)'); return; }
+  }
+  if(roomMembers[socUid()]) roomMembers[socUid()].seat_number=seat;
+  else { roomMembers[socUid()]={user_id:socUid(),room_id:roomCurrent,seat_number:seat,studying:false,total_focus_seconds:0}; }
+  if(!silent) toast(seat===0?'Hoca masasına oturdun.':seat+'. sıraya oturdun.');
+  if(activeTab==='rooms') renderApp();
+  { const _mine=roomMembers[socUid()]; try{ const {data}=await sbClient.from('study_room_members').select('*').eq('room_id',roomCurrent).limit(200); if(Array.isArray(data)&&data.length){ roomMembers={}; data.forEach(m=>roomMembers[m.user_id]=m); } }catch(_){}
+    if(_mine&&!roomMembers[socUid()]) roomMembers[socUid()]=_mine;
+    else if(_mine&&roomMembers[socUid()]&&roomMembers[socUid()].seat_number==null) roomMembers[socUid()].seat_number=_mine.seat_number;
+    if(activeTab==='rooms') renderApp(); }
+}
+async function roomAutoSeat(){
+  if(!roomCurrent||!roomMembers[socUid()]) return;
+  if(roomMembers[socUid()].seat_number) return;
+  const used=new Set(Object.values(roomMembers).map(m=>m.seat_number).filter(Boolean));
+  for(let i=1;i<=12;i++){ if(!used.has(i)){ await roomAssignSeat(i,true); break; } }
+}
+async function roomLoadCounts(){
+  if(!socUid()) return;
+  try{ const {data}=await sbClient.from('study_room_members').select('room_id').limit(1000);
+    roomCounts={}; (data||[]).forEach(r=>{ roomCounts[r.room_id]=(roomCounts[r.room_id]||0)+1; }); }catch(_){}
+}
+function roomOpenCreate(){
+  const lessonOpts=ROOM_LESSONS.map(l=>`<option value="${l}">${l}</option>`).join('');
+  openModal(`<h3 style="color:#fff;margin-bottom:12px">Yeni Sanal Sınıf</h3>
+  <label class="rc-lbl">Sınıf adı</label><input class="hm-in" id="room-name" placeholder="örn: TYT Matematik Çalışma Odası" maxlength="60" style="margin-bottom:10px">
+  <label class="rc-lbl">Ders</label><select class="hm-in" id="room-lesson" style="margin-bottom:10px">${lessonOpts}</select>
+  <label class="rc-lbl">Konu (isteğe bağlı)</label><input class="hm-in" id="room-topic" placeholder="örn: Üslü Sayılar" maxlength="80" style="margin-bottom:10px">
+  <label class="rc-lbl">Hedef (isteğe bağlı)</label><input class="hm-in" id="room-goal" placeholder="örn: Bugün 50 soru çözmek" maxlength="120" style="margin-bottom:10px">
+  <label class="rc-lbl">Açıklama</label><input class="hm-in" id="room-desc" placeholder="Sınıf hakkında kısa açıklama" maxlength="300" style="margin-bottom:10px">
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;margin-bottom:10px"><input type="checkbox" id="room-public" checked onchange="document.getElementById('room-pwd-wrap').style.display=this.checked?'none':'block'" style="width:20px;height:20px"> Herkese açık sınıf</label>
+  <div id="room-pwd-wrap" style="display:none;margin-bottom:10px"><label class="rc-lbl">Özel sınıf şifresi (en az 4 karakter)</label><input class="hm-in" id="room-password" type="password" placeholder="Şifre belirle" maxlength="40"></div>
+  <button class="hm-btn fill" style="width:100%" onclick="roomCreate()">Sınıfı Oluştur</button>
+  <p style="color:var(--mu);font-size:11px;margin-top:8px">Kapasite 12 kişi · oda kodu otomatik verilir · oluşturan 1. sıraya oturur.</p>`);
+}
+async function roomJoinPrivate(id){
+  const pwd=prompt('Bu sınıf özel. Katılmak için oda şifresini gir (yoksa sahibin davetini bekle):');
+  if(pwd) return roomJoin(id,true,{password:pwd});
+  return toast('Şifre girilmedi. Özel sınıflara yalnızca şifre/davet ile girilir.');
+}
+async function roomJoinByCode(){
+  const code=((($('room-join-code')||{}).value||'')).trim().toUpperCase();
+  if(code.length<4) return toast('Geçerli bir oda kodu gir (8 karakter).');
+  try{ const r=await sbClient.rpc('join_room_by_code',{p_code:code,p_password:null});
+    if(r&&r.error) throw r.error;
+    toast('Kodla sınıfa katıldın.'); roomHeartbeatStart(); roomOpen(r.data);
+  }catch(e){
+    const m=(e&&e.message)||'';
+    if(/wrong_password/.test(m)){ const pwd=prompt('Bu sınıf şifreli. Oda şifresini gir:'); if(pwd){ try{ const r2=await sbClient.rpc('join_room_by_code',{p_code:code,p_password:pwd}); if(r2&&r2.error) throw r2.error; toast('Sınıfa katıldın.'); roomHeartbeatStart(); roomOpen(r2.data); }catch(e2){ toast('Katılım reddedildi: '+roomErrText(e2)); } } return; }
+    toast('Kodla katılınamadı: '+roomErrText(e));
+  }
+}
+function roomCopyCode(code){ try{ navigator.clipboard.writeText(code).then(()=>toast('Oda kodu kopyalandı: '+code)); }catch(_){ toast('Oda kodu: '+code); } }
+async function roomUpdateMeta(){
+  const desc=(($('room-upd-desc')||{}).value||'').trim().slice(0,300);
+  const ann=(($('room-upd-ann')||{}).value||'').trim().slice(0,300);
+  const goal=(($('room-upd-goal')||{}).value||'').trim().slice(0,160);
+  const pwd=((($('room-upd-pwd')||{}).value||'')).trim();
+  try{ const r=await sbClient.rpc('update_virtual_room',{p_room:roomCurrent,p_description:desc||null,p_announcement:ann||null,p_goal:goal||null,p_password:pwd||null});
+    if(r&&r.error) throw r.error;
+    const room=roomList.find(x=>x.id===roomCurrent); if(room){ if(desc)room.description=desc; if(ann)room.announcement=ann; if(goal)room.goal=goal; }
+    toast('Sınıf güncellendi.'); renderApp();
+  }catch(e){ toast('Güncellenemedi: '+roomErrText(e)); }
+}
+async function roomInviteMember(uid){
+  try{ const r=await sbClient.rpc('invite_room_member',{p_room:roomCurrent,p_user:uid});
+    if(r&&r.error) throw r.error;
+    toast('Davet gönderildi (üye sınıfa eklendi, bildirim iletildi).'); roomOpen(roomCurrent);
+  }catch(e){ toast('Davet gönderilemedi: '+roomErrText(e)); }
+}
+async function roomKickMember(uid){
+  try{ const r=await sbClient.rpc('kick_room_member',{p_room:roomCurrent,p_user:uid});
+    if(r&&r.error) throw r.error;
+    delete roomMembers[uid]; toast('Üye çıkarıldı.'); renderApp();
+  }catch(e){ toast('Üye çıkarılamadı: '+roomErrText(e)); }
+}
+
+
+
+/* ===== Yoklama ===== */
+let roomAttTimerInt=null;
+async function roomAttendanceStart(){
+  const room=roomList.find(x=>x.id===roomCurrent)||{};
+  if(room.owner_id!==socUid()) return toast('Yoklamayı yalnızca hoca/sahip alabilir.');
+  try{ const r=await sbClient.rpc('room_attendance_start',{p_room:roomCurrent});
+    if(r&&r.error) throw r.error;
+    Object.values(roomMembers).forEach(m=>{ m.attendance_request_at=(r.data||new Date().toISOString()); m.attendance_present=null; m.attendance_answered_at=null; });
+    toast('Yoklama başladı — üyelere soru gitti, 10 saniye.');
+  }catch(e){ toast('Yoklama başlatılamadı: '+roomErrText(e)+' (fix3 migration gerekli olabilir)'); }
+  if(activeTab==='rooms') renderApp(); roomAttendanceTickStart();
+}
+async function roomAttendanceAsk(uid){
+  const room=roomList.find(x=>x.id===roomCurrent)||{};
+  if(room.owner_id!==socUid()) return;
+  const t=new Date().toISOString();
+  try{ await sbClient.from('study_room_members').update({attendance_request_at:t,attendance_present:null,attendance_answered_at:null}).eq('room_id',roomCurrent).eq('user_id',uid); }catch(_){}
+  if(roomMembers[uid]){ roomMembers[uid].attendance_request_at=t; roomMembers[uid].attendance_present=null; }
+  toast('Kişiye soru gönderildi (10 sn).'); if(activeTab==='rooms') renderApp(); roomAttendanceTickStart();
+}
+async function roomAttendanceAnswer(present){
+  try{ const r=await sbClient.rpc('room_attendance_answer',{p_room:roomCurrent,p_present:!!present});
+    if(r&&r.error) throw r.error;
+    if(roomMembers[socUid()]){ roomMembers[socUid()].attendance_present=!!present; roomMembers[socUid()].attendance_answered_at=new Date().toISOString(); }
+    toast(present?'✔ Yoklamada işaretlendin.':'✘ Yoklama dışı işaretlendin.');
+  }catch(e){
+    /* Yedek: dogrudan cevap (10 sn penceresi istemcide) */
+    try{ await sbClient.from('study_room_members').update({attendance_present:!!present,attendance_answered_at:new Date().toISOString()}).eq('room_id',roomCurrent).eq('user_id',socUid()); if(roomMembers[socUid()]) roomMembers[socUid()].attendance_present=!!present; toast(present?'✔ Yoklamada işaretlendin.':'✘ Yoklama dışı işaretlendin.'); }
+    catch(_){ toast('Cevap kaydedilemedi: '+roomErrText(e)); }
+  }
+  if(activeTab==='rooms') renderApp();
+}
+function roomAttendanceTickUI(){
+  const c=$('vc-att-card'); const leftEl=$('vc-att-left');
+  const me=roomMembers[socUid()];
+  if(c&&me&&me.attendance_request_at){
+    const left=Math.max(0,Math.ceil((new Date(me.attendance_request_at).getTime()+10000-Date.now())/1000));
+    if(leftEl) leftEl.textContent=left+' sn';
+    if(left<=0&&me.attendance_present===null){ c.innerHTML='<b>Yoklama süresi doldu.</b> Öğretmene ✘ olarak görüneceksin.'; me.attendance_present=false; }
+  }
+  document.querySelectorAll('.vc-att-row').forEach(()=>{});
+}
+function roomAttendanceTickStart(){ if(roomAttTimerInt) return; roomAttTimerInt=setInterval(()=>{ roomAttendanceTickUI(); },500); }
+function roomAttendanceTickStop(){ if(roomAttTimerInt){ clearInterval(roomAttTimerInt); roomAttTimerInt=null; } }
+
+function roomLessonOf(r){ return r.subject||'Diğer'; }
+function roomLessonOf(r){ return r.subject||'Diğer'; }
+function roomLessonOf(r){ return r.subject||'Diğer'; }
+function roomLessonOf(r){ return r.subject||'Diğer'; }
+function roomLessonOf(r){ return r.subject||'Diğer'; }
+function renderRoomsListPage(){
+  roomSubscribe(); roomLoadCounts();
+  const lessons=['Tüm Dersler',...ROOM_LESSONS];
+  const filtered=roomList.filter(r=>{
+    if(roomLessonFilter&&roomLessonFilter!=='Tüm Dersler'&&roomLessonOf(r)!==roomLessonFilter&&!(roomLessonOf(r)||'').toLocaleLowerCase('tr').includes(roomLessonFilter.toLocaleLowerCase('tr').replace(/^tyt |^ayt /,''))) return false;
+    if(roomSearchQuery&&!(r.name||'').toLocaleLowerCase('tr').includes(roomSearchQuery.toLocaleLowerCase('tr'))) return false;
+    return true;
+  });
+  const cards=filtered.length?filtered.map(r=>{
+    const cnt=roomCounts[r.id]||0, full=cnt>=12;
+    const owner=socProfiles[r.owner_id]||{id:r.owner_id,display_name:'Sahip',username:''};
+    return `<div class="vc-card ${full?'full':''}">
+      ${socAvatar(owner,44)}
+      <div class="vc-card-top"><b>${esc(r.name)}</b><span class="vc-badge ${r.is_public?'open':'private'}">${r.is_public?'Açık':'Özel'}</span></div>
+      <div class="vc-sub">${esc(roomLessonOf(r))}${r.topic?' · '+esc(r.topic):''} · Sahip: @${esc(owner.username||'kullanıcı')}</div>
+      ${r.description?`<div class="vc-sub">${esc(r.description)}</div>`:''}
+      <div class="vc-cap"><span>${cnt}/12 dolu · ${Math.max(0,12-cnt)} boş sıra</span><span class="vc-bar"><i style="width:${Math.round(cnt/12*100)}%"></i></span></div>
+      <button class="hm-btn ${full?'':'fill'}" ${full?'disabled':''} onclick="roomOpen('${r.id}')">${full?'Sınıf Dolu (12/12)':'Sınıfa Gir'}</button>
+    </div>`;
+  }).join(''):'<div class="hm-empty">Arama/filtreye uygun sınıf yok. Yeni sınıf oluşturmayı deneyebilirsin.</div>';
+  return `<div class="hm"><div class="league-top"><div class="league-icon-big">${ICN.users?ICN.users.replace('<svg','<svg style="width:30px;height:30px;color:#fff"'):''}</div><div class="league-title-main">SANAL SINIFLAR</div><div class="league-sub-main">Birlikte ders çalışılan 12 kişilik sınıflar</div></div>
+  ${roomErr?`<div class="hm-card ya2-card"><div class="hm-empty">${esc(roomErr)}</div></div>`:''}
+  <div class="vc-tools">
+    <input class="hm-in" id="room-search" placeholder="Sınıf adına göre ara" maxlength="60" value="${esc(roomSearchQuery)}" oninput="roomSearchQuery=this.value;renderApp()" onkeydown="if(event.key==='Enter')renderApp()">
+    <select class="hm-in" id="room-filter" onchange="roomLessonFilter=this.value;renderApp()">${lessons.map(l=>`<option ${roomLessonFilter===l?'selected':''} value="${l}">${l}</option>`).join('')}</select>
+    <div class="vc-code-row"><input class="hm-in" id="room-join-code" placeholder="Oda kodu ile katıl (örn: A1B2C3D4)" maxlength="12" style="text-transform:uppercase"><button class="hm-btn fill" onclick="roomJoinByCode()">Kodla Katıl</button></div>
+    <button class="hm-btn fill" onclick="roomOpenCreate()">+ Yeni Sınıf Oluştur</button>
+  </div>
+  <div class="vc-grid">${cards}</div>
+  <div class="hm-card ya2-card"><div class="hm-h">Nasıl çalışır <span>12 sıra</span></div><div class="hm-empty">Sınıfa girince boş sıraya tıklayarak oturabilirsin. Tahtada ortak süre ve duyuru görünür; alttaki sohbet yalnızca sınıf üyelerine açıktır.</div></div></div>`;
+}
+function vcSeatHtml(n,seatOf,me,owner){
+  const m=seatOf[n];
+  const label=n===0?'ÖĞR':'Sıra '+n;
+  if(m&&m.user_id!==socUid()){
+    const p=socProfiles[m.user_id]||{id:m.user_id,display_name:'Oyuncu'};
+    const active=m.last_heartbeat&&(Date.now()-new Date(m.last_heartbeat).getTime()<90000);
+    return `<div class="vc-seat occupied ${n===0?'teacher':''}" title="${esc(socName(p))}"><span class="vc-seat-no">${label}</span>${socAvatar(p,46)}<span class="vc-seat-name">${esc(socName(p).split(' ')[0])}</span><span class="vc-seat-state ${m.studying&&active?'on':''}">${n===0?'Hoca':(m.studying?'Çalışıyor':'Bekliyor')}</span>${owner&&n!==0?`<button class="soc-btn danger vc-kick" onclick="roomKickMember('${m.user_id}')">Çıkar</button>`:''}</div>`;
+  }
+  if(m&&m.user_id===socUid()) return `<button class="vc-seat mine ${n===0?'teacher':''}" onclick="roomAssignSeat(${n},true)"><span class="vc-seat-no">${label}</span>${socAvatar(socProfiles[m.user_id]||currentProfile,46)}<span class="vc-seat-name">Sen${n===0?' (Hoca)':''}</span><span class="vc-seat-state ${roomFocusState.running?'on':''}">${roomFocusState.running?'Çalışıyorsun':'Oturuyorsun'} · ${focusFmt(roomFocusElapsedMs())}</span></button>`;
+  return `<button class="vc-seat empty ${n===0?'teacher empty-teacher':''}" ${socUid()?'':'disabled'} onclick="roomAssignSeat(${n},false)"><span class="vc-seat-no">${label}</span><span class="vc-empty-ic">${n===0?'🎓':'+'}</span><span class="vc-seat-name">${n===0?'Hoca Masası':'Boş sıra'}</span><span class="vc-seat-state">${socUid()?'Oturmak için dokun':'Giriş yapmalısın'}</span></button>`;
+}
+function vcBoardHud(room,studyingN){
+  const sec=((room.timer_accum_seconds||0)+(room.timer_running&&room.timer_started_at?Math.max(0,Math.round((Date.now()-new Date(room.timer_started_at).getTime())/1000)):0));
+  return sec;
+}
+function renderClassroomPage(){
+  roomWatchMsgs();
+  const room=roomList.find(r=>r.id===roomCurrent)||{};
+  const members=Object.values(roomMembers);
+  const me=roomMembers[socUid()];
+  const owner=room.owner_id===socUid();
+  const seatOf={}; members.forEach(m=>{ if(m.seat_number!==null&&m.seat_number!==undefined) seatOf[m.seat_number]=m; });
+  const studyingN=members.filter(m=>m.studying).length;
+  const boardSec=vcBoardHud(room,studyingN);
+  const boardNote=(room.announcement||'').trim()||'Bugün birlikte odaklanıyoruz — hedefini yaz, süreni başlat, ders çalışmaya başla.';
+  const boardGoal=(room.goal||'').trim();
+  const allSeats=[...Array.from({length:12},(_,i)=>i+1)].map(n=>vcSeatHtml(n,seatOf,me,owner)).join('');
+  const attReq=me&&me.attendance_request_at?new Date(me.attendance_request_at).getTime():0;
+  const attLeft=attReq?Math.max(0,Math.ceil((attReq+10000-Date.now())/1000)):0;
+  const attCard=(me&&attReq&&me.attendance_present===null&&attLeft>0)?`<div class="vc-att-card" id="vc-att-card"><b>Yoklama!</b> Buradayım mı? <span id="vc-att-left">${attLeft} sn</span><div class="vc-att-btns"><button class="hm-btn fill" onclick="roomAttendanceAnswer(true)">Evet, buradayım</button><button class="hm-btn" onclick="roomAttendanceAnswer(false)">Hayır</button></div></div>`:'';
+  const attList=owner?`<div class="vc-att-list"><div class="vc-att-head"><b>Yoklama Listesi</b><button class="soc-btn ghost" onclick="roomAttendanceStart()">Yoklama Al</button></div>${members.length?members.map(m=>{const pr=socProfiles[m.user_id]||{id:m.user_id,display_name:'Oyuncu'};const asked=!!m.attendance_request_at;const left=asked?Math.max(0,Math.ceil((new Date(m.attendance_request_at).getTime()+10000-Date.now())/1000)):0;const mark=!asked?'—':(m.attendance_present===true?'<span class="vc-att-ok">✔</span>':(m.attendance_present===false?'<span class="vc-att-no">✘</span>':(left>0?'<span class="vc-att-wait">… '+left+' sn</span>':'<span class="vc-att-no">✘</span>')));return `<button class="vc-att-row" onclick="roomAttendanceAsk('${m.user_id}')">${socAvatar(pr,28)}<span>${esc(socName(pr))}</span><span class="vc-att-mark">${mark}</span></button>`}).join(''):'<div class="vc-sub">Üye yok.</div>'}<div class="vc-att-hint">Kullanıcı adına basarsan o kişiye tekrar “burada mısın?” sorusu açılır (10 sn).</div></div>`:'';
+  const chatMsgs=roomMsgs.length?roomMsgs.map(m=>{const p=socProfiles[m.sender_id]||{id:m.sender_id,display_name:'Oyuncu'};return `<div class="rc-msg ${m.sender_id===socUid()?'me':''}"><span class="rc-msg-who">${esc(socName(p))} · ${socFmtMsgTime(m.created_at)}</span><span>${esc(m.content||'')}</span></div>`}).join(''):'<div class="hm-empty">Henüz mesaj yok. Sınıfa bir selam ver.</div>';
+  return `<div class="vc-wrap">
+  <div class="vc-smartboard" role="img" aria-label="Akıllı tahta">
+    <div class="vc-sb-frame-top"><span class="vc-sb-dot live"></span><span class="vc-sb-title">AKILLI TAHTA</span><span class="vc-sb-lesson">${esc(roomLessonOf(room))}${room.topic?' · '+esc(room.topic):''}</span>${room.invite_code?`<button class="vc-sb-code" onclick="roomCopyCode('${esc(room.invite_code)}')" title="Kodu kopyala">Kod: ${esc(room.invite_code)} ⧉</button>`:''}</div>
+    <div class="vc-board">
+      <div class="vc-board-head"><div><b>${esc(room.name||'Sanal Sınıf')}</b><small>${room.is_public?'Herkese açık sınıf':'Özel sınıf'} · ${members.length}/12 kişi sınıfta</small></div>
+      <div class="vc-board-stats">
+        <div class="vc-stat"><small>ORTAK SÜRE</small><b class="vc-stat-num" id="room-board-timer">${focusFmt(boardSec*1000)}</b><span class="vc-stat-state" id="room-board-state">${room.timer_running?'● Çalışıyor':'○ Bekliyor'}</span></div>
+        <div class="vc-stat"><small>ÇALIŞAN</small><b class="vc-stat-num" id="room-board-count">${studyingN} kişi</b><span class="vc-stat-state">şu an derste</span></div>
+      </div></div>
+      <div class="vc-board-writing">
+        <div class="vc-board-note-label">📝 Hocanın tahtadaki yazısı — herkes görür</div>
+        <div class="vc-board-note-text" id="room-board-note">${esc(boardNote)}</div>
+        ${boardGoal?`<div class="vc-board-goal">🎯 ${esc(boardGoal)}</div>`:''}
+      </div>
+      ${owner?`<div class="vc-board-edit">
+        <textarea id="room-board-input" class="vc-board-textarea" maxlength="500" rows="2" placeholder="Tahtaya yaz… Örn: Bugün Üslü Sayılar — sayfa 120’ye kadar çözüyoruz!">${esc(room.announcement||'')}</textarea>
+        <div class="vc-board-edit-actions">
+          <input id="room-board-goal-input" class="hm-in vc-board-goal-input" maxlength="160" placeholder="Hedef (isteğe bağlı) örn: 50 soru" value="${esc(room.goal||'')}">
+          <button class="hm-btn fill" onclick="roomWriteBoard()">Tahtaya Yaz</button>
+        </div>
+        <div class="vc-board-hint">Yazdığın not anında tüm sınıfın tahtasında görünür.</div>
+      </div>`:''}
+    </div>
+    <div class="vc-sb-tray"><span></span><span></span><span class="vc-marker pink"></span><span class="vc-marker blue"></span></div>
+  </div>
+  <div class="vc-desk-row"><div class="vc-desk-label">👩‍🏫 Öğretmen Masası</div><div class="vc-desk-seat">${vcSeatHtml(0,seatOf,me,owner)}</div></div>
+  <div class="vc-userbar"><span><b>Kişisel süren:</b> <span id="room-personal-clock">${focusFmt(roomFocusElapsedMs())}</span> <span id="room-personal-state">${roomFocusState.running?'Çalışıyor':'Duraklatıldı'}</span></span><span>Genel kronometreden bağımsızdır.</span></div>
+  <div class="vc-seats">${allSeats}</div>
+  <div class="vc-actions">
+    ${roomFocusState.running?`<button class="hm-btn fill" onclick="roomFocusPause()">Kişisel Süreyi Duraklat</button>`:`<button class="hm-btn fill" onclick="roomFocusStart()">Kişisel Süreyi Başlat</button>`}
+    ${me?`<button class="hm-btn" onclick="roomLeave('${roomCurrent}')">Ayrıl</button>`:`<button class="hm-btn fill" onclick="roomJoinClassroom()">Katıl</button>`}
+  </div>
+  ${owner?(room.timer_running?`<div class="vc-ownerbar"><span>⏱ Ortak süre çalışıyor: <b id="room-board-timer2">${focusFmt(boardSec*1000)}</b></span><button class="hm-btn" onclick="roomTimerCmd('pause')">Duraklat</button><button class="hm-btn" onclick="roomTimerCmd('finish')">Bitir</button></div>`:`<div class="vc-ownerbar"><span>⏱ Ortak ders süresi</span><button class="hm-btn fill" onclick="roomTimerCmd('start')">Ortak Süreyi Başlat (Hoca)</button></div>`):''}
+  <div class="vc-statusline">${members.length}/12 dolu${!me?' · oturmak ve yazmak için önce Katıl’a bas':''}</div>
+  ${attCard}${attList}
+  <div class="vc-chat"><div class="vc-chat-head"><b>Sınıf Sohbeti</b><small>Yalnızca üyeler</small></div><div class="vc-chat-msgs" id="room-chat-msgs">${chatMsgs}</div>
+  <div class="soc-search-row"><input class="hm-in" id="room-chat-input" placeholder="Sınıfa mesaj yaz..." maxlength="2000" onkeydown="if(event.key==='Enter')roomSendMsg()"><button class="hm-send" onclick="roomSendMsg()" aria-label="Gönder">${ICO.send||'➤'}</button></div></div>
+  ${owner?`<details class="vc-manage"><summary>Sınıf Yönetimi</summary>
+    <label class="rc-lbl">Açıklama</label><input class="hm-in" id="room-upd-desc" value="${esc(room.description||'')}" maxlength="300" style="margin-bottom:8px">
+    <label class="rc-lbl">Yeni özel şifre (boş bırakırsan değişmez)</label><input class="hm-in" id="room-upd-pwd" type="password" maxlength="40" style="margin-bottom:10px">
+    <div class="hm-btns"><button class="hm-btn fill" onclick="roomUpdateMeta()">Kaydet</button><button class="hm-btn" onclick="roomCloseRoom()">Kapat</button></div>
+    <div class="ya2-sub">Arkadaş Davet Et</div><div style="display:flex;gap:6px;flex-wrap:wrap">${socFriends.map(f=>{const p=socProfiles[f.id];return p?`<button class="soc-btn ghost" onclick="roomInviteMember('${p.id}')">${esc(socName(p))}</button>`:''}).join('')||'<span class="vc-sub">Arkadaş yok.</span>'}</div>
+  </details>`:''}
+  </div>`;
+}
+async function roomCloseRoom(){
+  if(!confirm('Sınıf kapatılsın mı? Tüm üyeler çıkar.')) return;
+  await roomLeave(roomCurrent);
+}
 
 
 function renderApp() {
@@ -1518,7 +2519,7 @@ function renderApp() {
                   activeTab === "clan" ? renderClanPage() : 
                   activeTab === "leagues" ? renderLeaguePage() :
                   activeTab === "duels" ? renderDuelsPage() :
-                  activeTab === "social" ? renderSocialPage() : activeTab === "soon" ? renderSoonPage(soonPageKey) :
+                  activeTab === "social" ? renderSocialPage() : activeTab === "timer" ? renderTimerPage() : activeTab === "rooms" ? renderRoomsPage() : activeTab === "soon" ? renderSoonPage(soonPageKey) :
                   renderPlaceholder();
 
   const bellDot = (activeTab === "profile" && typeof coachComputeProactiveSignals === "function" && coachComputeProactiveSignals().length > 0)
@@ -1557,6 +2558,8 @@ function renderProfilePage() {
   const coins = currentProfile?.coins || 0;
   let profQb = { correct: 0, wrong: 0 };
   try { profQb = calcQBankSummary(''); } catch (_) {}
+  const myFol = (socUid() && folCounts[socUid()]) ? folCounts[socUid()] : {followers:0, following:0};
+  try { folLoadOwnCounts(false); } catch (_) {}
 
   return `
     <div class="profile-header">
@@ -1581,6 +2584,11 @@ function renderProfilePage() {
       <div class="stat-item" onclick="openStatDetail('correct')"><div style="color:var(--ok);font-size:20px;">✔</div><div class="stat-val">${profQb.correct}</div><div class="stat-lbl">Doğru</div></div>
       <div class="stat-item" onclick="openStatDetail('wrong')"><div style="color:var(--no);font-size:20px;">✖</div><div class="stat-val">${profQb.wrong}</div><div class="stat-lbl">Yanlış</div></div>
       <div class="stat-item" onclick="openStatDetail('coin')"><div style="color:var(--gold);font-size:20px;">🪙</div><div class="stat-val">${coins}</div><div class="stat-lbl">Coin</div></div>
+    </div>
+
+    <div class="fol-row">
+      <div class="stat-item fol-item" onclick="folOpenList('${socUid()}','followers')" role="button" aria-label="Takipçileri gör"><div style="color:#00D2FF;font-size:20px;">👥</div><div class="stat-val" id="folprof-followers">${myFol.followers}</div><div class="stat-lbl">Takipçi</div></div>
+      <div class="stat-item fol-item" onclick="folOpenList('${socUid()}','following')" role="button" aria-label="Takip edilenleri gör"><div style="color:#35D49A;font-size:20px;">➕</div><div class="stat-val" id="folprof-following">${myFol.following}</div><div class="stat-lbl">Takip Edilen</div></div>
     </div>
 
     <div class="league-card" onclick="activeTab='leagues';renderApp()">
@@ -7131,7 +8139,9 @@ const ICN = {
 };
 function soon(label) { toast(label + ' yakında eklenecek.'); }
 function openSoonPage(key) {
-  soonPageKey = key === 'timer' ? 'timer' : 'rooms';
+  if(key==='timer'){ openTimerTab(); return; }
+  if(key==='rooms'){ openRoomsTab(); return; }
+  soonPageKey = 'rooms';
   activeTab = 'soon';
   closeDrawer();
   renderApp();
@@ -7161,9 +8171,14 @@ const DRAWER_MENU = [
   ['Yapay Zekâ', [
     [ICN.bot, 'YKS Yapay Zekâ Koçu', "openCoachTab('chat')"]
   ]],
+  ['Odak, Plan ve Sosyal', [
+    [ICN.clock, 'Odak Kronometresi', "openTimerTab()"],
+    [ICN.users, 'Çalışma Odaları', "openRoomsTab()"],
+    [ICN.users, 'Sosyal', "openSocialTab('friends')"]
+  ]],
   ['Sosyal ve Rekabet', [
     [ICN.users, 'Sosyal', "openSocialTab('friends')"],
-    [ICN.users, 'Çalışma Odaları', "openSoonPage('rooms')", 1],
+    [ICN.users, 'Çalışma Odaları', "openRoomsTab()"],
     [ICN.sword, 'Yarışmalar', "activeTab='duels';renderApp()"],
     [ICN.shield, 'Klanlar', "activeTab='clan';renderApp()"],
     [ICN.cup, 'Ligler', "activeTab='leagues';renderApp()"]
@@ -7352,6 +8367,27 @@ let socFriendsAt=0;
 let socTab='friends',socProfiles={},socFriends=[],socIncoming=[],socOutgoing=[],socBlocks=[];
 let socLoading=false,socLoadedOnce=false,socSearchQ='',socSearchResults=null,socSearchNote='',socLoadNote='';
 let socConvs=[],socConvPeer=null,socMsgs=[],socUnreadTotal=0,socNotifCount=0,socDmChannel=null,socDmLoading=false,socNotifs=[];
+let socMsgReqs=[],socMsgReqChan=null,socMsgReqsLoadedOnce=false;
+async function socLoadMsgRequests(){
+  if(!socUid()) return;
+  try{ const {data,error}=await sbClient.from('message_requests').select('*').or(`sender_id.eq.${socUid()},receiver_id.eq.${socUid()}`).order('created_at',{ascending:false}).limit(100);
+    if(!error&&Array.isArray(data)){ socMsgReqs=data; socMsgReqsLoadedOnce=true; await socLoadProfiles(socMsgReqs.map(r=>r.sender_id===socUid()?r.receiver_id:r.sender_id)); }
+  }catch(_){}
+  if(activeTab==='social') renderApp();
+}
+function socWatchMsgRequests(){
+  if(socMsgReqChan||!socUid()) return;
+  try{ socMsgReqChan=sbClient.channel('msgreq_'+socUid()).on('postgres_changes',{event:'*',schema:'public',table:'message_requests'},()=>{ socLoadMsgRequests(); }).subscribe(); }catch(_){}
+}
+async function socRespondMsgRequest(fromId,accept){
+  try{
+    const r=await sbClient.rpc('respond_message_request',{p_from:fromId,p_accept:!!accept});
+    if(r&&r.error) throw r.error;
+    await socLoadMsgRequests();
+    if(accept){ toast('Mesaj isteği kabul edildi. Sohbet açıldı.'); socOpenChat(fromId); await socLoadMessages(fromId); }
+    else toast('Mesaj isteği reddedildi.');
+  }catch(e){ toast('İstek yanıtlanamadı: '+((e&&e.message)||e)); }
+}
 function socUid(){return (currentUser&&currentUser.id)||''}
 function socName(p){return (p&&(p.display_name||p.username))||'Oyuncu'}
 function socFmtTime(ts){try{const d=new Date(ts),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}catch(_){return ''}}
@@ -7365,32 +8401,103 @@ async function socLoadFriends(force){if(!socUid())return;if(socLoading&&!force)r
 function openSocialTab(tab){socTab=tab||'friends';activeTab='social';renderApp();socLoadFriends(false);if(socTab==='chats')socLoadConvs();if(socTab==='notifications')socLoadNotifs()}
 function socRel(uid){if(socBlocks.includes(uid))return'blocked';if(socFriends.some(f=>f.id===uid))return'friend';if(socIncoming.some(f=>f.id===uid))return'incoming';if(socOutgoing.some(f=>f.id===uid))return'outgoing';return'none'}
 async function socSearchUsers(q){q=String(q||'').trim().toLowerCase().replace(/^@/,'');if(q.length<2){socSearchResults=null;socSearchNote='Aramak için en az 2 karakter yazın.';renderApp();return}socSearchResults=[];socSearchNote='Aranıyor...';renderApp();try{const{data,error}=await sbClient.from('profiles').select('id,display_name,username,avatar_url,xp,level').or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).neq('id',socUid()).limit(20);if(error){socSearchNote='Kullanıcı araması yapılamadı: '+error.message;console.warn('[YKS3.0] search',error)}else{socSearchResults=Array.isArray(data)?data:[];socSearchNote=socSearchResults.length?'':'Bu kullanıcı adıyla eşleşen kullanıcı bulunamadı.';socSearchResults.forEach(p=>socProfiles[p.id]=p)}}catch(e){socSearchNote='Arama yapılamadı: '+(e&&e.message||e)}renderApp()}
-async function socSendRequest(uid){if(!uid||uid===socUid())return toast('Kendinize arkadaşlık isteği gönderemezsiniz.');if(socRel(uid)!=='none')return toast('Bu kullanıcıyla zaten bir isteğiniz/arkadaşlığınız var.');try{const{error}=await sbClient.rpc('send_friend_request',{to_user:uid});if(error){const ins=await sbClient.from('friendships').insert({requester_id:socUid(),addressee_id:uid,status:'pending'});if(ins.error){console.warn('[YKS3.0] send',error,ins.error);return toast('İstek gönderilemedi: '+ins.error.message)}}toast('Arkadaşlık isteği gönderildi.');await socLoadFriends(true)}catch(e){toast('İstek gönderilemedi: '+(e&&e.message||e))}}
-async function socRespond(uid,accept){try{const{error}=await sbClient.rpc('respond_friend_request',{from_user:uid,accept:!!accept});if(error){const upd=await sbClient.from('friendships').update({status:accept?'accepted':'rejected'}).eq('requester_id',uid).eq('addressee_id',socUid()).eq('status','pending');if(upd.error){console.warn('[YKS3.0] respond',error,upd.error);return toast('Yanıt kaydedilemedi: '+upd.error.message)}}toast(accept?'Arkadaş eklendi.':'İstek reddedildi.');await socLoadFriends(true)}catch(e){toast('Yanıt kaydedilemedi: '+(e&&e.message||e))}}
+async function socSendRequest(uid){if(!uid||uid===socUid())return toast('Kendinize arkadaşlık isteği gönderemezsiniz.');if(socRel(uid)!=='none')return toast('Bu kullanıcıyla zaten bir isteğiniz/arkadaşlığınız var.');try{const{error}=await sbClient.rpc('send_friend_request',{to_user:uid});if(error){const ins=await sbClient.from('friendships').insert({requester_id:socUid(),addressee_id:uid,status:'pending'});if(ins.error){console.warn('[YKS3.0] send',error,ins.error);return toast('İstek gönderilemedi: '+ins.error.message)}}npNotify(uid,'friend_request',{from_user:socUid(),from_name:(currentProfile&&currentProfile.display_name)||''},'freq_'+socUid()+'_'+uid); toast('Arkadaşlık isteği gönderildi.');await socLoadFriends(true)}catch(e){toast('İstek gönderilemedi: '+(e&&e.message||e))}}
+async function socRespond(uid,accept){try{const{error}=await sbClient.rpc('respond_friend_request',{from_user:uid,accept:!!accept});if(error){const upd=await sbClient.from('friendships').update({status:accept?'accepted':'rejected'}).eq('requester_id',uid).eq('addressee_id',socUid()).eq('status','pending');if(upd.error){console.warn('[YKS3.0] respond',error,upd.error);return toast('Yanıt kaydedilemedi: '+upd.error.message)}}if(accept) npNotify(uid,'friend_accepted',{from_user:socUid(),from_name:(currentProfile&&currentProfile.display_name)||''},'facc_'+uid+'_'+socUid()); toast(accept?'Arkadaş eklendi.':'İstek reddedildi.');await socLoadFriends(true)}catch(e){toast('Yanıt kaydedilemedi: '+(e&&e.message||e))}}
 async function socCancelRequest(uid){try{const{error}=await sbClient.rpc('cancel_friend_request',{to_user:uid});if(error){const del=await sbClient.from('friendships').delete().eq('requester_id',socUid()).eq('addressee_id',uid).eq('status','pending');if(del.error){console.warn('[YKS3.0] cancel',error,del.error);return toast('İstek iptal edilemedi: '+del.error.message)}}toast('İstek iptal edildi.');await socLoadFriends(true)}catch(e){toast('İstek iptal edilemedi: '+(e&&e.message||e))}}
 async function socUnfriend(uid){if(!confirm('Bu kullanıcı arkadaş listesinden çıkarılacak. Emin misiniz?'))return;try{let ok=false;try{const r=await sbClient.rpc('unfriend',{other_user:uid});ok=!r.error}catch(_){ }if(!ok){const a=await sbClient.from('friendships').delete().eq('requester_id',socUid()).eq('addressee_id',uid);const b=await sbClient.from('friendships').delete().eq('requester_id',uid).eq('addressee_id',socUid());if(a.error&&b.error)return toast('Çıkarma başarısız: '+(a.error.message||b.error.message))}toast('Arkadaş çıkarıldı.');await socLoadFriends(true)}catch(e){toast('Çıkarma başarısız: '+(e&&e.message||e))}}
 async function socBlock(uid){if(!confirm('Bu kullanıcı engellenecek. Emin misiniz?'))return;try{const{error}=await sbClient.from('user_blocks').insert({blocker_id:socUid(),blocked_id:uid});if(error)return toast('Engelleme yapılamadı: '+error.message+' (user_blocks yoksa supabase/social_schema.sql uygulanmalı)');toast('Kullanıcı engellendi.');await socLoadFriends(true)}catch(e){toast('Engelleme yapılamadı: '+(e&&e.message||e))}}
 async function socUnblock(uid){try{const{error}=await sbClient.from('user_blocks').delete().eq('blocker_id',socUid()).eq('blocked_id',uid);if(error)return toast('Engel kaldırılamadı: '+error.message);toast('Engel kaldırıldı.');await socLoadFriends(true)}catch(e){toast('Engel kaldırılamadı: '+(e&&e.message||e))}}
 function socUserRow(p,actions){const st=socRel(p.id);const rel=st==='blocked'?'<span class="soc-tag">Engellendi</span>':st==='friend'?'<span class="soc-tag ok">Arkadaş</span>':st==='incoming'?'<span class="soc-tag">İstek geldi</span>':st==='outgoing'?'<span class="soc-tag">İstek gönderildi</span>':'';return `<div class="soc-user"><div onclick="socOpenProfile('${p.id}')">${socAvatar(p,46)}</div><div class="soc-user-info" onclick="socOpenProfile('${p.id}')"><b>${esc(socName(p))}</b><small>@${esc(p.username||'')} · Seviye ${p.level||1} · ${p.xp||0} XP ${rel}</small></div><div class="soc-user-act">${actions||''}</div></div>`}
 function socActionsFor(p){const st=socRel(p.id);if(st==='friend')return `<button class="soc-btn" onclick="socOpenChat('${p.id}')">Mesaj</button><button class="soc-btn ghost" onclick="socOpenProfile('${p.id}')">Profil</button>`;if(st==='incoming')return `<button class="soc-btn" onclick="socRespond('${p.id}',true)">Kabul Et</button><button class="soc-btn ghost" onclick="socRespond('${p.id}',false)">Reddet</button>`;if(st==='outgoing')return `<button class="soc-btn ghost" onclick="socCancelRequest('${p.id}')">Geri Çek</button>`;if(st==='blocked')return `<button class="soc-btn ghost" onclick="socUnblock('${p.id}')">Engeli Kaldır</button>`;return `<button class="soc-btn" onclick="socSendRequest('${p.id}')">Arkadaş Ekle</button>`}
-function socOpenProfile(uid){const p=socProfiles[uid];if(!p)return;openModal(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${socAvatar(p,64)}<div><h3 style="color:#fff">${esc(socName(p))}</h3><p style="color:var(--mu);font-size:12px">@${esc(p.username||'')}</p></div></div><div class="soc-prof-grid"><div><b>${p.level||1}</b><small>Seviye</small></div><div><b>${p.xp||0}</b><small>XP</small></div><div><b>${socRel(uid)}</b><small>Durum</small></div></div><p style="color:var(--mu);font-size:12px;line-height:1.6;margin:10px 0">TYT/AYT ilerlemesi, soru sayısı, seri ve başarımlar başka kullanıcının özel çalışma verisidir; gizlilik/erişim açık değilse burada gösterilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${socActionsFor(p)}${socRel(uid)==='friend'?`<button class="soc-btn ghost" onclick="socUnfriend('${p.id}')">Arkadaştan Çıkar</button>`:''}${socRel(uid)!=='blocked'?`<button class="soc-btn danger" onclick="socBlock('${p.id}')">Engelle</button>`:''}</div><button class="btn-primary" style="background:#333;margin-top:12px" onclick="closeModal()">Kapat</button>`)}
+function socOpenProfile(uid){const p=socProfiles[uid];if(!p)return; folLoadMine(); folCountsFor(uid).then(c=>folPaintCounts(uid,c));openModal(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${socAvatar(p,64)}<div><h3 style="color:#fff">${esc(socName(p))}</h3><p style="color:var(--mu);font-size:12px">@${esc(p.username||'')}</p></div></div><div class="soc-prof-grid"><div><b>${p.level||1}</b><small>Seviye</small></div><div><b>${p.xp||0}</b><small>XP</small></div><div><b>${socRel(uid)}</b><small>Durum</small></div></div><p style="color:var(--mu);font-size:12px;line-height:1.6;margin:10px 0">TYT/AYT ilerlemesi, soru sayısı, seri ve başarımlar başka kullanıcının özel çalışma verisidir; gizlilik/erişim açık değilse burada gösterilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${socActionsFor(p)}${socRel(uid)==='friend'?`<button class="soc-btn ghost" onclick="socUnfriend('${p.id}')">Arkadaştan Çıkar</button>`:''}${socRel(uid)!=='blocked'?`<button class="soc-btn danger" onclick="socBlock('${p.id}')">Engelle</button>`:''}${socRel(uid)!=='blocked'?folBtnHtml(uid,'soc-btn ghost'):''}<span class="soc-fol-counts" id="folc-${uid}"></span></div><button class="btn-primary" style="background:#333;margin-top:12px" onclick="closeModal()">Kapat</button>`)}
 async function socLoadConvs(){if(!socUid())return;try{const{data,error}=await sbClient.from('direct_messages').select('*').or(`sender_id.eq.${socUid()},receiver_id.eq.${socUid()}`).order('created_at',{ascending:false}).limit(300);if(error){console.warn('[YKS3.0] convs',error);socConvs=[];if(activeTab==='social')renderApp();return}const by={};(data||[]).forEach(m=>{const peer=m.sender_id===socUid()?m.receiver_id:m.sender_id;if(!by[peer])by[peer]={peer,last:m,unread:0};if(m.receiver_id===socUid()&&!m.read_at)by[peer].unread++});socConvs=Object.values(by).sort((a,b)=>new Date(b.last.created_at)-new Date(a.last.created_at));await socLoadProfiles(socConvs.map(c=>c.peer));socUnreadTotal=socConvs.reduce((s,c)=>s+c.unread,0)}catch(e){console.warn('[YKS3.0] convs',e)}if(activeTab==='social')renderApp()}
-function socOpenChat(peer){socTab='chats';socConvPeer=peer;activeTab='social';renderApp();socLoadMessages(peer);socSubscribeDm(peer)}
+function socOpenChat(peer){socTab='chats';socConvPeer=peer;activeTab='social';renderApp();socSubscribeDm(peer);folEnsure(peer).then(()=>{socLoadMsgRequests().then(()=>{ if(activeTab==='social'&&socConvPeer===peer) renderApp(); }); if(socDmMode(peer)==='dm') socLoadMessages(peer); else if(activeTab==='social') renderApp(); })}
 async function socMarkRead(peer){try{await sbClient.from('direct_messages').update({read_at:new Date().toISOString()}).eq('sender_id',peer).eq('receiver_id',socUid()).is('read_at',null)}catch(_){ }try{const{error}=await sbClient.rpc('mark_dm_read',{from_user:peer});if(error)console.warn('[YKS3.0] mark_read',error.message)}catch(_){ }socConvs.forEach(c=>{if(c.peer===peer)c.unread=0});await socCounters()}
 async function socLoadMessages(peer){socDmLoading=true;if(activeTab==='social')renderApp();try{const{data,error}=await sbClient.from('direct_messages').select('*').or(`and(sender_id.eq.${socUid()},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${socUid()})`).order('created_at',{ascending:true}).limit(200);if(error){console.warn('[YKS3.0] dm',error);socMsgs=[];toast('Mesajlar yüklenemedi: '+error.message)}else{socMsgs=Array.isArray(data)?data:[];await socMarkRead(peer)}await socLoadProfiles([peer])}catch(e){socMsgs=[]}socDmLoading=false;if(activeTab==='social'&&socConvPeer===peer)renderApp()}
-async function socSendDm(){const inp=$('soc-dm-input');if(!inp||!socConvPeer)return;const txt=inp.value.trim();if(!txt)return;if(socBlocks.includes(socConvPeer))return toast('Engellediğiniz kullanıcıya mesaj gönderilemez.');inp.value='';try{const{error}=await sbClient.rpc('send_dm',{to_user:socConvPeer,content:txt});if(error){const ins=await sbClient.from('direct_messages').insert({sender_id:socUid(),receiver_id:socConvPeer,content:txt.slice(0,2000)});if(ins.error){console.warn('[YKS3.0] dm send',error,ins.error);return toast('Mesaj gönderilemedi: '+ins.error.message)}}await socLoadMessages(socConvPeer);await socLoadConvs()}catch(e){toast('Mesaj gönderilemedi: '+(e&&e.message||e))}}
-function socSubscribeDm(peer){try{if(socDmChannel){sbClient.removeChannel(socDmChannel);socDmChannel=null}socDmChannel=sbClient.channel('dm_'+socUid()+'_'+peer).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},async(payload)=>{const m=payload&&payload.new;if(!m)return;const mine=(m.sender_id===socUid()&&m.receiver_id===peer)||(m.sender_id===peer&&m.receiver_id===socUid());if(!mine)return;if(!socMsgs.some(x=>x.id===m.id))socMsgs.push(m);if(m.sender_id===peer)await socMarkRead(peer);if(activeTab==='social')renderApp();socLoadConvs()}).subscribe()}catch(e){console.warn('[YKS3.0] dm channel',e)}}
+async function socSendDm(){
+  const inp=$('soc-dm-input'); if(!inp||!socConvPeer) return;
+  const txt=inp.value.trim(); if(!txt) return;
+  const _peer=socConvPeer;
+  if(socBlocks.includes(_peer)) return toast('Engellediğiniz kullanıcıya mesaj gönderilemez.');
+  await socRefreshDmMode(_peer);
+  const mode=socDmMode(_peer);
+  if(mode==='none'){
+    toast('Bu kullanıcıya mesaj göndermek için önce onu takip etmelisin.');
+    renderApp(); return;
+  }
+  if(mode==='request_pending') return toast('Mesaj isteğin bekliyor. Kabul edilene kadar yeni mesaj gönderemezsin.');
+  inp.value='';
+  try{
+    const {data,error}=await sbClient.rpc('send_dm_secure',{p_to:_peer,p_content:txt});
+    if(error) throw error;
+    const m=(data&&data.mode)||'dm';
+    if(m==='request'){ toast('Mesaj isteği gönderildi. Karşı taraf kabul ederse sohbet açılacak.'); await socLoadMsgRequests(); renderApp(); return; }
+    /* dm: yerel ekle (realtime da ekleyecek; id ile cift koruma var) */
+    if(data&&data.message_id&&!socMsgs.some(x=>x.id===data.message_id)){
+      const row={id:data.message_id,sender_id:socUid(),receiver_id:_peer,content:txt,created_at:new Date().toISOString(),read_at:null};
+      socMsgs.push(row); socAppendMsgDom(row);
+    } else { await socLoadMessages(_peer); }
+    await socLoadConvs();
+  }catch(e){
+    const msg=(e&&e.message)||String(e);
+    /* eski send_dm RPC'si varsa fallback degil: izin hatalarini oldugu gibi goster, direct_messages'a dogrudan yazma YOK */
+    if(/no_follow/.test(msg)) toast('Bu kullanıcıya mesaj göndermek için önce onu takip etmelisin.');
+    else if(/request_pending/.test(msg)) toast('Mesaj isteğin hâlâ bekliyor; kabul edilene kadar mesaj gönderemezsin.');
+    else if(/blocked/.test(msg)) toast('Bu kullanıcıyla iletişim engellenmiş.');
+    else if(/invite|permission|42501|PGRST202|Could not find the function/i.test(msg)) toast('Mesaj gönderilemedi: sunucu tarafı izin kuralı (send_dm_secure) uygulanmamış olabilir. Migration 20261212_rooms_dm.sql gerekli. ('+msg+')');
+    else toast('Mesaj gönderilemedi: '+msg);
+    inp.value=txt;
+  }
+}
+let socDmPeerKey='';
+function socAppendMsgDom(m){
+  /* Tum sayfayi yeniden cizmeden tek mesaj balonunu DOM'a ekle */
+  const wrap=$('soc-msgs'); if(!wrap) return;
+  if(wrap.querySelector('.hm-empty')&&socMsgs.length===1) wrap.innerHTML='';
+  const mine=m.sender_id===socUid();
+  const div=document.createElement('div'); div.className='soc-msg '+(mine?'me':'them');
+  div.innerHTML=`<div class="soc-bubble">${esc(m.content||'')}<small>${socFmtMsgTime(m.created_at)}${mine?' · '+(m.read_at?'Okundu':'Gönderildi'):''}</small></div>`;
+  wrap.appendChild(div); wrap.scrollTop=wrap.scrollHeight;
+}
+function socCleanupDm(){ if(socDmChannel){ try{sbClient.removeChannel(socDmChannel)}catch(_){} socDmChannel=null; } socDmPeerKey=''; }
+function socSubscribeDm(peer){
+  const key=socUid()+'_'+peer;
+  if(socDmChannel&&socDmPeerKey===key) return; /* ayni sohbet: tek abonelik */
+  socCleanupDm(); socDmPeerKey=key;
+  try{
+    socDmChannel=sbClient.channel('dm_'+key).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},async(payload)=>{
+      const m=payload&&payload.new; if(!m||!m.id) return;
+      const belongs=(m.sender_id===socUid()&&m.receiver_id===peer)||(m.sender_id===peer&&m.receiver_id===socUid());
+      if(!belongs) return;
+      if(socMsgs.some(x=>x.id===m.id)) return; /* cift mesaj koruma */
+      socMsgs.push(m);
+      if(m.sender_id===peer) await socMarkRead(peer);
+      if(activeTab==='social'&&socTab==='chats'&&socConvPeer===peer) socAppendMsgDom(m);
+      else { socUnreadTotal++; if(activeTab==='social') renderApp(); }
+    }).subscribe();
+  }catch(e){ console.warn('[YKS4] dm channel',e); }
+}
 async function socLoadNotifs(){if(!socUid())return;try{const{data,error}=await sbClient.from('notifications').select('*').eq('user_id',socUid()).order('created_at',{ascending:false}).limit(50);if(error){console.warn('[YKS3.0] notifs',error);socNotifs=[]}else socNotifs=Array.isArray(data)?data:[]}catch(_){socNotifs=[]}if(activeTab==='social')renderApp()}
 async function socMarkAllRead(){try{const{error}=await sbClient.from('notifications').update({is_read:true}).eq('user_id',socUid()).eq('is_read',false);if(error){try{await sbClient.rpc('mark_all_notifications_read')}catch(_){}return toast('Bildirimler işaretlenemedi: '+error.message)}socNotifs.forEach(n=>n.is_read=true);socNotifCount=0;toast('Tüm bildirimler okundu.');renderApp()}catch(e){toast('Bildirimler işaretlenemedi: '+(e&&e.message||e))}}
-function socNotifText(n){const p=n.payload||{},who=p.from_name||p.from_username||'Bir kullanıcı';if(n.type==='friend_request')return `${who} sana arkadaşlık isteği gönderdi.`;if(n.type==='friend_accepted')return `${who} arkadaşlık isteğini kabul etti.`;if(n.type==='dm')return `${who}: ${String(p.preview||p.content||'yeni mesaj').slice(0,80)}`;if(n.type==='clan_invite')return `${who} seni klana davet etti.`;if(n.type==='tournament')return String(p.text||'Turnuva bildirimi');return String(p.text||n.type||'Bildirim')}
-function socGoTab(k){socTab=k;if(k==='chats'&&!socConvPeer)socLoadConvs();if(k==='notifications')socLoadNotifs();renderApp()}
+function socNotifText(n){const p=n.payload||{},who=p.from_name||p.from_username||'Bir kullanıcı';if(n.type==='friend_request')return `${who} sana arkadaşlık isteği gönderdi.`;if(n.type==='friend_accepted')return `${who} arkadaşlık isteğini kabul etti.`;if(n.type==='dm')return `${who}: ${String(p.preview||p.content||'yeni mesaj').slice(0,80)}`;if(n.type==='dm_request')return `${who} sana mesaj isteği gönderdi.`;if(n.type==='dm_request_accepted')return `${who} mesaj isteğini kabul etti.`;if(n.type==='clan_invite')return `${who} seni klana davet etti.`;if(n.type==='tournament')return String(p.text||'Turnuva bildirimi');return String(p.text||n.type||'Bildirim')}
+function socGoTab(k){socTab=k;if(k==='chats'&&!socConvPeer){socLoadConvs();socLoadMsgRequests();}if(k==='notifications')socLoadNotifs();renderApp()}
 let socFriendChan=null;
 function socWatchFriends(){if(socFriendChan||!socUid())return;try{socFriendChan=sbClient.channel('friends_'+socUid()).on('postgres_changes',{event:'*',schema:'public',table:'friendships'},()=>{socLoadedOnce=false;socFriendsAt=0;socLoadFriends(true);if(activeTab==='social')renderApp()}).subscribe()}catch(e){console.warn('[YKS3.0] friend channel',e)}}
 function renderSocialPage(){socWatchFriends();const tabs=[['friends','Arkadaşlarım'],['add','Arkadaş Ekle'],['requests',`Gelen İstekler${socIncoming.length?socBadge(socIncoming.length):''}`],['chats',`Mesajlar${socUnreadTotal?socBadge(socUnreadTotal):''}`],['notifications',`Bildirimler${socNotifCount?socBadge(socNotifCount):''}`],['rank','Sıralama']];let body='';
 if(socTab==='add'){body=`<div class="hm-card ya2-card"><div class="hm-h">Kullanıcı Adıyla Ara</div><div class="soc-search-row"><input class="hm-in" id="soc-q" placeholder="örn: ahmet_yks" maxlength="24" onkeydown="if(event.key==='Enter')socSearchUsers(this.value)"><button class="hm-send" onclick="socSearchUsers(document.getElementById('soc-q').value)" aria-label="Ara">${ICO.send||'Ara'}</button></div>${socSearchNote?`<div class="hm-empty" style="margin-top:10px">${esc(socSearchNote)}</div>`:''}${socSearchResults?socSearchResults.map(p=>socUserRow(p,socActionsFor(p))).join(''):''}</div>`}
 else if(socTab==='requests'){body=`<div class="hm-card ya2-card"><div class="hm-h">Gelen İstekler <span>${socIncoming.length} bekliyor</span></div>${socIncoming.length?socIncoming.map(f=>{const p=socProfiles[f.id];return p?socUserRow(p,`<button class="soc-btn" onclick="socRespond('${p.id}',true)">Kabul Et</button><button class="soc-btn ghost" onclick="socRespond('${p.id}',false)">Reddet</button>`):''}).join(''):'<div class="hm-empty">Bekleyen arkadaşlık isteğin yok.</div>'}<div class="ya2-sub">Gönderilen İstekler</div>${socOutgoing.length?socOutgoing.map(f=>{const p=socProfiles[f.id];return p?socUserRow(p,`<button class="soc-btn ghost" onclick="socCancelRequest('${p.id}')">Geri Çek</button>`):''}).join(''):'<div class="hm-empty">Gönderilmiş bekleyen isteğin yok.</div>'}<div class="ya2-sub">Engellenenler</div>${socBlocks.length?socBlocks.map(id=>{const p=socProfiles[id];return p?socUserRow(p,`<button class="soc-btn ghost" onclick="socUnblock('${id}')">Engeli Kaldır</button>`):''}).join(''):'<div class="hm-empty">Engellenen kullanıcı yok.</div>'}</div>`}
-else if(socTab==='chats'){if(socConvPeer){const peer=socProfiles[socConvPeer]||{id:socConvPeer,display_name:'Oyuncu'};const msgs=socDmLoading?'<div class="hm-empty">Mesajlar yükleniyor...</div>':socMsgs.length?socMsgs.map(m=>{const mine=m.sender_id===socUid();return `<div class="soc-msg ${mine?'me':'them'}"><div class="soc-bubble">${esc(m.content||'')}<small>${socFmtMsgTime(m.created_at)}${mine?' · '+(m.read_at?'Okundu':'Gönderildi'):''}</small></div></div>`}).join(''):'<div class="hm-empty">Henüz mesaj yok. İlk mesajı sen gönder.</div>';body=`<div class="hm-card ya2-card soc-chat-card"><div class="soc-chat-head"><button class="soc-btn ghost" onclick="socConvPeer=null;renderApp();socLoadConvs()">← Sohbetler</button><div class="soc-user-info"><b>${esc(socName(peer))}</b><small>@${esc(peer.username||'')}</small></div><button class="soc-btn ghost" onclick="socOpenProfile('${peer.id}')">Profil</button></div><div class="soc-msgs">${msgs}</div><div class="soc-search-row"><input class="hm-in" id="soc-dm-input" placeholder="Mesaj yaz..." maxlength="2000" onkeydown="if(event.key==='Enter')socSendDm()"><button class="hm-send" onclick="socSendDm()" aria-label="Gönder">${ICO.send||'➤'}</button></div></div>`}else{body=`<div class="hm-card ya2-card"><div class="hm-h">Özel Mesajlar <span>${socUnreadTotal} okunmamış</span></div>${socConvs.length?socConvs.map(c=>{const p=socProfiles[c.peer]||{id:c.peer,display_name:'Oyuncu'};return `<div class="soc-conv" onclick="socOpenChat('${c.peer}')">${socAvatar(p,48)}<div class="soc-user-info"><b>${esc(socName(p))} ${c.unread?socBadge(c.unread):''}</b><small>${esc(String(c.last.content||'').slice(0,60))}</small></div><small class="soc-conv-time">${socFmtTime(c.last.created_at)}</small></div>`}).join(''):'<div class="hm-empty">Henüz sohbet yok. Arkadaşlar sekmesinden bir arkadaşına mesaj gönder.</div>'}</div>`}}
-else if(socTab==='notifications'){body=`<div class="hm-card ya2-card"><div class="hm-h">Bildirimler <span>${socNotifCount} okunmamış</span></div><div class="hm-btns"><button class="hm-btn fill" onclick="socMarkAllRead()">Tümünü Okundu İşaretle</button></div>${socNotifs.length?socNotifs.map(n=>`<div class="soc-notif ${n.is_read?'':'unread'}"><span>${socNotifText(n)}</span><small>${socFmtMsgTime(n.created_at)}</small></div>`).join(''):'<div class="hm-empty">Bildirim yok. notifications tablosu uygulanmadıysa burası boş kalır.</div>'}</div>`}
+else if(socTab==='chats'){socWatchMsgRequests();if(socConvPeer){const peer=socProfiles[socConvPeer]||{id:socConvPeer,display_name:'Oyuncu'};const dmMode=socDmMode(socConvPeer);const incomingReq=socMsgReqs.find(r=>r.sender_id===socConvPeer&&r.receiver_id===socUid()&&r.status==='pending');const msgsHtml=(dmMode==='dm'||incomingReq)?(socDmLoading?'<div class="hm-empty">Mesajlar yükleniyor...</div>':socMsgs.length?socMsgs.map(m=>{const mine=m.sender_id===socUid();return `<div class="soc-msg ${mine?'me':'them'}"><div class="soc-bubble">${esc(m.content||'')}<small>${socFmtMsgTime(m.created_at)}${mine?' · '+(m.read_at?'Okundu':'Gönderildi'):''}</small></div></div>`}).join(''):'<div class="hm-empty">Henüz mesaj yok.</div>'):'';
+let foot='';
+if(socBlocks.includes(socConvPeer)) foot='<div class="hm-empty">Bu kullanıcıyı engelledin; mesaj gönderilemez.</div>';
+else if(dmMode==='dm') foot=`<div class="soc-search-row"><input class="hm-in" id="soc-dm-input" placeholder="Mesaj yaz..." maxlength="2000" onkeydown="if(event.key==='Enter')socSendDm()"><button class="hm-send" onclick="socSendDm()" aria-label="Gönder">${ICO.send||'➤'}</button></div>`;
+else if(incomingReq) foot=`<div class="hm-card" style="margin:8px 0"><p style="font-size:13px;margin-bottom:8px"><b>${esc(socName(peer))}</b> sana mesaj isteği gönderdi:</p><p style="background:rgba(255,255,255,.05);border-radius:12px;padding:10px;font-size:13px">${esc(incomingReq.first_message||'')}</p><div class="hm-btns"><button class="hm-btn fill" onclick="socRespondMsgRequest('${peer.id}',true)">Kabul Et</button><button class="hm-btn" onclick="socRespondMsgRequest('${peer.id}',false)">Reddet</button></div></div>`;
+else if(dmMode==='request_pending') foot='<div class="hm-empty">Mesaj isteğin bekliyor. Kabul edilene kadar yeni mesaj gönderemezsin.</div>';
+else if(dmMode==='request'&&socMsgReqs.some(r=>r.sender_id===socUid()&&r.receiver_id===socConvPeer&&r.status==='rejected')) foot=`<div class="hm-empty">Önceki mesaj isteğin reddedildi. İstersen yeni bir istek gönderebilirsin:</div><div class="soc-search-row"><input class="hm-in" id="soc-dm-input" placeholder="Yeni istek mesajı..." maxlength="2000" onkeydown="if(event.key==='Enter')socSendDm()"><button class="hm-send" onclick="socSendDm()" aria-label="Gönder">${ICO.send||'➤'}</button></div>`;
+else if(dmMode==='request') foot=`<div class="hm-empty">Bu kullanıcıyla karşılıklı takip yok. İlk mesajın <b>mesaj isteği</b> olarak gidecek; kabul ederse sohbet açılacak.</div><div class="soc-search-row"><input class="hm-in" id="soc-dm-input" placeholder="İstek mesajı yaz..." maxlength="2000" onkeydown="if(event.key==='Enter')socSendDm()"><button class="hm-send" onclick="socSendDm()" aria-label="Gönder">${ICO.send||'➤'}</button></div>`;
+else if(dmMode==='none') foot=`<div class="hm-empty">Mesaj göndermek için önce bu kullanıcıyı takip etmelisin. <button class="soc-btn" onclick="folToggle('${peer.id}')">Takip Et</button></div>`;
+else foot=`<div class="hm-empty">İzin durumu yükleniyor...</div>`;
+body=`<div class="hm-card ya2-card soc-chat-card"><div class="soc-chat-head"><button class="soc-btn ghost" onclick="socConvPeer=null;renderApp();socLoadConvs();socLoadMsgRequests()">← Sohbetler</button><div class="soc-user-info"><b>${esc(socName(peer))}</b><small>@${esc(peer.username||'')}</small></div><button class="soc-btn ghost" onclick="socOpenProfile('${peer.id}')">Profil</button></div><div class="soc-msgs">${msgsHtml}</div>${foot}</div>`}else{const pendingReqs=socMsgReqs.filter(r=>r.receiver_id===socUid()&&r.status==='pending');const sentReqs=socMsgReqs.filter(r=>r.sender_id===socUid()&&r.status==='pending');body=`<div class="hm-card ya2-card"><div class="hm-h">Özel Mesajlar <span>${socUnreadTotal} okunmamış</span></div>${pendingReqs.length?`<div class="ya2-sub">Mesaj İstekleri (${pendingReqs.length})</div>`+pendingReqs.map(r=>{const p=socProfiles[r.sender_id]||{id:r.sender_id,display_name:'Oyuncu'};return `<div class="soc-conv"><div onclick="socOpenChat('${p.id}')">${socAvatar(p,48)}</div><div class="soc-user-info" onclick="socOpenChat('${p.id}')"><b>${esc(socName(p))}</b><small>${esc(String(r.first_message||'').slice(0,70))}</small></div><button class="soc-btn" onclick="socRespondMsgRequest('${p.id}',true)">Kabul Et</button><button class="soc-btn ghost" onclick="socRespondMsgRequest('${p.id}',false)">Reddet</button></div>`}).join(''):''}${sentReqs.length?`<div class="ya2-sub">Bekleyen İsteklerin</div>`+sentReqs.map(r=>{const p=socProfiles[r.receiver_id]||{id:r.receiver_id,display_name:'Oyuncu'};return `<div class="soc-conv"><div class="soc-user-info"><b>${esc(socName(p))}</b><small>Kabul bekleniyor</small></div></div>`}).join(''):''}${socConvs.length?socConvs.map(c=>{const p=socProfiles[c.peer]||{id:c.peer,display_name:'Oyuncu'};return `<div class="soc-conv" onclick="socOpenChat('${c.peer}')">${socAvatar(p,48)}<div class="soc-user-info"><b>${esc(socName(p))} ${c.unread?socBadge(c.unread):''}</b><small>${esc(String(c.last.content||'').slice(0,60))}</small></div><small class="soc-conv-time">${socFmtTime(c.last.created_at)}</small></div>`}).join(''):'<div class="hm-empty">Henüz sohbet yok.</div>'}</div>`}}
+else if(socTab==='notifications'){body=`<div class="hm-card ya2-card"><div class="hm-h">Bildirimler <span>${socNotifCount} okunmamış</span></div><div class="hm-btns"><button class="hm-btn fill" onclick="socMarkAllRead()">Tümünü Okundu İşaretle</button></div><div class="ya2-sub">Bildirim Tercihleri</div><div class="np-prefs">${[['dm','Özel Mesaj'],['friend_request','Arkadaşlık İsteği'],['friend_accepted','İstek Kabulü'],['follow','Takip'],['room_invite','Oda Daveti'],['task_reminder','Görev Hatırlatma'],['study_reminder','Çalışma Hatırlatma'],['goal','Hedef Hatırlatma']].map(([k,l])=>`<label class="np-pref"><input type="checkbox" ${npPrefs[k]?'checked':''} onchange="npSavePrefs({'${k}':this.checked})"> ${l}</label>`).join('')}</div>${socNotifs.length?socNotifs.map(n=>`<div class="soc-notif ${n.is_read?'':'unread'}" onclick="npOpen(socNotifs.find(x=>x.id==='${n.id}'))" style="cursor:pointer"><span>${socNotifText(n)}</span><small>${socFmtMsgTime(n.created_at)}</small></div>`).join(''):'<div class="hm-empty">Bildirim yok. notifications tablosu uygulanmadıysa burası boş kalır.</div>'}</div>`}
 else if(socTab==='rank'){const mine={id:socUid(),display_name:(currentProfile&&currentProfile.display_name)||'Sen',username:(currentProfile&&currentProfile.username)||'',xp:(currentProfile&&currentProfile.xp)||0,level:(currentProfile&&currentProfile.level)||1};const all=[mine,...socFriends.map(f=>socProfiles[f.id]).filter(Boolean)].sort((a,b)=>(b.xp||0)-(a.xp||0));body=`<div class="hm-card ya2-card"><div class="hm-h">Arkadaşlarla XP Sıralaması</div><p style="color:var(--mu);font-size:12px;line-height:1.6;margin-bottom:8px">Sıralama profiles tablosundaki gerçek XP değerlerinden hesaplanır. Başka kullanıcıların haftalık soru verisi istemciye açık olmadığından uydurulmadan gösterilmez.</p>${all.map((p,i)=>`<div class="soc-rank"><b class="soc-rank-no">#${i+1}</b>${socAvatar(p,40)}<div class="soc-user-info"><b>${esc(socName(p))}${p.id===socUid()?' (Sen)':''}</b><small>Seviye ${p.level||1}</small></div><b style="color:var(--gold)">${p.xp||0} XP</b></div>`).join('')}${!socFriends.length?'<div class="hm-empty">Sıralamada görünecek arkadaşın yok.</div>':''}</div>`}
 else{body=`<div class="hm-card ya2-card"><div class="hm-h">Arkadaşlarım <span>${socFriends.length} kişi</span></div>${socLoadNote?`<div class="hm-empty" style="margin-bottom:10px">${esc(socLoadNote)}</div>`:''}${!socLoadedOnce&&socLoading?'<div class="hm-empty">Arkadaşlar yükleniyor...</div>':socFriends.length?socFriends.map(f=>{const p=socProfiles[f.id];return p?socUserRow(p,socActionsFor(p)):''}).join(''):'<div class="hm-empty">Henüz arkadaşın yok. Arkadaş Ekle sekmesinden ara.</div>'}<div class="hm-btns"><button class="hm-btn" onclick="socTab=\'add\';renderApp()">Arkadaş Ekle</button></div></div>`}
 return `<div class="hm"><div class="league-top"><div class="league-icon-big">${ICO.friends?ICO.friends.replace('<svg','<svg style="width:30px;height:30px;color:#fff"'):''}</div><div class="league-title-main">SOSYAL</div><div class="league-sub-main">Arkadaşlarınla çalış, mesajlaş ve yarış</div></div><div class="soc-tabs">${tabs.map(([k,l])=>`<button class="soc-tab ${socTab===k?'on':''}" onclick="socGoTab('${k}')">${l}</button>`).join('')}</div>${body}</div>`}
@@ -7543,9 +8650,9 @@ function renderStudyHub() {
       [ICN.clock, 'Çalışma Geçmişim', 'Tamamlanan görevlerin ve çalışma serin', "openCalendarTab('history')"],
       [ICN.target, 'Hedeflerim', 'Üniversite, bölüm ve günlük çalışma hedeflerin', "openCoachTab('notifications')"],
       [ICN.bot, 'YKS Yapay Zekâ Koçu', 'Gerçek verilerinle kişisel koçluk', "openCoachTab('chat')"]
-    ]) + `<div class="section-title">Yakında Eklenecekler</div>` + hubItems([
-      [ICN.clock, 'Odak Kronometresi', 'Pomodoro ve ders bazlı çalışma sayacı', "openSoonPage('timer')", 1],
-      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla ortak odaklanma odaları', "openSoonPage('rooms')", 1]
+    ]) + `<div class="section-title">Odak ve Birlikte Çalışma</div>` + hubItems([
+      [ICN.clock, 'Odak Kronometresi', 'Pomodoro ve ders bazlı çalışma sayacı', "openTimerTab()"],
+      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla ortak odaklanma odaları', "openRoomsTab()"]
     ]) + `</div>`;
 }
 function renderCompeteHub() {
@@ -7567,7 +8674,7 @@ function renderCompeteHub() {
       [ICN.sword, 'Yarışmalar', '1v1 düello, 4 kişilik, turnuva ve klan savaşı', "activeTab='duels';renderApp()"],
       [ICN.cup, 'Ligler', 'Haftalık bireysel ve kulüp sıralaması', "activeTab='leagues';renderApp()"],
       [ICN.shield, 'Klanlar', 'Ekibini kur, sohbet et ve puan topla', "activeTab='clan';renderApp()"],
-      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla birlikte odaklanarak çalış', "openSoonPage('rooms')", 1]
+      [ICN.users, 'Çalışma Odaları', 'Arkadaşlarınla birlikte odaklanarak çalış', "openRoomsTab()"]
     ]) + `</div>`;
 }
 
@@ -10443,7 +11550,7 @@ function renderPlaceholder() {
   return renderSoonPage('rooms');
 }
 
-try{history.replaceState({navModal:true,sig:'home'},'','#home')}catch(_){}
+try{history.replaceState({navModal:true,sig:'home'},'','#home')}catch(_){} navArmGuard(); setTimeout(()=>{ try{focusLoad(); if(focusState&&focusState.running) focusStartTick(); npSubscribe(); npLoadPrefs(); setInterval(npCheckLocalReminders,60000);}catch(_){} },1200);
 init().catch(e => bootLog('HATA (init): ' + (e && e.message)));
 </script>
 <script>
