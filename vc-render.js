@@ -17,6 +17,7 @@ function renderRoomsListPage(){
       ${r.description?`<div class="vc-sub">${esc(r.description)}</div>`:''}
       <div class="vc-cap"><span>${cnt}/12 dolu · ${Math.max(0,12-cnt)} boş sıra</span><span class="vc-bar"><i style="width:${Math.round(cnt/12*100)}%"></i></span></div>
       <button class="hm-btn ${full?'':'fill'}" ${full?'disabled':''} onclick="roomOpen('${r.id}')">${full?'Sınıf Dolu (12/12)':'Sınıfa Gir'}</button>
+      ${r.owner_id===socUid()?`<button class="soc-btn danger" style="margin-top:8px;width:100%" onclick="roomDeleteClass('${r.id}')">🗑 Sınıfı Sil / Kapat</button>`:''}
     </div>`;
   }).join(''):'<div class="hm-empty">Arama/filtreye uygun sınıf yok. Yeni sınıf oluşturmayı deneyebilirsin.</div>';
   return `<div class="hm"><div class="league-top"><div class="league-icon-big">${ICN.users?ICN.users.replace('<svg','<svg style="width:30px;height:30px;color:#fff"'):''}</div><div class="league-title-main">SANAL SINIFLAR</div><div class="league-sub-main">Birlikte ders çalışılan 12 kişilik sınıflar</div></div>
@@ -92,7 +93,8 @@ function renderClassroomPage(){
   <div class="vc-seats">${allSeats}</div>
   <div class="vc-actions">
     ${roomFocusState.running?`<button class="hm-btn fill" onclick="roomFocusPause()">Kişisel Süreyi Duraklat</button>`:`<button class="hm-btn fill" onclick="roomFocusStart()">Kişisel Süreyi Başlat</button>`}
-    ${me?`<button class="hm-btn" onclick="roomLeave('${roomCurrent}')">Ayrıl</button>`:`<button class="hm-btn fill" onclick="roomJoinClassroom()">Katıl</button>`}
+    ${me?`<button class="hm-btn" onclick="roomAskLeave('${roomCurrent}')">Ayrıl</button>`:`<button class="hm-btn fill" onclick="roomJoinClassroom()">Katıl</button>`}
+    ${owner?`<button class="hm-btn" style="border-color:rgba(255,92,108,.6);color:var(--no)" onclick="roomDeleteClass('${roomCurrent}')">🗑 Sınıfı Kapat / Sil</button>`:''}
   </div>
   ${owner?(room.timer_running?`<div class="vc-ownerbar"><span>⏱ Ortak süre çalışıyor: <b id="room-board-timer2">${focusFmt(boardSec*1000)}</b></span><button class="hm-btn" onclick="roomTimerCmd('pause')">Duraklat</button><button class="hm-btn" onclick="roomTimerCmd('finish')">Bitir</button></div>`:`<div class="vc-ownerbar"><span>⏱ Ortak ders süresi</span><button class="hm-btn fill" onclick="roomTimerCmd('start')">Ortak Süreyi Başlat (Hoca)</button></div>`):''}
   <div class="vc-statusline">${members.length}/12 dolu${!me?' · oturmak ve yazmak için önce Katıl’a bas':''}</div>
@@ -103,11 +105,49 @@ function renderClassroomPage(){
     <label class="rc-lbl">Açıklama</label><input class="hm-in" id="room-upd-desc" value="${esc(room.description||'')}" maxlength="300" style="margin-bottom:8px">
     <label class="rc-lbl">Yeni özel şifre (boş bırakırsan değişmez)</label><input class="hm-in" id="room-upd-pwd" type="password" maxlength="40" style="margin-bottom:10px">
     <div class="hm-btns"><button class="hm-btn fill" onclick="roomUpdateMeta()">Kaydet</button><button class="hm-btn" onclick="roomCloseRoom()">Kapat</button></div>
+    <div class="ya2-sub">Üyeler — Çıkar / Öğretmen Yap</div>
+    <div>${members.filter(m=>m.user_id!==socUid()).map(m=>{const pr=socProfiles[m.user_id]||{id:m.user_id,display_name:'Oyuncu'};return `<div class="vc-att-row" style="cursor:default"><span>${esc(socName(pr))}${socRoleBadge(m.user_id)}</span><span class="vc-att-mark"><button class="soc-btn danger" onclick="roomKickMember('${m.user_id}')">Çıkar</button> <button class="soc-btn ghost" onclick="roomTransferOwner('${m.user_id}')">Öğretmen Yap</button></span></div>`}).join('')||'<div class="vc-sub">Çıkarılacak üye yok.</div>'}</div>
+
     <div class="ya2-sub">Arkadaş Davet Et</div><div style="display:flex;gap:6px;flex-wrap:wrap">${socFriends.map(f=>{const p=socProfiles[f.id];return p?`<button class="soc-btn ghost" onclick="roomInviteMember('${p.id}')">${esc(socName(p))}</button>`:''}).join('')||'<span class="vc-sub">Arkadaş yok.</span>'}</div>
   </details>`:''}
   </div>`;
 }
+function roomIsOwner(roomId){
+  var r=roomList.find(x=>x.id===roomId)||{};
+  return r.owner_id===socUid() || (roomMembers[socUid()]&&roomMembers[socUid()].role==='owner');
+}
+async function roomDeleteClass(roomId){
+  var room=roomList.find(x=>x.id===roomId)||{};
+  if(!roomIsOwner(roomId)) return toast('Bu sınıfın sahibi değilsin; yalnızca sınıfı açan öğretmen silebilir.');
+  if(!confirm('Bu sınıf silinsin mi?\n\n"'+(room.name||'Sınıf')+'" kalıcı olarak kapatılacak; içindeki herkes çıkarılacak ve geri getirilemez.')) return;
+  try{
+    var r=await sbClient.from('study_rooms').delete().eq('id',roomId).eq('owner_id',socUid()).select('id');
+    if(r.error) throw r.error;
+    if(!r.data||!r.data.length){
+      var r2=await sbClient.rpc('leave_study_room',{p_room:roomId});
+      if(r2&&r2.error) throw r2.error;
+    }
+  }catch(e){ return toast('Sınıf silinemedi: '+roomErrText(e)); }
+  roomList=roomList.filter(x=>x.id!==roomId);
+  if(roomCurrent===roomId){
+    await roomFocusFinishAndLeave().catch(function(){});
+    roomHeartbeatStop(); roomFocusStopTick(); roomFocusState={running:false,accumMs:0,startedAt:0,loaded:false};
+    roomCurrent=null; roomTab='list'; roomMembers={};
+  }
+  toast('Sınıf kapatıldı / silindi.');
+  renderApp(); roomLoadList();
+}
+async function roomAskLeave(id){
+  if(roomIsOwner(id)){
+    var room=roomList.find(x=>x.id===id)||{};
+    var ok=confirm('Öğretmen olarak çıkarsan bu sınıf KAPANACAK ve silinecek.\n\n"'+(room.name||'Sınıf')+'" içindeki herkes çıkarılacak, sınıf geri getirilemez.\n\nYine de çıkmak istiyor musun?');
+    if(!ok) return;
+    await roomDeleteClass(id);
+    return;
+  }
+  if(!confirm('Sınıftan ayrılmak istiyor musun?')) return;
+  await roomLeave(id);
+}
 async function roomCloseRoom(){
-  if(!confirm('Sınıf kapatılsın mı? Tüm üyeler çıkar.')) return;
-  await roomLeave(roomCurrent);
+  await roomDeleteClass(roomCurrent);
 }
