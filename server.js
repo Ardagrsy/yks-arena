@@ -18,7 +18,7 @@ app.use((req,res,next)=>{
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy',
     "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; " +
-    "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; " +
     "connect-src 'self' https://asmqlxnlftwshlprdfus.supabase.co wss://asmqlxnlftwshlprdfus.supabase.co https://*.supabase.co; " +
     "frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
   next();
