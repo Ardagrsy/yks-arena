@@ -97,14 +97,43 @@ async function roomLoadMsgs(){
   }catch(_){}
   if(activeTab==='rooms') renderApp();
 }
+let roomLivePollInt=null;
+function roomLivePoll(){
+  if(roomLivePollInt||!roomCurrent) return;
+  roomLivePollInt=setInterval(async()=>{
+    try{
+      if(activeTab!=='rooms'||!roomCurrent){ return; }
+      /* Tahta + oda durumu yedegi: kanal gecikse bile en fazla birkac sn icinde guncellenir */
+      const cur=roomList.find(r=>r.id===roomCurrent);
+      const {data}=await sbClient.from('study_rooms').select('*').eq('id',roomCurrent).maybeSingle();
+      if(data&&cur){ const changed=(cur.announcement||'')!==(data.announcement||'')||(cur.goal||'')!==(data.goal||'')||!!cur.timer_running!==!!data.timer_running; Object.assign(cur,data); if(changed&&activeTab==='rooms') renderApp(); }
+      /* Sohbet yedegi: son 30 mesaj listeyle karsilastirilir, eksik varsa tamamlanir */
+      const {data:msgs}=await sbClient.from('study_room_messages').select('*').eq('room_id',roomCurrent).order('created_at',{ascending:true}).limit(60);
+      if(Array.isArray(msgs)&&msgs.length){ const have=new Set(roomMsgs.map(x=>x.id)); const add=msgs.filter(m=>!have.has(m.id)); if(add.length){ roomMsgs=roomMsgs.concat(add).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)); if(activeTab==='rooms') renderApp(); } }
+    }catch(_){}
+  },3000);
+}
 function roomWatchMsgs(){
-  if(roomMsgChan||!socUid()) return;
-  try{ roomMsgChan=sbClient.channel('roommsg_'+socUid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'study_room_messages'},(p)=>{
-    const m=p&&p.new; if(!m||m.room_id!==roomCurrent) return;
-    if(roomMsgs.some(x=>x.id===m.id)) return;
-    roomMsgs.push(m); socLoadProfiles([m.sender_id]);
-    if(activeTab==='rooms'){ const w=$('room-chat-msgs'); if(w){ const d=document.createElement('div'); d.className='rc-msg '+(m.sender_id===socUid()?'me':''); const pr=socProfiles[m.sender_id]; d.innerHTML=`<span class="rc-msg-who">${esc(socName(pr))} · ${socFmtMsgTime(m.created_at)}</span><span>${esc(m.content||'')}</span>`; w.appendChild(d); w.scrollTop=w.scrollHeight; } else renderApp(); }
-  }).subscribe(); }catch(_){}
+  roomLivePoll();
+  const key='roomwatch_'+(roomCurrent||'')+'_'+socUid();
+  if(roomMsgChan&&roomMsgChan.__vcKey===key) return;
+  try{ if(roomMsgChan){ try{ sbClient.removeChannel(roomMsgChan); }catch(_){} roomMsgChan=null; } }catch(_){}
+  if(!socUid()||!roomCurrent) return;
+  try{ const ch=sbClient.channel(key,{config:{broadcast:{self:false}}})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'study_room_messages',filter:'room_id=eq.'+roomCurrent},async(p)=>{
+      const m=p&&p.new; if(!m||m.room_id!==roomCurrent) return;
+      if(roomMsgs.some(x=>x.id===m.id)) return;
+      roomMsgs.push(m); await socLoadProfiles([m.sender_id]);
+      if(activeTab==='rooms'){ const w=$('room-chat-msgs'); const pr=socProfiles[m.sender_id]; if(w&&pr){ const d=document.createElement('div'); d.className='rc-msg '+(m.sender_id===socUid()?'me':''); d.innerHTML=`<span class="rc-msg-who">${esc(socName(pr))}${typeof socRoleBadge==='function'?socRoleBadge(m.sender_id):''} · ${socFmtMsgTime(m.created_at)}</span><span>${esc(m.content||'')}</span>`; w.appendChild(d); w.scrollTop=w.scrollHeight; } else renderApp(); }
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'study_rooms',filter:'id=eq.'+roomCurrent},(p)=>{
+      const row=p&&p.new; if(!row||row.id!==roomCurrent) return;
+      const room=roomList.find(r=>r.id===roomCurrent); if(room) Object.assign(room,row);
+      if(activeTab==='rooms') renderApp();
+    })
+    .subscribe((st)=>{ if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ try{ sbClient.removeChannel(ch); }catch(_){} if(roomMsgChan===ch) roomMsgChan=null; setTimeout(()=>roomWatchMsgs(),1500); } });
+    ch.__vcKey=key; roomMsgChan=ch;
+  }catch(_){ try{ roomMsgChan=sbClient.channel(key); }catch(__){} }
 }
 async function roomSendMsg(){
   const inp=$('room-chat-input'); if(!inp||!inp.value.trim()||!roomCurrent) return;
@@ -260,6 +289,19 @@ async function roomKickMember(uid){
     delete roomMembers[uid]; toast('Üye çıkarıldı.'); renderApp();
   }catch(e){ toast('Üye çıkarılamadı: '+roomErrText(e)); }
 }
+async function roomTransferOwner(uid){
+  if(!roomCurrent||!uid||uid===socUid()) return;
+  const pr=socProfiles[uid]||{};
+  if(!confirm((socName(pr)||'Bu kullanıcı')+' öğretmen (sınıf sahibi) yapılacak. Sen üye olacaksın. Emin misin?')) return;
+  try{ const r=await sbClient.rpc('transfer_room_owner',{p_room:roomCurrent,p_new_owner:uid});
+    if(r&&r.error) throw r.error;
+    const room=roomList.find(x=>x.id===roomCurrent); if(room) room.owner_id=uid;
+    roomMembers[uid]&& (roomMembers[uid].role='owner');
+    if(roomMembers[socUid()]){ roomMembers[socUid()].role='member'; if(roomMembers[socUid()].seat_number===0) roomMembers[socUid()].seat_number=null; }
+    toast('Öğretmenlik devredildi.'); if(activeTab==='rooms') renderApp();
+  }catch(e){ toast('Devredilemedi: '+roomErrText(e)+' (transfer_room_owner RPC gerekli olabilir)'); }
+}
+
 
 /* ===== Yoklama ===== */
 let roomAttTimerInt=null;
