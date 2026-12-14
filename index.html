@@ -7,12 +7,16 @@
 <meta property="og:title" content="YKS ARENA">
 <meta property="og:description" content="YKS ARENA - Rekabetçi YKS soru çözme, düello, lig ve klan uygulaması">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#050B14">
+<meta name="theme-color" content="#0B0720">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="YKS Arena">
+<meta name="apple-mobile-web-app-title" content="YKS ARENA">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<script src="./mobile-bridge.js"></script>
 <script>
 window.bootLog = function (t) {
   var b = document.getElementById('boot');
@@ -261,6 +265,7 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .opt.ok { background: rgba(53,212,154,0.2); border-color: var(--ok); }
 .opt.no { background: rgba(255,92,108,0.2); border-color: var(--no); }
 .opt.dim { opacity: 0.45; }
+.opt.joker-ok { background: rgba(53,212,154,0.16); border-color: var(--ok); box-shadow: 0 0 14px rgba(53,212,154,0.25); }
 .expl { margin: 4px 20px 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); font-size: 12px; color: var(--mu); line-height: 1.5; }
 .res-big { text-align: center; padding: 10px 20px; }
 .res-big h1 { font-size: 30px; font-weight: 900; font-style: italic; }
@@ -1313,6 +1318,30 @@ body{
 .adm2-fchip.on{background:linear-gradient(90deg,#7C3AED,#A855F7);color:#fff;border-color:transparent}
 @media(max-width:640px){.adm2-hero{margin:12px 12px 0}.adm2-card{margin:0 12px 12px}.adm2-grid{margin:12px}.adm2-tabs{padding:10px 12px 2px}}
 </style>
+<style id="yks-mobile-native">
+html,body{overscroll-behavior-y:contain;-webkit-text-size-adjust:100%;touch-action:manipulation;}
+.is-mobile-touch body,.is-native-app body{background-attachment:scroll!important;}
+.chat-area,.soc-msgs,.cch-chat-list,.modal-content,.badges-row,.adm2-tabs,.qb-filter-chips,.soc-tabs,.drw{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+#yks-offline-bar{position:sticky;top:0;z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(90deg,rgba(127,29,29,.96),rgba(88,28,135,.95));border-bottom:1px solid rgba(255,92,108,.45);color:#fff;font-size:11.5px;font-weight:700;backdrop-filter:blur(10px);}
+#yks-offline-bar button{flex-shrink:0;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font:800 11px var(--font);cursor:pointer;min-height:32px;}
+body.kbd-open .bottom-nav{display:none!important;}
+body.kbd-open{padding-bottom:18px!important;}
+@media(max-width:420px){
+  .header{padding-left:14px;padding-right:14px;gap:6px;}
+  .ya-back-btn{padding:8px 10px;font-size:11.5px;margin-right:2px;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .header-logo{font-size:17px;}
+  .bottom-nav{padding:6px 4px calc(8px + env(safe-area-inset-bottom));}
+  .nav-item{font-size:9.2px;min-height:50px;}
+  .d-top{margin:0 14px 12px;gap:8px;}
+  .mt-scores,.mt-q,.expl{margin-left:14px;margin-right:14px;}
+  .opt{width:calc(100% - 28px);margin-left:14px;margin-right:14px;}
+  .chat-container{margin:0 14px 18px;height:min(420px,56dvh);}
+  .rooms-grid{padding-left:14px;padding-right:14px;}
+}
+.mob-perm-card{background:linear-gradient(155deg,rgba(124,58,237,.18),rgba(12,8,28,.9));border:1px solid rgba(168,85,247,.38);border-radius:16px;padding:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.mob-perm-card b{display:block;font-size:13.5px;color:#fff;}
+.mob-perm-card small{display:block;font-size:11px;color:var(--mu);margin-top:3px;line-height:1.45;}
+</style>
 </head>
 
 
@@ -1458,6 +1487,7 @@ function uiLoader(text, full) {
 }
 
 function celebrateFx(title, sub, ico) {
+  try { if (window.YksMobile) window.YksMobile.haptic('success'); } catch (_) {}
   const layer = $("fx-layer");
   if (!layer) return;
   clearTimeout(celebrateFx.t);
@@ -1513,15 +1543,49 @@ function buildUniqueUsername(base, userId, fullId) {
   return suffix ? `${cleanBase}_${suffix}` : `${cleanBase}_${Date.now().toString(36)}`;
 }
 
+let authListenerAttached = false;
+function ensureAuthStateListener() {
+  if (authListenerAttached || !sbClient || !sbClient.auth) return;
+  authListenerAttached = true;
+  sbClient.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY' && typeof openRecoveryPasswordModal === 'function') {
+      setTimeout(() => openRecoveryPasswordModal(), 250);
+    }
+  });
+}
+
 // --- BAŞLANGIÇ ---
 async function init() {
+  ensureAuthStateListener();
   const epoch = ++authEpoch;
   $("app").innerHTML = uiLoader('YKS ARENA hazırlanıyor...', true);
-  const { data, error } = await sbClient.auth.getSession();
+  let data = null, error = null;
+  try {
+    const res = await sbClient.auth.getSession();
+    data = res.data; error = res.error;
+  } catch (netErr) {
+    error = netErr;
+  }
   if (epoch !== authEpoch) return;
   if (error) {
     bootLog('');
-    toast('Oturum kontrol edilemedi: ' + error.message);
+    if (window.YksMobile) window.YksMobile.hideSplash();
+    const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+      (window.YksMobile && !window.YksMobile.online) ||
+      /fetch|network|load failed/i.test(String(error.message || error));
+    if (isOffline) {
+      $("app").innerHTML = `
+        <div class="auth-screen">
+          <div class="auth-box" style="text-align:center;">
+            <div class="auth-crest" aria-hidden="true">📡</div>
+            <h1 class="auth-title"><span>Bağlantı</span> Yok</h1>
+            <p class="auth-sub" style="margin-bottom:18px;">İnternet bağlantın şu anda kapalı görünüyor. Wi-Fi veya mobil verini açıp tekrar dene.</p>
+            <button class="btn-primary" onclick="init()">↻ Yeniden Bağlan</button>
+          </div>
+        </div>`;
+      return;
+    }
+    toast('Oturum kontrol edilemedi: ' + (error.message || error));
     renderAuth();
     return;
   }
@@ -1537,17 +1601,20 @@ async function init() {
       if (epoch !== authEpoch) return;
       currentUser = null;
       currentProfile = null;
+      if (window.YksMobile) window.YksMobile.hideSplash();
       renderAuth();
       return;
     }
     bootLog('5/5 Profil yüklendi');
     loadRewardCfg();
     renderApp();
+    if (window.YksMobile) window.YksMobile.hideSplash();
   } else {
     currentUser = null;
     currentProfile = null;
     profileRevision++;
     renderAuth();
+    if (window.YksMobile) window.YksMobile.hideSplash();
   }
   setTimeout(() => bootLog(''), 2500);
 }
@@ -1659,8 +1726,10 @@ function renderAuth() {
 async function forgotPassword(){
   const email=($("a_email")?.value||'').trim();
   if(!email||!email.includes('@')) return toast('Önce yukarıya e-postanı yaz, sonra Şifremi Unuttum\'a tekrar bas.');
+  if(window.YksMobile && !window.YksMobile.ensureOnline('Şifre sıfırlama')) return;
   try{
-    const {error}=await sbClient.auth.resetPasswordForEmail(email,{redirectTo: location.origin+location.pathname});
+    const redir=(window.YksMobile ? window.YksMobile.getAuthRedirectUrl() : (location.origin+location.pathname));
+    const {error}=await sbClient.auth.resetPasswordForEmail(email,{redirectTo: redir});
     if(error) throw error;
     toast('Şifre sıfırlama bağlantısı e-postana gönderildi. Gelen kutunu kontrol et.');
   }catch(e){ toast('Sıfırlama bağlantısı gönderilemedi: '+((e&&e.message)||e)); }
@@ -1669,16 +1738,23 @@ async function login() {
   const email = ($("a_email")?.value || '').trim();
   const pass = $("a_pass")?.value || '';
   if (!email || !pass) return toast("E-posta ve şifre girin.");
+  if (window.YksMobile && !window.YksMobile.ensureOnline('Giriş')) return;
   const btn = $("auth-submit");
   if (btn) { btn.disabled = true; btn.textContent = "Giriş yapılıyor..."; }
-  const { error } = await sbClient.auth.signInWithPassword({ email, password: pass });
-  if (error) {
-    toast(error.message);
+  try {
+    const { error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+    if (error) {
+      toast(error.message);
+      if (btn) { btn.disabled = false; btn.textContent = "Giriş Yap"; }
+    } else {
+      authEpoch++;
+      profileRevision++;
+      init();
+    }
+  } catch (err) {
+    const msg = String((err && err.message) || err || '');
+    toast(/fetch|network|load failed/i.test(msg) ? 'Bağlantı hatası: giriş yapılamadı. İnternetini kontrol edip tekrar dene.' : ('Giriş yapılamadı: ' + msg));
     if (btn) { btn.disabled = false; btn.textContent = "Giriş Yap"; }
-  } else {
-    authEpoch++;
-    profileRevision++;
-    init();
   }
 }
 
@@ -1697,43 +1773,50 @@ async function register() {
   }
   if (!email || !email.includes('@')) return toast("Geçerli bir e-posta girin.");
   if (pass.length < 8) return toast("Güvenlik için şifren en az 8 karakter olmalı.");
+  if (window.YksMobile && !window.YksMobile.ensureOnline('Kayıt')) return;
 
   const display_name = (rawDisplay || username).slice(0, 40);
   const btn = $("auth-submit");
   if (btn) { btn.disabled = true; btn.textContent = "Kayıt yapılıyor..."; }
 
-  const { data: exist, error: existErr } = await sbClient
-    .from('profiles')
-    .select('id')
-    .eq('username', username)
-    .maybeSingle();
-  if (!existErr && exist) {
-    if (btn) { btn.disabled = false; btn.textContent = "Kayıt Ol"; }
-    return toast("Bu kullanıcı adı zaten alınmış!");
-  }
-
-  const { data, error } = await sbClient.auth.signUp({
-    email,
-    password: pass,
-    options: {
-      data: { username, display_name }
+  try {
+    const { data: exist, error: existErr } = await sbClient
+      .from('profiles')
+      .select('id')
+      .eq('username', username)
+      .maybeSingle();
+    if (!existErr && exist) {
+      if (btn) { btn.disabled = false; btn.textContent = "Kayıt Ol"; }
+      return toast("Bu kullanıcı adı zaten alınmış!");
     }
-  });
 
-  if (error) {
-    toast(error.message);
+    const { data, error } = await sbClient.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        data: { username, display_name }
+      }
+    });
+
+    if (error) {
+      toast(error.message);
+      if (btn) { btn.disabled = false; btn.textContent = "Kayıt Ol"; }
+      return;
+    }
+
+    if (data?.session) {
+      authEpoch++;
+      profileRevision++;
+      toast("Kayıt başarılı!");
+      init();
+    } else {
+      toast("Kayıt başarılı! E-posta doğrulaması gerekiyorsa onayladıktan sonra giriş yapın.");
+      setAuthMode('login');
+    }
+  } catch (err) {
+    const msg = String((err && err.message) || err || '');
+    toast(/fetch|network|load failed/i.test(msg) ? 'Bağlantı hatası: kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.' : ('Kayıt yapılamadı: ' + msg));
     if (btn) { btn.disabled = false; btn.textContent = "Kayıt Ol"; }
-    return;
-  }
-
-  if (data?.session) {
-    authEpoch++;
-    profileRevision++;
-    toast("Kayıt başarılı!");
-    init();
-  } else {
-    toast("Kayıt başarılı! E-posta doğrulaması gerekiyorsa onayladıktan sonra giriş yapın.");
-    setAuthMode('login');
   }
 }
 
@@ -1949,9 +2032,80 @@ function navApply(s){
   if(s.qbankSig && s.qbankSig.indexOf('clan:')===0){ var cp=s.qbankSig.split(':'); if(cp[1]) clanTab=cp[1]; if(cp[2]) clanView=cp[2]; }
   if(s.tab==='caldone'){}
 }
+function navTrySubViewBack(dryRun){
+  if(activeTab==='social'&&socConvPeer){
+    if(dryRun) return 'Sohbetler';
+    socConvPeer=null; renderApp(); navScrollSave('social',(navStack[navStack.length-1]||{}).scroll);
+    return true;
+  }
+  if(activeTab==='rooms'&&typeof roomCurrent!=='undefined'&&roomCurrent){
+    if(dryRun) return 'Odalar';
+    try{ if(typeof roomHeartbeatStop==='function') roomHeartbeatStop(); }catch(_){}
+    try{ if(typeof roomFocusStopTick==='function') roomFocusStopTick(); }catch(_){}
+    try{ if(typeof roomLivePollInt!=='undefined'&&roomLivePollInt){ clearInterval(roomLivePollInt); roomLivePollInt=null; } }catch(_){}
+    try{ if(typeof roomMsgChan!=='undefined'&&roomMsgChan){ sbClient.removeChannel(roomMsgChan); roomMsgChan=null; } }catch(_){}
+    roomCurrent=null; roomTab='list'; renderApp();
+    try{ if(typeof roomLoadList==='function') roomLoadList(); }catch(_){}
+    return true;
+  }
+  if(activeTab==='lessons'&&typeof lessonsView!=='undefined'&&lessonsView!=='home'){
+    if(dryRun) return lessonsView==='topic'?'Konular':'Dersler';
+    if(typeof lessonsBack==='function'){ lessonsBack(); return true; }
+  }
+  if(activeTab==='qbank'&&typeof qbView!=='undefined'&&qbView!=='home'){
+    if(dryRun) return 'Soru Bankası';
+    if(qbView==='solve'&&typeof exitQbSolveToHome==='function'){ exitQbSolveToHome(); return true; }
+    if(qbView==='ytest'&&typeof ysBackToBook==='function'){ ysBackToBook(); return true; }
+    qbView='home'; if(typeof qbEditingId!=='undefined') qbEditingId=null; if(typeof qbDraft!=='undefined') qbDraft=null; renderApp(); window.scrollTo(0,0);
+    return true;
+  }
+  if(activeTab==='deneme'&&typeof denemeView!=='undefined'&&(denemeView==='form'||denemeView==='detail')){
+    if(dryRun) return denemeView==='form'?'Deneme':'Denemeler';
+    if(typeof denemeBack==='function'){ denemeBack(); return true; }
+  }
+  if(activeTab==='duels'&&typeof duelView!=='undefined'&&duelView!=='home'){
+    if(['match','dmatch','gmatch'].indexOf(duelView)!==-1){
+      if(dryRun) return 'Yarışmalar';
+      if(typeof openModal==='function'){
+        openModal(
+          '<h3 style="color:#fff;margin-bottom:10px;">Yarışmadan Çıkılsın mı?</h3>' +
+          '<p style="color:var(--mu);font-size:13px;line-height:1.5;margin-bottom:16px;">Aktif bir yarışma içindesin. Çıkarsan maçtan ayrılacaksın.</p>' +
+          '<button class="btn-danger" style="margin-bottom:8px;" onclick="closeModal();if(typeof stopDuel===\'function\')stopDuel();if(typeof stopG===\'function\')stopG();if(typeof clearMatchTimer===\'function\')clearMatchTimer();duelGo(\'home\');">Evet, Yarışmadan Çık</button>' +
+          '<button class="btn-sec" onclick="closeModal()">Devam Et</button>'
+        );
+        return true;
+      }
+    }
+    if(dryRun) return duelView==='setup'?'Bireysel':'Yarışmalar';
+    if(duelView==='setup'&&typeof duelGo==='function'){ duelGo('solo'); return true; }
+    if(duelView==='tdetail'&&typeof openTournaments==='function'){ openTournaments(); return true; }
+    if(duelView==='search'&&typeof cancelDuelSearch==='function'){ cancelDuelSearch(false); return true; }
+    if(duelView==='gsearch'&&typeof cancelGSearch==='function'){ cancelGSearch(); return true; }
+    if(typeof duelGo==='function'){ duelGo('home'); return true; }
+  }
+  if(activeTab==='targetuni'&&typeof tuView!=='undefined'&&tuView!=='home'&&tuView!=='detail'){
+    if(dryRun) return 'Hedefim';
+    if(typeof tuCancelChange==='function'){ tuCancelChange(); return true; }
+  }
+  if(activeTab==='smartcards'&&typeof fcView!=='undefined'&&fcView!=='home'){
+    if(dryRun) return 'Akıllı Kartlar';
+    fcView='home'; renderApp(); window.scrollTo(0,0);
+    return true;
+  }
+  if(activeTab==='calendar'&&typeof calView!=='undefined'&&calView==='form'){
+    if(dryRun) return 'Takvim';
+    calView='home'; if(typeof calDraft!=='undefined') calDraft=null; renderApp(); window.scrollTo(0,0);
+    return true;
+  }
+  if(activeTab==='clan'&&typeof clanTab!=='undefined'&&clanTab==='myclan'&&currentClan&&typeof clanView!=='undefined'&&clanView!=='genel'){
+    if(dryRun) return 'Klan';
+    if(typeof clanSetView==='function'){ clanSetView('genel'); return true; }
+  }
+  return dryRun?'':false;
+}
 function navBack(){
   if(navRestoring) return;
-  if(activeTab==='social' && socConvPeer){ socConvPeer=null; renderApp(); navScrollSave('social',(navStack[navStack.length-1]||{}).scroll); return; }
+  if(navTrySubViewBack(false)) return;
   var prev=navStack.pop();
   if(!prev){ activeTab='home'; renderApp(); return; }
   navRestoring=true;
@@ -1961,12 +2115,13 @@ function navBack(){
   navScrollSave(prev.tab, prev.scroll);
 }
 function navScrollSave(tab,y){ requestAnimationFrame(function(){ try{ window.scrollTo(0, y||0); }catch(_){} }); }
-function navCanBack(){ return activeTab!=='home' && (navStack.length>0 || activeTab==='social' && socConvPeer); }
+function navCanBack(){ return activeTab!=='home' && (navStack.length>0 || !!navTrySubViewBack(true)); }
 function navBackBtnHtml(){
   if(!navCanBack()) return '';
+  var subLbl=navTrySubViewBack(true);
   var prev=navStack[navStack.length-1];
-  var lbl=(activeTab==='social'&&socConvPeer)?'Sohbetler':navLabel(prev);
-  return `<button class="ya-back-btn" onclick="history.back()" aria-label="Geri">&#8592; ${esc(lbl)}</button>`;
+  var lbl=subLbl||navLabel(prev);
+  return `<button class="ya-back-btn" onclick="navBack()" aria-label="Geri">&#8592; ${esc(lbl)}</button>`;
 }
 var navGuardArmed=false;
 var __navLastSig='';
@@ -1977,7 +2132,7 @@ window.addEventListener('popstate',function(e){
   var st=e&&e.state;
   /* Modal aciksa geri once MODALI kapatir (sayfaya dokunmaz). */
   try{ var mo=document.getElementById('modal'); if(mo&&mo.classList.contains('open')){ mo.classList.remove('open'); try{ navPushBrowser(); }catch(_){} return; } }catch(_){}
-  if(activeTab==='social'&&socConvPeer){ navBack(); return; }
+  if(navTrySubViewBack(false)){ try{ navPushBrowser(); }catch(_){} return; }
   if(navStack.length){ navBack(); return; }
   if(activeTab!=='home'){ navBack(); return; }
   /* home + bos uygulama-gecmisi: tarayicinin kendi kayitlarina donmesine izin ver */
@@ -2090,11 +2245,20 @@ async function _focusFinishInner(){
   try{ if(sec>=600) coinAwardActivity('focus_session', 'focus_'+(focusState.sessionId||('t'+Date.now())), 'Odak oturumu '+Math.round(sec/60)+' dk'); }catch(_){}
   if(activeTab==='timer'||activeTab==='soon') renderApp();
 }
-function focusReset(){
-  if(!confirm('Kronometre sıfırlansın mı? Kaydedilmemiş süre silinir.')) return;
+function focusResetConfirmed(){
+  closeModal();
   focusState={running:false,accumMs:0,startedAt:0,subject:'',topicId:'',sessionId:null,sessionStartedAt:0};
   focusPersist(); focusStopTick();
+  toast('Kronometre sıfırlandı.');
   if(activeTab==='timer'||activeTab==='soon') renderApp();
+}
+function focusReset(){
+  openModal(
+    '<h3 style="color:#fff;margin-bottom:10px;">Kronometreyi Sıfırla</h3>' +
+    '<p style="color:var(--mu);font-size:13px;line-height:1.5;margin-bottom:16px;">Kronometre sıfırlansın mı? Kaydedilmemiş süre silinir.</p>' +
+    '<button class="btn-danger" style="margin-bottom:8px;" onclick="focusResetConfirmed()">Evet, Sıfırla</button>' +
+    '<button class="btn-sec" onclick="closeModal()">Vazgeç</button>'
+  );
 }
 function focusTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function focusHistoryKey(){return 'yks_focus_hist_v1_'+(socUid()||'anon')}
@@ -2180,6 +2344,17 @@ function npSubscribe(){
   try{ npChannel=sbClient.channel('notif_'+socUid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${socUid()}`},(p)=>{
     const n=p&&p.new; if(!n) return;
     socNotifCount++; socNotifs.unshift(n);
+    try{
+      if(window.YksMobile){
+        const pld=n.payload||{};
+        const msgMap={dm:'Yeni özel mesajın var',dm_request:'Yeni mesaj isteği geldi',dm_request_accepted:'Mesaj isteğin kabul edildi',friend_request:'Yeni arkadaşlık isteği',friend_accepted:'Arkadaşlık isteğin kabul edildi',follow:'Seni takip eden biri var',room_invite:'Çalışma odasına davet edildin',room_announcement:'Sınıf duyurusu paylaşıldı',task_reminder:'Görev hatırlatması',study_reminder:'Çalışma hatırlatması',goal:'Hedef hatırlatması',clan_invite:'Klan daveti aldın',tournament:'Turnuva güncellemesi'};
+        const bodyTxt=pld.text||pld.message||msgMap[n.type]||'Yeni bildirimin var.';
+        const inSameChat=(n.type==='dm'&&activeTab==='social'&&socConvPeer===pld.from_user);
+        if(!inSameChat && npPrefs[n.type]!==false){
+          window.YksMobile.notifyLocal({title:'YKS ARENA',body:String(bodyTxt).slice(0,180),extra:{notif:n}});
+        }
+      }
+    }catch(_){}
     if(activeTab==='social'){ if(socTab==='notifications') renderApp(); else renderApp(); }
   }).subscribe(); }catch(e){ console.warn('[YKS4] notif channel',e); }
 }
@@ -2207,11 +2382,17 @@ function npCheckLocalReminders(){
     if(typeof calTasks==='undefined'||!npPrefs.task_reminder) return;
     calEnsureLoaded();
     const today=calTodayStr();
-    (calTasks||[]).filter(t=>t.status!=='done'&&t.date&&t.date<=today).slice(0,5).forEach(t=>{
+    (calTasks||[]).filter(t=>t.status!=='done'&&t.date&&t.date<=today).slice(0,5).forEach((t,idx)=>{
       const key='task_'+t.id+'_'+today;
       if(npLocalDone[key]) return; npLocalDone[key]=true;
-      socNotifs.unshift({id:'local_'+key,type:'task_reminder',payload:{text:'Görev hatırlatması: '+t.title},is_read:false,created_at:new Date().toISOString(),local:true});
+      const nObj={id:'local_'+key,type:'task_reminder',payload:{text:'Görev hatırlatması: '+t.title},is_read:false,created_at:new Date().toISOString(),local:true};
+      socNotifs.unshift(nObj);
       socNotifCount++;
+      try{
+        if(window.YksMobile&&idx===0){
+          window.YksMobile.notifyLocal({id:2001+idx,title:'Bugünkü Görevin Seni Bekliyor',body:t.title,extra:{notif:nObj}});
+        }
+      }catch(_){}
     });
     if((calTasks||[]).some(t=>t.status!=='done'&&t.date&&t.date<=today)&&activeTab==='social'&&socTab==='notifications') renderApp();
   }catch(_){}
@@ -2722,10 +2903,29 @@ function roomOpenCreate(){
   <button class="hm-btn fill" style="width:100%" onclick="roomCreate()">Sınıfı Oluştur</button>
   <p style="color:var(--mu);font-size:11px;margin-top:8px">Kapasite 12 kişi · oda kodu otomatik verilir · oluşturan 1. sıraya oturur.</p>`);
 }
+let _roomPwdPending = null;
+function roomOpenPwdModal(title, onConfirm) {
+  _roomPwdPending = onConfirm;
+  openModal(
+    `<h3 style="color:#fff;margin-bottom:10px;">🔒 ${esc(title || 'Özel Sınıf Şifresi')}</h3>` +
+    `<p style="color:var(--mu);font-size:13px;line-height:1.5;margin-bottom:12px;">Bu sınıf şifre korumalı. Katılmak için oda şifresini gir.</p>` +
+    `<input id="room-pwd-modal-in" class="input-field" type="password" placeholder="Oda şifresi" maxlength="40" onkeydown="if(event.key==='Enter')roomSubmitPwdModal()">` +
+    `<button class="btn-primary" style="margin-bottom:8px;" onclick="roomSubmitPwdModal()">Sınıfa Katıl</button>` +
+    `<button class="btn-sec" onclick="_roomPwdPending=null;closeModal()">İptal</button>`
+  );
+  setTimeout(function(){ var el=$('room-pwd-modal-in'); if(el) el.focus(); }, 80);
+}
+async function roomSubmitPwdModal() {
+  const pwd = (($('room-pwd-modal-in')||{}).value||'').trim();
+  if (!pwd) return toast('Lütfen oda şifresini gir.');
+  const cb = _roomPwdPending; _roomPwdPending = null;
+  closeModal();
+  if (typeof cb === 'function') await cb(pwd);
+}
 async function roomJoinPrivate(id){
-  const pwd=prompt('Bu sınıf özel. Katılmak için oda şifresini gir (yoksa sahibin davetini bekle):');
-  if(pwd) return roomJoin(id,true,{password:pwd});
-  return toast('Şifre girilmedi. Özel sınıflara yalnızca şifre/davet ile girilir.');
+  roomOpenPwdModal('Özel Sınıf', async function(pwd){
+    await roomJoin(id, true, { password: pwd });
+  });
 }
 async function roomJoinByCode(){
   const code=((($('room-join-code')||{}).value||'')).trim().toUpperCase();
@@ -2735,7 +2935,12 @@ async function roomJoinByCode(){
     toast('Kodla sınıfa katıldın.'); roomHeartbeatStart(); roomOpen(r.data);
   }catch(e){
     const m=(e&&e.message)||'';
-    if(/wrong_password/.test(m)){ const pwd=prompt('Bu sınıf şifreli. Oda şifresini gir:'); if(pwd){ try{ const r2=await sbClient.rpc('join_room_by_code',{p_code:code,p_password:pwd}); if(r2&&r2.error) throw r2.error; toast('Sınıfa katıldın.'); roomHeartbeatStart(); roomOpen(r2.data); }catch(e2){ toast('Katılım reddedildi: '+roomErrText(e2)); } } return; }
+    if(/wrong_password/.test(m)){
+      roomOpenPwdModal('Şifreli Sınıf ('+code+')', async function(pwd){
+        try{ const r2=await sbClient.rpc('join_room_by_code',{p_code:code,p_password:pwd}); if(r2&&r2.error) throw r2.error; toast('Sınıfa katıldın.'); roomHeartbeatStart(); roomOpen(r2.data); }catch(e2){ toast('Katılım reddedildi: '+roomErrText(e2)); }
+      });
+      return;
+    }
     toast('Kodla katılınamadı: '+roomErrText(e));
   }
 }
@@ -4196,29 +4401,36 @@ async function startBotMatch() {
 async function loadQuestion() {
   const { data, error } = await sbClient.rpc('match_question', { p_match: mt.id });
   if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return false; }
+  mtPhoneState = null;
   Object.assign(mt, { q: data, idx: data.index, score: data.score, botScore: data.bot_score, botName: data.bot_name,
-                      locked: false, reveal: null, hidden: [], deadline: Date.now() + data.time_left * 1000, _tbarTotal: data.time_limit || data.time_left || 0, _tbarLast: 100, _tbarKey: String(mt.id)+':'+data.index });
+                      locked: false, reveal: null, hidden: [], jokerAnswerIdx: null,
+                      _jokerAddedMs: 0, _lastSrvLeft: (data.time_left || 0) * 1000,
+                      deadline: Date.now() + data.time_left * 1000, _tbarTotal: data.time_limit || data.time_left || 0, _tbarLast: 100, _tbarKey: String(mt.id)+':'+data.index });
   return true;
 }
 
 function renderMatch() {
   const q = mt.q, r = mt.reveal, nm = (currentProfile && currentProfile.display_name) || 'Sen';
   const hidden = (mt.hidden || []);
+  const _jAns = (!r && mt.jokerAnswerIdx != null) ? mt.jokerAnswerIdx : null;
   const opts = q.options.map((o, i) => {
     let cls = '';
     if (r) cls = i === r.correct_index ? 'ok' : (i === r.chosen ? 'no' : 'dim');
+    else if (_jAns === i) cls = 'joker-ok';
     if (hidden.includes(i)) cls += ' dim';
-    return `<button class="opt ${cls}" ${r||hidden.includes(i) ? 'disabled' : ''} onclick="answerQ(${i})">${'ABCD'[i]}) ${hidden.includes(i) ? '—' : esc(o)}</button>`;
+    return `<button class="opt ${cls}" ${r||hidden.includes(i) ? 'disabled' : ''} onclick="answerQ(${i})">${'ABCD'[i]}) ${hidden.includes(i) ? '—' : esc(o)}${_jAns === i ? ' ✔' : ''}</button>`;
   }).join('');
-  const _P = (typeof jokerShopPrices!=='undefined'&&jokerShopPrices)||{'5050':15,'time':20,'phone':25,'hint':10,'double':30};
+  const _P = (typeof jokerShopPrices!=='undefined'&&jokerShopPrices)||{'5050':15,'time':20,'answer':30,'hint':10};
   const _timed = mt.limit>0 && mt.deadline>0;
-  const _ph = (typeof mtPhoneState!=='undefined'&&mtPhoneState&&mtPhoneState.key===(mt.id||'')+':'+mt.idx)
-    ? `<div class="expl" style="text-align:center;margin:0 20px 10px;">${mtPhoneState.stage==='calling'?'📞 Aranıyor… arkadaşın düşünüyor…':esc(mtPhoneState.text||'')}</div>` : '';
+  const _qk = String(mt.id||'')+':'+(mt.idx!=null?mt.idx:'?');
+  const _ph = (typeof mtPhoneState!=='undefined'&&mtPhoneState&&mtPhoneState.key===_qk)
+    ? `<div class="expl" style="text-align:center;margin:0 20px 10px;border:1px solid rgba(168,85,247,.35);color:#fff;">${mtPhoneState.stage==='calling'?'⏳ Hazırlanıyor…':esc(mtPhoneState.text||'')}</div>` : '';
+  const _usedMt = (k) => !!mtJokerUsedOn[_qk+':'+k];
   const jrow = (!r && !mt.locked) ? `<div class="chips" style="margin:0 20px 10px;">
-    <button class="chip" onclick="mtJoker('5050')">🎯 50:50 (${_P['5050']}🪙)</button>
-    ${_timed?`<button class="chip" onclick="mtJoker('time')">⏱ +Süre (${_P['time']}🪙)</button>`:''}
-    <button class="chip" onclick="mtJoker('answer')">✔ Doğru Cevap (${_P['answer']||30}🪙)</button>
-    <button class="chip" onclick="mtJoker('hint')">💡 İpucu (${_P['hint']||10}🪙)</button>
+    ${_usedMt('5050')?'':`<button class="chip" onclick="mtJoker('5050')">🎯 50:50 (${_P['5050']||15}🪙)</button>`}
+    ${(_timed && !_usedMt('time'))?`<button class="chip" onclick="mtJoker('time')">⏱ +15 sn (${_P['time']||20}🪙)</button>`:''}
+    ${_usedMt('answer')?'':`<button class="chip" onclick="mtJoker('answer')">✔ Doğru Cevap (${_P['answer']||30}🪙)</button>`}
+    ${_usedMt('hint')?'':`<button class="chip" onclick="mtJoker('hint')">💡 İpucu (${_P['hint']||10}🪙)</button>`}
     ${_ph}
   </div>` : _ph;
   const last = r && r.finished;
@@ -4237,24 +4449,45 @@ function renderMatch() {
       <div style="margin:0 20px;"><button class="btn-primary" onclick="nextQ()">${last ? 'Sonucu Gör' : 'Sonraki Soru'}</button></div>` : ''}`;
 }
 
-/* fix53: süre çubuğu — soru başına TEK çıpa (anchor). Eskiden her poll'da
-   deadline = şimdi + sunucu_kalan yeniden hesaplanıyordu; sunucu kalanı tam saniye
-   döndürdüğü için çubuk her poll'da ileri sıçrıyordu. Artık çıpa soru değişince kurulur,
-   poll aynı soruda çıpayı BOZMAZ (sadece >2.5sn kayma varsa düzeltir). */
+/* fix53: süre çubuğu — soru başına TEK çıpa + +Süre jokeri koruması.
+   Poll geldiğinde +Süre ile eklenen milisaniye korunur; sunucu da süreyi
+   uzatmışsa çift ekleme yapılmaz. */
 function tbarAnchor(o, key, totalSec, leftSec){
   if(!o) return;
   const now=Date.now();
   const total=Math.max(1,(+totalSec)||(+leftSec)||1);
+  const srvLeft=Math.max(0,(+leftSec||0)*1000);
   if(o._tbarKey!==key){
     o._tbarKey=key; o._tbarTotal=total; o._tbarLast=100;
-    o.deadline=now+(Math.max(0,+leftSec)||0)*1000;
+    o._jokerAddedMs=0; o._lastSrvLeft=srvLeft;
+    o.deadline=now+srvLeft;
   } else {
+    if(o._lastSrvLeft!=null && srvLeft > o._lastSrvLeft + 5000 && (o._jokerAddedMs||0) > 0){
+      const jump = srvLeft - o._lastSrvLeft;
+      o._jokerAddedMs = Math.max(0, (o._jokerAddedMs||0) - Math.max(jump, 15000));
+    }
+    o._lastSrvLeft = srvLeft;
     const localLeft=(o.deadline||0)-now;
-    const srvLeft=(+leftSec||0)*1000;
-    if(Math.abs(localLeft-srvLeft)>2500){ const _np=Math.min(100,Math.max(0,srvLeft/1000/total*100)); const _rise=_np>((o._tbarLast!=null)?o._tbarLast:0)+0.5; o.deadline=now+srvLeft; if(!_rise) o._tbarLast=Math.max(_np,(o._tbarLast!=null)?o._tbarLast:0); else o._tbarLast=_np; } /* fix54: duzeltme asla geri sicratmaz */ /* saat kayması düzeltmesi (nadir) */
+    const targetLeft=srvLeft+(o._jokerAddedMs||0);
+    if(Math.abs(localLeft-targetLeft)>2500){
+      const effTotal=Math.max(total, targetLeft/1000);
+      o._tbarTotal=effTotal;
+      const _np=Math.min(100,Math.max(0,targetLeft/1000/effTotal*100));
+      const _rise=_np>((o._tbarLast!=null)?o._tbarLast:0)+0.5;
+      o.deadline=now+targetLeft;
+      if(!_rise) o._tbarLast=Math.max(_np,(o._tbarLast!=null)?o._tbarLast:0);
+      else o._tbarLast=_np;
+    }
   }
 }
-function tbarExtend(o, ms){ if(!o) return; o.deadline=(o.deadline||Date.now())+ms; o._tbarTotal=(o._tbarTotal||0)+ms/1000; o._tbarLast=null; }
+function tbarExtend(o, ms){
+  if(!o) return;
+  const now=Date.now();
+  o._jokerAddedMs=(o._jokerAddedMs||0)+ms;
+  o.deadline=Math.max(now,(o.deadline||now))+ms;
+  o._tbarTotal=Math.max((o._tbarTotal||0)+ms/1000, (o.deadline-now)/1000);
+  o._tbarLast=null;
+}
 function tbarPct(o){
   if(!o||!o._tbarTotal) return 100;
   const left=Math.max(0,(o.deadline||0)-Date.now())/1000;
@@ -4287,69 +4520,121 @@ function mtJokerPersist(){ try{ const ks=Object.keys(mtJokerUsedOn); if(ks.lengt
 function jokerHintText(q){
   q=q||{};
   var parts=[];
+  if(q.subject) parts.push('Ders: '+q.subject);
   if(q.topic) parts.push('Konu: '+q.topic);
-  if(q.explanation){ var ex=String(q.explanation); var ex1=ex.split(/\n|(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,2).join(' '); if(ex1) parts.push('İpucu: '+ex1.slice(0,260)); }
-  if(q.subject && !q.topic) parts.push('Ders: '+q.subject+' — sorudaki ana kavramı tespit edip seçenekleri eleyerek ilerle.');
-  if(q.text){ var tx=String(q.text).replace(/\s+/g,' ').slice(0,180); if(tx) parts.push('Soruda ara: '+tx+'…'); }
-  return parts.length?parts.join(' · '):'Bu soru için kayıtlı ipucu yok; seçeneklerin anahtar kelimelerini karşılaştırarak ilerle.';
+  if(q.explanation){
+    var ex=String(q.explanation).replace(/(?:doğru\s*cevap|cevap)\s*[:\-]?\s*[A-D]\)?/gi,'').replace(/\b[A-D]\)\s*/g,'').replace(/\s+/g,' ').trim();
+    var ex1=ex.split(/(?<=[.!?])\s+/).slice(0,2).join(' ').slice(0,240);
+    if(ex1) parts.push('İpucu: '+ex1);
+  }
+  var qTxt=String(q.body||q.text||'').replace(/\s+/g,' ').trim();
+  if(!parts.length && qTxt){
+    parts.push('İpucu: Sorudaki temel kavram ve birimleri karşılaştırarak şık ele ('+qTxt.slice(0,90)+(qTxt.length>90?'…':'')+')');
+  }
+  return parts.length?parts.join(' · '):'Sorudaki anahtar kelimeleri ve temel formülleri karşılaştırarak eleme yap.';
+}
+async function callMatchJokerRpc(mode, matchId, idx, kind, qObj){
+  try{
+    const r=await sbClient.rpc('use_match_joker',{
+      p_mode:mode,
+      p_match:String(matchId||''),
+      p_index:Number(idx||0),
+      p_kind:kind,
+      p_body:(qObj&&(qObj.body||qObj.text))||null
+    });
+    if(r&&r.error){
+      const m=String(r.error.message||'');
+      const code=String(r.error.code||'');
+      const missing=/PGRST202|use_match_joker|does not exist/i.test(m+' '+code);
+      return {ok:false,error:r.error,missingRpc:missing};
+    }
+    const d=r&&r.data;
+    if(d&&d.ok){
+      if(d.new_balance!=null&&currentProfile) coinSetLocal(d.new_balance);
+      if(d.used_inventory&&jokerInv&&jokerInv[kind]!=null) jokerInv[kind]=Math.max(0,(jokerInv[kind]||0)-1);
+      return {ok:true,data:d};
+    }
+    return {ok:false,data:d};
+  }catch(e){
+    const m=String((e&&e.message)||e||'');
+    return {ok:false,error:e,missingRpc:/PGRST202|use_match_joker/i.test(m)};
+  }
 }
 async function mtJoker(k){
   if(k==='double') return toast('Çift cevap jokeri desteklenmiyor.','err');
-  if(!mt||mt.locked||mt.reveal) return;
-  if(mtJokerBusy) return;
-  var _qk=(mt.id||'')+':'+(mt.idx!=null?mt.idx:'?');
+  if(k==='phone') return toast('Telefon jokeri kaldırıldı; Doğru Cevap veya İpucu jokerini kullanabilirsin.','err');
+  if(!mt||mt.locked||mt.reveal||mtJokerBusy) return;
+  var _qk=String(mt.id||'')+':'+(mt.idx!=null?mt.idx:'?');
   if(mtJokerUsedOn[_qk+':'+k]){ toast('Bu soruda bu joker zaten kullanıldı.','err'); return; }
-  mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist();
-  let used=false;
-  try{ const c=await sbClient.rpc('consume_joker',{p_kind:k}); if(c.data&&c.data.ok) used=true; }catch(_){}
-  if(!used){
-    /* TEK TIK: envanter yoksa satin al + ayni soruda hemen kullan (modal yok).
-       Double-click/race korumasi: mtJokerBusy bayragi + sunucu consume idempotent. */
-    mtJokerBusy=true;
-    try{
+  mtJokerBusy=true;
+  try{
+    const rpcRes=await callMatchJokerRpc('bot', mt.id, mt.idx||0, k, mt.q);
+    if(rpcRes.ok && rpcRes.data){
+      const d=rpcRes.data;
+      mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist();
+      if(k==='5050'){
+        mt.hidden=Array.isArray(d.hidden)?d.hidden:[];
+        toast('🎯 50:50 kullanıldı — 2 yanlış şık elendi!');
+      } else if(k==='time'){
+        const addMs=(d.added_sec||15)*1000;
+        tbarExtend(mt, addMs);
+        toast('⏱ +'+(d.added_sec||15)+' saniye eklendi! Kalan: '+Math.max(0,Math.ceil((mt.deadline-Date.now())/1000))+' sn');
+        startMatchTimer();
+      } else if(k==='hint'){
+        if(d.elim_one!=null && !mt.hidden.includes(d.elim_one)) mt.hidden=mt.hidden.concat([d.elim_one]);
+        mtPhoneState={stage:'done',kind:'hint',key:_qk,text:d.hint||jokerHintText(mt.q)};
+        toast('💡 İpucu hazır!');
+      } else if(k==='answer'){
+        const ci=d.correct_index;
+        mt.jokerAnswerIdx=ci;
+        const optTxt=Array.isArray((mt.q||{}).options)?String(mt.q.options[ci]||'').slice(0,90):'';
+        mtPhoneState={stage:'done',kind:'answer',key:_qk,text:'✔ Doğru cevap: '+'ABCD'[ci]+') '+optTxt+(d.explanation?' — '+String(d.explanation).slice(0,220):'')};
+        toast('✔ Doğru şık vurgulandı!');
+      }
+      renderApp();
+      return;
+    }
+    if(rpcRes.error && !rpcRes.missingRpc){
+      const m=String(rpcRes.error.message||'');
+      if(/insufficient_coins/.test(m)) toast('Yeterli coin yok — joker kullanılamadı.','err');
+      else toast('Joker kullanılamadı: '+m,'err');
+      return;
+    }
+    if(rpcRes.data && rpcRes.data.ok===false){
+      if(rpcRes.data.reason==='already_used_this_question'){ mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist(); toast('Bu soruda bu joker zaten kullanıldı.','err'); renderApp(); }
+      else if(rpcRes.data.reason==='question_not_found') toast('Soru sunucuda doğrulanamadı; hakkın ve coinin kesilmedi.','err');
+      return;
+    }
+    /* Eski sunucu fallback (fix53 SQL henüz uygulanmadıysa): hak/coin boşa yakılmaz */
+    const localCi=(mt.q&&mt.q.correct_index!=null)?mt.q.correct_index:null;
+    if((k==='5050'||k==='answer') && localCi==null){
+      toast('Bu joker için güncel SQL (fix53) gerekli; joker hakkın ve coinin kesilmedi.','err');
+      return;
+    }
+    let used=false;
+    try{ const c=await sbClient.rpc('consume_joker',{p_kind:k}); if(c.data&&c.data.ok) used=true; }catch(_){}
+    if(!used){
       const bought=await jokerDoBuy(k);
-      if(!bought||!bought.ok){ delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist(); mtJokerBusy=false; return; }
+      if(!bought||!bought.ok) return;
       try{ const c3=await sbClient.rpc('consume_joker',{p_kind:k}); if(c3.data&&c3.data.ok){ used=true; if(jokerInv) jokerInv[k]=Math.max(0,(jokerInv[k]||0)-1); } }catch(_){}
-    if(!used){ /* satın alındı ama tüketilemedi: joker envanterde durur (kullanılmayan kaybolmaz), kullanıcıya açıkça söylenir */
-      delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist();
-      try{ await jokerLoadInv(); await coinRefreshMine(); }catch(_){}
-      toast('Jokerin satın alındı ve envanterine eklendi; bu soruda kullanılamadı, hakkın duruyor. Tekrar deneyebilirsin.');
-      mtJokerBusy=false; renderApp(); return;
     }
-    }finally{ mtJokerBusy=false; }
-    if(!used) return;
-  }
-  if(k==='5050'&&mt.q){
-    const correct=(mt.reveal&&mt.reveal.correct_index!=null)?mt.reveal.correct_index:(mt.q.correct_index!=null?mt.q.correct_index:null);
-    if(correct==null){ try{ await sbClient.rpc('refund_joker',{p_match:String(mt.id||''),p_kind:k,p_index:mt.idx}); }catch(_){} delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist(); toast('50:50 uygulanamadı: bu maçta doğru cevap istemcide gizli. Joker hakkın envanterine iade edildi; diğer jokerleri deneyebilirsin.','err'); renderApp(); return; }
-    const wrongs=[0,1,2,3].filter(i=>i!==correct);
-    mt.hidden=wrongs.slice(0,2);
+    if(!used){ toast('Joker kullanılamadı; hakkın envanterde kaldı.','err'); return; }
     mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist();
-    toast('50:50 kullanıldı — iki seçenek elendi.');
-  } else if(k==='time'){
-    tbarExtend(mt,10000); mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist(); toast('+10 saniye eklendi. Yeni kalan: '+Math.max(0,Math.ceil((mt.deadline-Date.now())/1000))+' sn'); startMatchTimer();
-  } else if(k==='hint'){
-    mtPhoneState={stage:'done',kind:'hint',key:_qk,text:jokerHintText(mt.q)};
-    renderApp();
-    return;
-  } else if(k==='answer'){
-    var _aq=mt.q||{}; var _ci=(mt.reveal&&mt.reveal.correct_index!=null)?mt.reveal.correct_index:_aq.correct_index;
-    if(_ci==null){
-      try{ await sbClient.rpc('refund_joker',{p_match:String(mt.id||''),p_kind:k,p_index:mt.idx}); }catch(_){}
-      delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist();
-      toast('Doğru cevap bu maçta gizli tutuluyor; joker hakkın iade edildi. Diğer jokerleri deneyebilirsin.','err');
-      try{ await jokerLoadInv(); }catch(_){}
-      renderApp(); return;
+    if(k==='5050'){
+      mt.hidden=[0,1,2,3].filter(i=>i!==localCi).slice(0,2);
+      toast('🎯 50:50 kullanıldı — iki seçenek elendi.');
+    } else if(k==='time'){
+      tbarExtend(mt,15000); toast('⏱ +15 saniye eklendi.'); startMatchTimer();
+    } else if(k==='hint'){
+      mtPhoneState={stage:'done',kind:'hint',key:_qk,text:jokerHintText(mt.q)};
+    } else if(k==='answer'){
+      mt.jokerAnswerIdx=localCi;
+      mtPhoneState={stage:'done',kind:'answer',key:_qk,text:'✔ Doğru cevap: '+'ABCD'[localCi]+') '+String(((mt.q||{}).options||[])[localCi]||'').slice(0,90)};
     }
-    mtPhoneState={stage:'done',kind:'answer',key:_qk,text:'Doğru cevap: '+'ABCD'[_ci]+') '+(Array.isArray(_aq.options)?String(_aq.options[_ci]||'').slice(0,90):'')+' — '+(_aq.explanation?String(_aq.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')};
-    renderApp(); return;
-  } else if(k==='phone'){
-    /* fix52: Telefon jokeri kaldirildi — anlamsiz tahmin uretmiyordu. Hak TÜKETİLMEZ, bilgi verilir. */
-    if(mtJokerUsedOn) delete mtJokerUsedOn[_qk+':phone'];
-    toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin. Hakkın tüketilmedi.','err');
-    return;
+    renderApp();
+  }finally{
+    mtJokerBusy=false;
   }
-  renderApp();
 }
 
 async function answerQ(i) {
@@ -4648,12 +4933,14 @@ async function pollDuel() {
     dm.st = st;
     { const _ouid=duelOppUid(st); if(_ouid&&st.opp) st.opp.user_id=_ouid; const _muid=duelMeUid(st); if(_muid&&st.me) st.me.user_id=_muid; }
     duelFetchAvatarsSoon([Object.assign({}, st.me, {me:true}), st.opp]);
-    if(st.index !== dm.idx){ dm.jokers={mine:[],opp:[]}; dm.hidden=[]; dm.phoneState=null; }
+    if(st.index !== dm.idx){ dm.jokers={mine:[],opp:[]}; dm.hidden=[]; dm.phoneState=null; dm.jokerAnswerIdx=null; }
     try{
       const ju=await sbClient.from('duel_joker_uses').select('user_id,kind,q_index').eq('match_id',String(matchId)).eq('q_index',st.index);
       if(ju&&Array.isArray(ju.data)&&dm&&dm.id===matchId){
         const me=socUid();
-        dm.jokers={mine:ju.data.filter(x=>String(x.user_id)===String(me)).map(x=>x.kind), opp:ju.data.filter(x=>String(x.user_id)!==String(me)).map(x=>x.kind)};
+        const dbMine=ju.data.filter(x=>String(x.user_id)===String(me)).map(x=>x.kind);
+        const curMine=(dm.jokers&&dm.jokers.mine)||[];
+        dm.jokers={mine:[...new Set([...curMine,...dbMine])], opp:ju.data.filter(x=>String(x.user_id)!==String(me)).map(x=>x.kind)};
         const sigJ=dm.jokers.mine.join(',')+'|'+dm.jokers.opp.join(',');
         if(sigJ!==dm._jSig){ dm._jSig=sigJ; dm.sig=''; }
       }
@@ -4722,19 +5009,20 @@ function renderDMatch() {
     return head + `<div class="res-big" style="padding-top:30px;"><div style="color:var(--mu);font-size:13px;">${st.index === 0 ? 'Maç başlıyor' : 'Sıradaki soru'}</div>
       <div style="font-size:64px;font-weight:900;color:var(--or);" id="d-start">${Math.max(0, Math.ceil(st.starts_in))}</div></div>${rv}`;
   }
-  const _Pd = (typeof jokerShopPrices!=='undefined'&&jokerShopPrices)||{'5050':15,'time':20,'phone':25,'hint':10,'double':30};
+  const _Pd = (typeof jokerShopPrices!=='undefined'&&jokerShopPrices)||{'5050':15,'time':20,'answer':30,'hint':10};
   const _usedD = new Set(((dm.jokers||{}).mine)||[]);
   const _oppJ = ((dm.jokers||{}).opp)||[];
-  const _dph = (dm.phoneState&&dm.phoneState.key===String(dm.id)+':'+st.index) ? `<div class="expl" style="text-align:center;margin:0 20px 10px;">${dm.phoneState.stage==='calling'?'📞 Aranıyor… arkadaşın düşünüyor…':esc(dm.phoneState.text||'')}</div>` : '';
+  const _dph = (dm.phoneState&&dm.phoneState.key===String(dm.id)+':'+st.index) ? `<div class="expl" style="text-align:center;margin:0 20px 10px;border:1px solid rgba(168,85,247,.35);color:#fff;">${dm.phoneState.stage==='calling'?'⏳ Hazırlanıyor…':esc(dm.phoneState.text||'')}</div>` : '';
   const djrow = (!dm.locked) ? `<div class="chips" style="margin:0 20px 10px;">
-    ${_usedD.has('5050')?'':`<button class="chip" onclick="dJoker('5050')">🎯 50:50 (${_Pd['5050']}🪙)</button>`}
-    ${_usedD.has('time')?'':`<button class="chip" onclick="dJoker('time')">⏱ +Süre (${_Pd['time']}🪙)</button>`}
+    ${_usedD.has('5050')?'':`<button class="chip" onclick="dJoker('5050')">🎯 50:50 (${_Pd['5050']||15}🪙)</button>`}
+    ${_usedD.has('time')?'':`<button class="chip" onclick="dJoker('time')">⏱ +15 sn (${_Pd['time']||20}🪙)</button>`}
     ${_usedD.has('answer')?'':`<button class="chip" onclick="dJoker('answer')">✔ Doğru Cevap (${_Pd['answer']||30}🪙)</button>`}
     ${_usedD.has('hint')?'':`<button class="chip" onclick="dJoker('hint')">💡 İpucu (${_Pd['hint']||10}🪙)</button>`}
     ${_dph}
     ${_oppJ.length?`<div style="width:100%;text-align:center;font-size:11px;color:var(--mu);">Rakip jokerleri: ${_oppJ.map(x=>({'5050':'50:50','time':'+Süre','answer':'Doğru Cevap','hint':'İpucu'}[x]||x)).join(' · ')}</div>`:''}
   </div>` : _dph;
-  const opts = st.q.options.map((o, i) => `<button class="opt ${dm.chosen === i ? 'sel' : ''} ${(dm.hidden||[]).includes(i)?'dim':''}" ${(dm.locked||(dm.hidden||[]).includes(i)) ? 'disabled' : ''} onclick="dAnswer(${i})">${'ABCD'[i]}) ${(dm.hidden||[]).includes(i)?'—':esc(o)}</button>`).join('');
+  const _djAns = (!dm.locked && dm.jokerAnswerIdx != null) ? dm.jokerAnswerIdx : null;
+  const opts = st.q.options.map((o, i) => `<button class="opt ${dm.chosen === i ? 'sel' : (_djAns === i ? 'joker-ok' : '')} ${(dm.hidden||[]).includes(i)?'dim':''}" ${(dm.locked||(dm.hidden||[]).includes(i)) ? 'disabled' : ''} onclick="dAnswer(${i})">${'ABCD'[i]}) ${(dm.hidden||[]).includes(i)?'—':esc(o)}${_djAns === i ? ' ✔' : ''}</button>`).join('');
   return head + `
     <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="d-bar" style="width:${dm._tbarTotal?tbarPct(dm):100}%"></div></div>
       <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="d-time">${Math.ceil(st.time_left)}</span> sn</div></div>
@@ -4759,59 +5047,86 @@ function startDTick() {
 let dmJokerBusy=false;
 async function dJoker(k){
   if(k==='double') return toast('Çift cevap jokeri desteklenmiyor.','err');
+  if(k==='phone') return toast('Telefon jokeri kaldırıldı; Doğru Cevap veya İpucu jokerini kullanabilirsin.','err');
   if(!dm||dm.locked||!dm.st||!dm.st.q||dmJokerBusy) return;
   const st=dm.st; const idx=st.index;
   const mine=new Set(((dm.jokers||{}).mine)||[]);
   if(mine.has(k)){ toast('Bu soruda bu joker zaten kullanıldı.','err'); return; }
   dmJokerBusy=true;
-  let res=null;
   try{
+    const rpcRes=await callMatchJokerRpc('duel', dm.id, idx, k, st.q);
+    if(rpcRes.ok && rpcRes.data){
+      const d=rpcRes.data;
+      if(!dm.jokers) dm.jokers={mine:[],opp:[]};
+      if(!dm.jokers.mine.includes(k)) dm.jokers.mine.push(k);
+      dm.sig='';
+      if(k==='5050'){
+        dm.hidden=Array.isArray(d.hidden)?d.hidden:[];
+        toast('🎯 50:50 kullanıldı — 2 yanlış şık elendi!');
+      } else if(k==='time'){
+        tbarExtend(dm,(d.added_sec||15)*1000);
+        toast('⏱ +'+(d.added_sec||15)+' saniye eklendi!');
+        startDTick();
+      } else if(k==='hint'){
+        if(d.elim_one!=null && !(dm.hidden||[]).includes(d.elim_one)) dm.hidden=(dm.hidden||[]).concat([d.elim_one]);
+        dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:d.hint||jokerHintText(st.q)};
+        toast('💡 İpucu hazır!');
+      } else if(k==='answer'){
+        const ci=d.correct_index;
+        dm.jokerAnswerIdx=ci;
+        dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:'✔ Doğru cevap: '+'ABCD'[ci]+') '+String((st.q.options||[])[ci]||'').slice(0,90)+(d.explanation?' — '+String(d.explanation).slice(0,220):'')};
+        toast('✔ Doğru şık vurgulandı!');
+      }
+      renderApp();
+      pollDuel();
+      return;
+    }
+    if(rpcRes.error && !rpcRes.missingRpc){
+      const m=String(rpcRes.error.message||'');
+      if(/insufficient_coins/.test(m)) toast('Yeterli coin yok — joker kullanılamadı.','err');
+      else toast('Joker kullanılamadı: '+m,'err');
+      return;
+    }
+    if(rpcRes.data && rpcRes.data.ok===false){
+      if(rpcRes.data.reason==='already_used_this_question'){ if(!dm.jokers) dm.jokers={mine:[],opp:[]}; if(!dm.jokers.mine.includes(k)) dm.jokers.mine.push(k); toast('Bu soruda bu joker zaten kullanıldı.','err'); renderApp(); }
+      else if(rpcRes.data.reason==='question_not_found') toast('Soru sunucuda doğrulanamadı; hakkın ve coinin kesilmedi.','err');
+      return;
+    }
+    /* Eski sunucu fallback (fix53 SQL henüz uygulanmadıysa) */
+    const q=st.q||{}; const localCi=(q.correct_index!=null)?q.correct_index:null;
+    if((k==='5050'||k==='answer') && localCi==null){
+      toast('Bu joker için güncel SQL (fix53) gerekli; hakkın ve coinin kesilmedi.','err');
+      return;
+    }
     const r=await sbClient.rpc('duel_joker',{p_match:String(dm.id),p_kind:k,p_index:idx});
     if(r&&r.error){
       const m=r.error.message||'';
       if(/insufficient_coins/.test(m)) toast('Yeterli coin yok.');
-      else if(/PGRST202|duel_joker/.test(m)) toast('1v1 joker sistemi henüz aktif değil (sunucu güncellemesi gerekli).');
       else toast('Joker kullanılamadı: '+m);
-      dmJokerBusy=false; return;
+      return;
     }
-    res=r.data;
-  }catch(e){ dmJokerBusy=false; toast('Joker kullanılamadı: '+((e&&e.message)||e)); return; }
-  dmJokerBusy=false;
-  if(!res||res.ok!==true){ if(res&&res.reason==='already_used_this_question') toast('Bu soruda bu joker zaten kullanıldı.','err'); return; }
-  if(res.new_balance!=null&&currentProfile) coinSetLocal(res.new_balance);
-  if(!dm.jokers) dm.jokers={mine:[],opp:[]};
-  if(!dm.jokers.mine.includes(k)) dm.jokers.mine.push(k);
-  dm.sig='';
-  if(k==='5050'){
-    const q=st.q||{};
-    const correct=(q.correct_index!=null)?q.correct_index:null;
-    if(correct==null){
-      try{ await sbClient.rpc('refund_joker',{p_match:String(dm.id),p_kind:k,p_index:idx}); }catch(_){}
-      dm.jokers.mine=dm.jokers.mine.filter(x=>x!==k);
-      toast('50:50 uygulanamadı: doğru cevap bu maçta gizli. Joker hakkın iade edildi.','err');
-      renderApp(); return;
+    const res=r&&r.data;
+    if(!res||res.ok!==true){ if(res&&res.reason==='already_used_this_question') toast('Bu soruda bu joker zaten kullanıldı.','err'); return; }
+    if(res.new_balance!=null&&currentProfile) coinSetLocal(res.new_balance);
+    if(!dm.jokers) dm.jokers={mine:[],opp:[]};
+    if(!dm.jokers.mine.includes(k)) dm.jokers.mine.push(k);
+    dm.sig='';
+    if(k==='5050'){
+      dm.hidden=[0,1,2,3].filter(i=>i!==localCi).slice(0,2);
+      toast('🎯 50:50 kullanıldı — iki seçenek elendi.');
+    } else if(k==='time'){
+      tbarExtend(dm,15000); toast('⏱ +15 saniye eklendi.'); startDTick();
+    } else if(k==='hint'){
+      dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:jokerHintText(st.q)};
+    } else if(k==='answer'){
+      dm.jokerAnswerIdx=localCi;
+      dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:'✔ Doğru cevap: '+'ABCD'[localCi]+') '+String((q.options||[])[localCi]||'').slice(0,90)};
     }
-    const wrongs=[0,1,2,3].filter(i=>i!==correct); dm.hidden=wrongs.slice(0,2);
-    toast('50:50 kullanıldı — iki seçenek elendi.');
-  } else if(k==='time'){
-    tbarExtend(dm,10000); if(!dm._tbarTotal){ dm._tbarTotal=(st.time_per_q||20)+10; }
-    toast('+10 saniye eklendi.');
-  } else if(k==='hint'){
-    dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:jokerHintText(st.q)};
-  } else if(k==='answer'){
-    const q2=st.q||{}; const ci2=(q2.correct_index!=null)?q2.correct_index:null;
-    if(ci2==null){
-      try{ await sbClient.rpc('refund_joker',{p_match:String(dm.id),p_kind:k,p_index:idx}); }catch(_){}
-      dm.jokers.mine=dm.jokers.mine.filter(x=>x!==k);
-      toast('Doğru cevap bu maçta gizli tutuluyor; joker hakkın iade edildi. Diğer jokerleri deneyebilirsin.','err');
-      renderApp(); return;
-    }
-    dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:'Doğru cevap: '+'ABCD'[ci2]+') '+String((q2.options||[])[ci2]||'').slice(0,90)+' — '+(q2.explanation?String(q2.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')};
-  } else if(k==='phone'){
-    toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin.','err'); return;
+    renderApp();
+    pollDuel();
+  }finally{
+    dmJokerBusy=false;
   }
-  renderApp();
-  pollDuel();
 }
 async function dAnswer(i) {
   if (!dm || dm.locked) return;
@@ -4985,9 +5300,9 @@ async function pollG() {
     if(st.q && st.time_left!=null && st.time_left>0) tbarAnchor(gm, String(matchId)+':'+st.index, st.time_per_q, st.time_left); /* fix54 */
     if(gm.bonusIdx===st.index && gm.bonusMs && !gm._bonusApplied){ gm._bonusApplied=gm.bonusMs; tbarExtend(gm, gm.bonusMs); }
     gm.startAt = Date.now() + st.starts_in * 1000;
-    if (st.index !== gm.idx) { if (gm.idx >= 0) gm.prevChosen = gm.chosen; gm.idx = st.index; gm.locked = st.me.answered || !st.me.alive; gm.chosen = null; gm.jokerState=null; gm.bonusMs=0; gm.bonusIdx=-1; gm._bonusApplied=0; }
+    if (st.index !== gm.idx) { if (gm.idx >= 0) gm.prevChosen = gm.chosen; gm.idx = st.index; gm.locked = st.me.answered || !st.me.alive; gm.chosen = null; gm.jokerState=null; gm.localHidden=[]; gm.jokerAnswerIdx=null; gm.bonusMs=0; gm.bonusIdx=-1; gm._bonusApplied=0; }
     const view = (st.status === 'lobby' || st.status === 'ready') ? 'globby' : 'gmatch';
-    const sig = [st.status, st.index, st.q ? 1 : 0, st.me.answered, st.me.alive, st.me.hidden.join(','), st.me.jokers.join(','),
+    const sig = [st.status, st.index, st.q ? 1 : 0, st.me.answered, st.me.alive, (st.me.hidden||[]).join(','), (st.me.jokers||[]).join(','), (gm.localHidden||[]).join(','), gm.jokerAnswerIdx!=null?gm.jokerAnswerIdx:'',
                  st.players.map(p => [p.score, p.alive, p.answered, p.online, p.ready].join(':')).join(';')].join('|');
     if (view !== duelView || sig !== gm.sig) { gm.sig = sig; duelView = view; renderApp(); }
   } finally {
@@ -5078,12 +5393,14 @@ function renderGMatch() {
     return players + spectate + `<div class="res-big" style="padding-top:20px;"><div style="color:var(--mu);font-size:13px;">${st.index === 0 ? 'Maç başlıyor' : 'Sıradaki soru'}</div>
       <div style="font-size:64px;font-weight:900;color:var(--or);" id="g-start">${Math.max(0, Math.ceil(st.starts_in))}</div></div>${rv}`;
   }
-  const hidden = st.me.hidden || [];
-  const opts = st.q.options.map((o, i) => `<button class="opt ${gm.chosen === i ? 'sel' : ''} ${hidden.includes(i) ? 'dim' : ''}" ${(gm.locked || hidden.includes(i)) ? 'disabled' : ''} onclick="gAnswer(${i})">${'ABCD'[i]}) ${hidden.includes(i) ? '—' : esc(o)}</button>`).join('');
-  const J = st.me.jokers || [], P = st.prices || jokerShopPrices || {};
-  const jb = (k, ico, lbl) => J.includes(k) ? '' : `<button class="chip" onclick="gJoker('${k}')">${ico} ${lbl} (${P[k]}🪙)</button>`;
-  const _gph = (gm.jokerState && gm.jokerState.key===String(gm.id)+':'+st.index) ? `<div class="expl" style="text-align:center;margin:0 20px 10px;">${gm.jokerState.stage==='calling'?'📞 Aranıyor… arkadaşın düşünüyor…':esc(gm.jokerState.text||'')}</div>` : '';
-  const jokers = st.joker_on && st.me.alive && !gm.locked ? `<div class="chips" style="margin:0 20px 10px;">${jb('5050', '🎯', '50:50')}${jb('time', '⏱', '+Süre')}${jb('answer', '✔', 'Doğru Cevap')}${jb('hint', '💡', 'İpucu')}${_gph}</div>` : _gph;
+  const hidden = [...new Set([...(st.me.hidden || []), ...(gm.localHidden || [])])];
+  const _gjAns = (!gm.locked && gm.jokerAnswerIdx != null) ? gm.jokerAnswerIdx : null;
+  const opts = st.q.options.map((o, i) => `<button class="opt ${gm.chosen === i ? 'sel' : (_gjAns === i ? 'joker-ok' : '')} ${hidden.includes(i) ? 'dim' : ''}" ${(gm.locked || hidden.includes(i)) ? 'disabled' : ''} onclick="gAnswer(${i})">${'ABCD'[i]}) ${hidden.includes(i) ? '—' : esc(o)}${_gjAns === i ? ' ✔' : ''}</button>`).join('');
+  const J = new Set([...(st.me.jokers || []), ...(['5050','time','answer','hint'].filter(k => gm._jUsed && gm._jUsed[String(gm.id)+':'+st.index+':'+k]))]);
+  const P = Object.assign({'5050':15,'time':20,'answer':30,'hint':10}, jokerShopPrices || {}, st.prices || {});
+  const jb = (k, ico, lbl) => J.has(k) ? '' : `<button class="chip" onclick="gJoker('${k}')">${ico} ${lbl} (${P[k]}🪙)</button>`;
+  const _gph = (gm.jokerState && gm.jokerState.key===String(gm.id)+':'+st.index) ? `<div class="expl" style="text-align:center;margin:0 20px 10px;border:1px solid rgba(168,85,247,.35);color:#fff;">${gm.jokerState.stage==='calling'?'⏳ Hazırlanıyor…':esc(gm.jokerState.text||'')}</div>` : '';
+  const jokers = st.joker_on && st.me.alive && !gm.locked ? `<div class="chips" style="margin:0 20px 10px;">${jb('5050', '🎯', '50:50')}${jb('time', '⏱', '+15 sn')}${jb('answer', '✔', 'Doğru Cevap')}${jb('hint', '💡', 'İpucu')}${_gph}</div>` : _gph;
   return players + spectate + `
     <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="g-bar" style="width:${gm._tbarTotal?tbarPct(gm):100}%"></div></div>
       <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="g-time">${Math.ceil(st.time_left)}</span> sn</div></div>
@@ -5117,8 +5434,8 @@ async function jokerShopLoadPrices(){
   if(jokerShopPrices) return jokerShopPrices;
   try{ const {data}=await sbClient.rpc('coin_config_list');
     const row=(data||[]).find(c=>c.key==='joker_prices');
-    jokerShopPrices=(row&&row.value_json)||{'5050':15,'time':20,'phone':25,'hint':10,'double':30};
-  }catch(_){ jokerShopPrices={'5050':15,'time':20,'phone':25,'hint':10,'double':30}; }
+    jokerShopPrices=Object.assign({'5050':15,'time':20,'answer':30,'hint':10},(row&&row.value_json)||{});
+  }catch(_){ jokerShopPrices={'5050':15,'time':20,'answer':30,'hint':10}; }
   return jokerShopPrices;
 }
 let jokerInv=null;
@@ -5127,7 +5444,7 @@ async function jokerLoadInv(){
   return jokerInv;
 }
 function jokerShopBuy(kind){
-  var prices=jokerShopPrices||{'5050':15,'time':20,'phone':25,'hint':10,'double':30};
+  var prices=jokerShopPrices||{'5050':15,'time':20,'answer':30,'hint':10};
   var price=prices[kind]||0;
   var bal=(currentProfile&&currentProfile.coins)||0;
   if(bal<price) return toast('Yeterli coin yok: bu joker '+price+' coin. Bakiyen: '+bal+' 🪙','err');
@@ -5168,31 +5485,75 @@ async function jokerDoBuy(kind, fixedRef){
   }
 }
 function jokerShopHtml(){
-  const P=jokerShopPrices||{'5050':15,'time':20,'phone':25,'hint':10,'double':30};
+  const P=jokerShopPrices||{'5050':15,'time':20,'answer':30,'hint':10};
   if(jokerInv==null){ jokerLoadInv().then(function(){ if(activeTab==='duels') renderApp(); }); }
   const myCoins=(currentProfile&&currentProfile.coins)||0;
   const item=(k,ico,lbl,desc)=>`<div class="adm-row" style="align-items:flex-start"><div><b>${ico} ${lbl}</b><div class="vc-sub">${desc}</div>${jokerInv&&jokerInv[k]?`<div class="vc-sub" style="color:#4ADE80">Sende: ${jokerInv[k]} hak</div>`:''}</div><span><span style="color:var(--gold);font-weight:800;">${P[k]} 🪙</span> <button class="soc-btn" ${myCoins<(P[k]||0)?'disabled':''} onclick="jokerShopBuy('${k}')">Al</button></span></div>`;
   return `<div class="hm-card ya2-card" style="margin:14px 20px 0;"><div class="hm-h">Joker Dükkânı <span>coin bakiyen: ${myCoins}</span></div>
     ${item('5050','🎯','50:50','Yanlış iki seçeneği ele')}
-    ${item('time','⏱','+Süre','Soruya ek süre')}
-    ${item('answer','✔','Doğru Cevap','Doğru şıkkı + kısa açıklama göster')}
-    ${item('hint','💡','İpucu','Konu ipucu göster')}
-    <div class="hm-empty">Joker hakları hesabına kaydedilir; kullanılmayan kaybolmaz. Telefon jokeri kaldırıldı (yerine Doğru Cevap).</div></div>`;
+    ${item('time','⏱','+15 sn','Soruya 15 saniye ek süre verir')}
+    ${item('answer','✔','Doğru Cevap','Doğru şıkkı vurgular ve kısa açıklama gösterir')}
+    ${item('hint','💡','İpucu','Yol gösterici ipucu + 1 yanlış şık elemesi')}
+    <div class="hm-empty">Joker hakları hesabına kaydedilir; kullanılmayan kaybolmaz.</div></div>`;
 }
 
 let gJokerBusy=false;
 async function gJoker(k) {
   if (!gm || gm.locked || gJokerBusy) return;
+  if (gm.st && gm.st.joker_on === false) return toast('Bu odada jokerler kapalı.','err');
   if (k==='skip') return toast('Soru atlama jokeri kaldırıldı.','err');
-  if (k==='double') return toast('Çift cevap jokeri bu maçlarda desteklenmiyor.','err');
+  if (k==='double') return toast('Çift cevap jokeri desteklenmiyor.','err');
+  if (k==='phone') return toast('Telefon jokeri kaldırıldı; Doğru Cevap veya İpucu kullanabilirsin.','err');
   gJokerBusy=true;
-  /* fix51: bu soruda aynı joker tekrar kullanılamaz (istemci kilidi; sunucu g_joker da kullanımları kaydeder) */
-  const _gid=(gm.st&&gm.st.index!=null)?gm.st.index:(gm.idx||0);
+  const st0 = gm.st, idx0 = st0 ? st0.index : (gm.idx||0);
+  const q0 = (st0 && st0.q) || {};
   gm._jUsed=gm._jUsed||{};
-  var _gk=String(gm.id)+':'+_gid+':'+k;
-  if(gm._jUsed[_gk]){ toast('Bu soruda bu joker zaten kullanıldı.','err'); gJokerBusy=false; return; }
+  var _gk=String(gm.id)+':'+idx0+':'+k;
+  if(gm._jUsed[_gk] || (st0&&st0.me&&Array.isArray(st0.me.jokers)&&st0.me.jokers.includes(k))){ toast('Bu soruda bu joker zaten kullanıldı.','err'); gJokerBusy=false; return; }
   try{
-    const { error } = await sbClient.rpc('g_joker', { p_match: gm.id, p_kind: k });
+    const rpcRes = await callMatchJokerRpc('group', gm.id, idx0, k, q0);
+    if(rpcRes.ok && rpcRes.data){
+      const d = rpcRes.data;
+      gm._jUsed[_gk]=true;
+      if(k==='5050'){
+        gm.localHidden = Array.isArray(d.hidden) ? d.hidden : [];
+        toast('🎯 50:50 kullanıldı — 2 yanlış şık elendi!');
+      } else if(k==='time'){
+        const addMs = (d.added_sec||15)*1000;
+        gm.bonusIdx = idx0; gm.bonusMs = addMs; gm._bonusApplied = addMs;
+        tbarExtend(gm, addMs);
+        toast('⏱ +'+(d.added_sec||15)+' saniye eklendi!');
+      } else if(k==='hint'){
+        if(d.elim_one!=null) gm.localHidden = [...new Set([...(gm.localHidden||[]), d.elim_one])];
+        gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text:d.hint||jokerHintText(q0) };
+        toast('💡 İpucu hazır!');
+      } else if(k==='answer'){
+        const ci0 = d.correct_index;
+        gm.jokerAnswerIdx = ci0;
+        gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text:'✔ Doğru cevap: '+'ABCD'[ci0]+') '+String((q0.options||[])[ci0]||'').slice(0,90)+(d.explanation?' — '+String(d.explanation).slice(0,220):'') };
+        toast('✔ Doğru şık vurgulandı!');
+      }
+      gm.sig=''; renderApp(); pollG();
+      return;
+    }
+    if(rpcRes.error && !rpcRes.missingRpc){
+      const m=String(rpcRes.error.message||'');
+      if(/insufficient_coins/.test(m)) toast('Yeterli coin yok — joker kullanılamadı.','err');
+      else toast('Joker kullanılamadı: '+m,'err');
+      return;
+    }
+    if(rpcRes.data && rpcRes.data.ok===false){
+      if(rpcRes.data.reason==='already_used_this_question'){ gm._jUsed[_gk]=true; toast('Bu soruda bu joker zaten kullanıldı.','err'); renderApp(); }
+      else if(rpcRes.data.reason==='question_not_found') toast('Soru sunucuda doğrulanamadı; hakkın ve coinin kesilmedi.','err');
+      return;
+    }
+    /* Eski sunucu fallback (fix53 SQL henüz uygulanmadıysa) */
+    const localCi = (q0.correct_index!=null) ? q0.correct_index : null;
+    if(k==='answer' && localCi==null){
+      toast('Bu joker için güncel SQL (fix53) gerekli; hakkın ve coinin kesilmedi.','err');
+      return;
+    }
+    const { data, error } = await sbClient.rpc('g_joker', { p_match: gm.id, p_kind: k });
     if (error) {
       const m=(error&&error.message)||'';
       if(/insufficient_coins/.test(m)) return toast('Yeterli coin yok — joker kullanılamadı.','err');
@@ -5201,22 +5562,20 @@ async function gJoker(k) {
     }
     gm._jUsed[_gk]=true;
     try{ await coinRefreshMine(); }catch(_){}
-    const st0 = gm.st, idx0 = st0 ? st0.index : (gm.idx||0);
     if (k==='time'){
-      gm.bonusIdx = idx0; gm.bonusMs = 10000; gm._bonusApplied = 10000;
-      tbarExtend(gm, 10000);
-      toast('+10 saniye eklendi.');
+      gm.bonusIdx = idx0; gm.bonusMs = 15000; gm._bonusApplied = 15000;
+      tbarExtend(gm, 15000);
+      toast('⏱ +15 saniye eklendi.');
     } else if (k==='hint'){
-      const q0 = (st0 && st0.q) || {};
       gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text:jokerHintText(q0) };
+    } else if (k==='5050'){
+      if(data&&Array.isArray(data.hidden)) gm.localHidden = data.hidden;
+      toast('🎯 50:50 kullanıldı.');
     } else if (k==='answer'){
-      const q0 = (st0 && st0.q) || {};
-      const ci0=(q0.correct_index!=null)?q0.correct_index:null;
-      gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text: ci0==null ? 'Doğru cevap bu soruda gösterilemiyor (gizli maç).' : ('Doğru cevap: '+'ABCD'[ci0]+') '+String((q0.options||[])[ci0]||'').slice(0,90)+' — '+(q0.explanation?String(q0.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')) };
-    } else if (k==='phone'){
-      toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin.','err');
+      gm.jokerAnswerIdx = localCi;
+      gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text: '✔ Doğru cevap: '+'ABCD'[localCi]+') '+String((q0.options||[])[localCi]||'').slice(0,90) };
     }
-    gm.sig = ''; await pollG(); loadProfile();
+    gm.sig = ''; renderApp(); await pollG(); loadProfile();
   } finally { gJokerBusy=false; }
 }
 async function gFinish() {
@@ -7128,6 +7487,12 @@ function renderSettingsPage() {
       <div class="menu-item" onclick="openCoachTab('notifications')"><div class="menu-left">${ICO.bell} Hedef ve Hatırlatma Tercihleri</div><div class="menu-right">${ICO.chevron}</div></div>
       <div class="menu-item" onclick="shareProfile()"><div class="menu-left">${ICN.users} Profil Bağlantısını Kopyala</div><div class="menu-right">${ICO.chevron}</div></div>
     </div>
+    <div class="section-title">Mobil Uygulama</div>
+    <div class="menu-list">
+      ${(window.YksMobile && window.YksMobile.canInstallPwa) ? `<div class="menu-item" onclick="window.YksMobile.triggerPwaInstall()"><div class="menu-left">📲 Uygulamayı Ana Ekrana Ekle</div><div class="menu-right">${ICO.chevron}</div></div>` : ''}
+      <div class="menu-item" onclick="window.YksMobile&&window.YksMobile.checkNetworkNow(true)"><div class="menu-left">📡 Bağlantı Durumu</div><div class="menu-right"><span style="color:${(!window.YksMobile||window.YksMobile.online)?'var(--ok)':'var(--no)'};font-weight:800;">${(!window.YksMobile||window.YksMobile.online)?'Çevrimiçi':'Çevrimdışı'}</span></div></div>
+      <div class="menu-item"><div class="menu-left">📱 Sürüm</div><div class="menu-right">v1.0.0 ${window.YksMobile&&window.YksMobile.isNative?`(${esc(window.YksMobile.platform)})`:'(Web)'}</div></div>
+    </div>
     <div class="section-title" style="color:var(--no);">Oturum ve Tehlikeli Bölge</div>
     <div class="menu-list">
       <div class="menu-item" onclick="confirmLogout()"><div class="menu-left">${ICN.door} Çıkış Yap</div><div class="menu-right">${ICO.chevron}</div></div>
@@ -7140,6 +7505,8 @@ function renderSettingsPage() {
 
 /* ===== Bildirim Ayarları sayfası (fix38) ===== */
 function renderNotifSettingsPage(){
+  const perm = (window.YksMobile && window.YksMobile.notifPermission) || 'unknown';
+  const permLabel = perm==='granted'?'Açık ✓':(perm==='denied'?'Engellendi (Ayarlardan Aç)':'İzin Bekliyor');
   return `<style id="yks-ns">
     .ns-wrap{max-width:640px;margin:0 auto;padding:18px 14px 28px;}
     .ns-title{font-size:22px;font-weight:900;color:#fff;margin:4px 2px 4px;}
@@ -7159,6 +7526,13 @@ function renderNotifSettingsPage(){
   <div class="ns-wrap">
     <div class="ns-title">Bildirim Ayarları</div>
     <p class="ns-sub">Hangi bildirimleri almak istediğini buradan seçebilirsin. Değişiklikler anında kaydedilir.</p>
+    <div class="mob-perm-card">
+      <div><b>📱 Cihaz Bildirim İzni: <span style="color:${perm==='granted'?'var(--ok)':'var(--gold)'};">${permLabel}</span></b><small>Ders hatırlatmaları, mesajlar ve düello davetleri için telefon bildirimlerini aç.</small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="cal-act-btn pri" onclick="window.YksMobile&&window.YksMobile.requestNotificationPermission()">${perm==='granted'?'✓ İzin Açık':'İzin Ver'}</button>
+        ${perm==='granted'?`<button class="cal-act-btn" onclick="window.YksMobile&&window.YksMobile.notifyLocal({title:'YKS ARENA',body:'Mobil bildirimlerin sorunsuz çalışıyor!'})">Test Gönder</button>`:''}
+      </div>
+    </div>
     <div class="ns-card">
       ${[['dm','Özel Mesaj','Sana gelen özel mesajlar'],['friend_request','Arkadaşlık İsteği','Yeni arkadaşlık istekleri'],['friend_accepted','İstek Kabulü','Arkadaşlık isteğin kabul edildiğinde'],['follow','Takip','Biri seni takip ettiğinde'],['room_invite','Oda Daveti','Çalışma odası davetleri'],['room_announcement','Sınıf Duyuruları','Sınıf duyuru ve etkinlikleri'],['task_reminder','Görev Hatırlatma','Takvim görev hatırlatmaları'],['study_reminder','Çalışma Hatırlatma','Çalışma hatırlatmaları'],['goal','Hedef Hatırlatma','Hedef hatırlatmaları']].map(([k,l,d])=>`<div class="ns-row"><div><b>${l}</b><small>${d}</small></div><label class="ns-sw"><input type="checkbox" ${npPrefs[k]?'checked':''} onchange="npSavePrefs({'${k}':this.checked})"><i></i></label></div>`).join('')}
     </div>
@@ -7250,7 +7624,7 @@ function renderFeedbackPage(){
     <div class="fb-label" style="margin:18px 2px 0;">DOĞRUDAN İLETİŞİM</div>
     <div class="fb-contacts">
       <a class="fb-contact" href="${gmailHref}"><svg viewBox="0 0 48 48" width="30" height="30" style="flex:none" aria-label="Gmail"><path fill="#FFC107" d="M43.6 8.2l-.4 27.9-8-.4V15.3z" opacity="0"/><path fill="#EA4335" d="M24 24.5 4.6 10.2c-.7-.5-1.6 0-1.6.9v25.3c0 1.1 1.3 1.7 2.1 1L24 24.5z"/><path fill="#4285F4" d="M43.4 10.2 24 24.5l18.9 12.9c.8.6 2.1 0 2.1-1V11.1c0-.9-.9-1.4-1.6-.9z"/><path fill="#34A853" d="M35.2 39.5v-24l9.8-5.4v26.3c0 1.7-1.3 3.1-3 3.1z"/><path fill="#FBBC04" d="M12.8 15.5v24H6c-1.7 0-3-1.4-3-3.1V10.1z"/><path fill="#EA4335" d="M3 11.1c0-1.2 1.4-1.9 2.4-1.2L24 23.3 42.6 9.9c1-.7 2.4 0 2.4 1.2v4.2L24 29.6 3 15.3z"/></svg><span><b>Gmail</b><span>yksarena.destek@gmail.com</span></span></a>
-      <a class="fb-contact" href="${igHref}" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" width="30" height="30" style="flex:none" aria-label="Instagram"><defs><linearGradient id="fbIgG" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FEDA75"/><stop offset="35%" stop-color="#FA7E1E"/><stop offset="60%" stop-color="#D62976"/><stop offset="85%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="11" fill="none" stroke="url(#fbIgG)" stroke-width="3.2"/><circle cx="24" cy="24" r="8.2" fill="none" stroke="url(#fbIgG)" stroke-width="3.2"/><circle cx="34.6" cy="13.4" r="2.4" fill="url(#fbIgG)"/></svg><span><b>Instagram</b><span>@ardagorsoyy</span></span></a>
+      <a class="fb-contact" href="${igHref}" target="_blank" rel="noopener" onclick="if(window.YksMobile&&window.YksMobile.isNative){event.preventDefault();window.YksMobile.openExternal(this.href);}"><svg viewBox="0 0 48 48" width="30" height="30" style="flex:none" aria-label="Instagram"><defs><linearGradient id="fbIgG" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FEDA75"/><stop offset="35%" stop-color="#FA7E1E"/><stop offset="60%" stop-color="#D62976"/><stop offset="85%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD5"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="11" fill="none" stroke="url(#fbIgG)" stroke-width="3.2"/><circle cx="24" cy="24" r="8.2" fill="none" stroke="url(#fbIgG)" stroke-width="3.2"/><circle cx="34.6" cy="13.4" r="2.4" fill="url(#fbIgG)"/></svg><span><b>Instagram</b><span>@ardagorsoyy</span></span></a>
     </div>
   </div>`;
 }
@@ -7368,6 +7742,7 @@ const AVATAR_MAX_DIM = 512;
 
 function triggerAvatarUpload() {
   if (avatarUploading) return toast("Fotoğraf yüklemesi zaten devam ediyor, lütfen bekleyin.");
+  if (window.YksMobile) return window.YksMobile.pickImage(handleAvatarChange, 'avatar-uploader');
   const el = $('avatar-uploader');
   if (el) el.click();
 }
@@ -7676,7 +8051,7 @@ async function handleAvatarChange(e) {
 }
 
 function openAllBadges() { openModal(`<h3 style="color:#fff;margin-bottom:20px;">Tüm Başarımlar</h3><p style="color:var(--mu);">Henüz hiçbir başarım kazanmadın.</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
-function openBadgeDetail(title, desc) { openModal(`<h3 style="color:var(--gold);margin-bottom:10px;">${title}</h3><p style="color:var(--mu);">${desc}</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
+function openBadgeDetail(title, desc) { openModal(`<h3 style="color:var(--gold);margin-bottom:10px;">${esc(title)}</h3><p style="color:var(--mu);">${esc(desc)}</p><button class="btn-primary" style="margin-top:20px;" onclick="closeModal()">Kapat</button>`); }
 function openStatDetail(kind) {
   const p = currentProfile || {};
   const xp = p.xp || 0, level = p.level || 1, coins = p.coins || 0;
@@ -7715,27 +8090,68 @@ function openFriends() { openSocialTab('friends'); return;
     <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">Kapat</button>`);
 }
 function openHistory() { return openMatchHistory('all'); }
-function shareProfile() { navigator.clipboard.writeText(window.location.href + "?user=" + currentProfile.username); toast("Profil bağlantısı kopyalandı!"); }
+function shareProfile() {
+  const uname = (currentProfile && currentProfile.username) || '';
+  const base = window.YksMobile ? window.YksMobile.getShareBaseUrl() : (window.location.origin + window.location.pathname);
+  const url = base + (uname ? ('?user=' + encodeURIComponent(uname)) : '');
+  if (window.YksMobile) {
+    window.YksMobile.shareText({ title: 'YKS ARENA Profilim', text: 'YKS ARENA’da benimle yarış! @' + uname, url });
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => toast("Profil bağlantısı kopyalandı!")).catch(() => toast("Bağlantı kopyalanamadı."));
+  }
+}
 
 function openChangePassword() {
   openModal(`
     <h3 style="color:#fff;margin-bottom:20px;">Şifre Değiştir</h3>
     <input id="old_pass" class="input-field" type="password" placeholder="Mevcut Şifre">
-    <input id="new_pass" class="input-field" type="password" placeholder="Yeni Şifre">
+    <input id="new_pass" class="input-field" type="password" placeholder="Yeni Şifre (en az 8 karakter)">
     <button class="btn-primary" onclick="changePassword()">Şifreyi Güncelle</button>
     <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">İptal</button>
   `);
 }
 
+function openRecoveryPasswordModal() {
+  openModal(`
+    <h3 style="color:#fff;margin-bottom:10px;">Yeni Şifre Belirle</h3>
+    <p style="color:var(--mu);font-size:12.5px;margin-bottom:14px;">Şifre sıfırlama bağlantın doğrulandı. Hesabın için yeni şifreni belirle.</p>
+    <input id="rec_new_pass" class="input-field" type="password" placeholder="Yeni Şifre (en az 8 karakter)">
+    <button class="btn-primary" onclick="submitRecoveryPassword()">Şifreyi Kaydet</button>
+    <button class="btn-primary" style="background:#333;margin-top:10px;" onclick="closeModal()">Kapat</button>
+  `);
+}
+
+async function submitRecoveryPassword() {
+  const newP = ($("rec_new_pass") && $("rec_new_pass").value) || '';
+  if (newP.length < 8) return toast("Güvenlik için yeni şifren en az 8 karakter olmalı.");
+  if (window.YksMobile && !window.YksMobile.ensureOnline('Şifre güncelleme')) return;
+  try {
+    const { error } = await sbClient.auth.updateUser({ password: newP });
+    if (error) return toast("Şifre güncellenemedi: " + error.message);
+    closeModal();
+    toast("Yeni şifren kaydedildi ✓", "ok");
+  } catch (err) {
+    toast("Şifre güncellenemedi: " + ((err && err.message) || err));
+  }
+}
+
 async function changePassword() {
   const oldP = $("old_pass").value, newP = $("new_pass").value;
-  if(newP.length < 6) return toast("Şifre en az 6 karakter olmalı.");
-  const { error: signInErr } = await sbClient.auth.signInWithPassword({ email: currentUser.email, password: oldP });
-  if(signInErr) return toast("Mevcut şifre hatalı.");
-  const { error } = await sbClient.auth.updateUser({ password: newP });
-  if(error) return toast("Hata: " + error.message);
-  closeModal();
-  toast("Şifre güncellendi!");
+  if (!oldP) return toast("Mevcut şifreni gir.");
+  if (newP.length < 8) return toast("Güvenlik için yeni şifren en az 8 karakter olmalı.");
+  if (window.YksMobile && !window.YksMobile.ensureOnline('Şifre değiştirme')) return;
+  try {
+    const { error: signInErr } = await sbClient.auth.signInWithPassword({ email: currentUser.email, password: oldP });
+    if (signInErr) return toast("Mevcut şifre hatalı.");
+    const { error } = await sbClient.auth.updateUser({ password: newP });
+    if (error) return toast("Hata: " + error.message);
+    closeModal();
+    toast("Şifre güncellendi ✓", "ok");
+  } catch (err) {
+    toast("Şifre güncellenemedi: " + ((err && err.message) || err));
+  }
 }
 
 function confirmLogout() {
@@ -7743,13 +8159,17 @@ function confirmLogout() {
 }
 
 async function doLogout() {
+  closeModal();
   authEpoch++;
   profileRevision++;
   stopAllTimersAndChat();
   currentUser = null;
   currentProfile = null;
-  await sbClient.auth.signOut();
-  window.location.reload();
+  activeTab = 'home';
+  navStack = [];
+  try { await sbClient.auth.signOut(); } catch (_) {}
+  try { history.replaceState({ yaTab: 'home' }, '', location.pathname + location.search + '#home'); } catch (_) {}
+  init();
 }
 
 function deleteAccount() {
@@ -8957,7 +9377,7 @@ function renderLessonTopicDetail(topicId) {
       <div class="ls-link-row">
         <input id="ls_video_url" class="input-field" type="url" placeholder="https://youtube.com/... video bağlantısı" value="${esc(r.videoUrl)}">
         <button class="btn-primary" style="width:auto;padding:0 16px;min-height:44px;font-size:13px;" onclick="saveTopicVideo('${topicId}')">Kaydet</button>
-        ${safeVideo ? `<a class="ls-open-link" href="${esc(safeVideo)}" target="_blank" rel="noopener noreferrer">Aç ↗</a>` : ''}
+        ${safeVideo ? `<a class="ls-open-link" href="${esc(safeVideo)}" target="_blank" rel="noopener noreferrer" onclick="if(window.YksMobile&&window.YksMobile.isNative){event.preventDefault();window.YksMobile.openExternal(this.href);}">Aç ↗</a>` : ''}
       </div>
       ${r.videoUrl && !safeVideo ? `<div style="font-size:11px;color:var(--no);margin-top:8px;">Yalnızca http:// veya https:// bağlantıları açılabilir.</div>` : ''}
     </div>
@@ -9505,6 +9925,7 @@ async function prepareQuestionImageDataUrl(file) {
 
 function triggerQbImageUpload() {
   if (qbImageProcessing) return toast('Görsel işleniyor, lütfen bekleyin.');
+  if (window.YksMobile) return window.YksMobile.pickImage(handleQbImageChange, 'qb-img-uploader');
   const el = $('qb-img-uploader');
   if (el) el.click();
 }
@@ -9918,19 +10339,29 @@ function nbAddPage(){
   saveNbPages(); renderApp(); window.scrollTo(0,0);
   setTimeout(function(){ var el=$('nb-text'); if(el) el.focus(); },80);
 }
-function nbDeletePage(){
+function nbDeletePageConfirmed(){
+  closeModal();
   var pg=nbCurrent(); if(!pg) return;
-  nbFlushCurrent();
-  if(!confirm('Bu sayfa silinsin mi? Sayfadaki yazi ve fotograf kalici olarak gider.')) return;
   nbPages=nbPages.filter(x=>x.id!==pg.id);
   if(!nbPages.length) nbPages=[nbNewPageObj()];
   nbSort();
   if(nbPageIdx>nbPages.length-1) nbPageIdx=nbPages.length-1;
   saveNbPages(); toast('Sayfa silindi.'); renderApp();
 }
+function nbDeletePage(){
+  var pg=nbCurrent(); if(!pg) return;
+  nbFlushCurrent();
+  openModal(
+    '<h3 style="color:#fff;margin-bottom:10px;">Sayfayı Sil</h3>' +
+    '<p style="color:var(--mu);font-size:13px;line-height:1.5;margin-bottom:16px;">Bu sayfa silinsin mi? Sayfadaki yazı ve fotoğraf kalıcı olarak gider.</p>' +
+    '<button class="btn-danger" style="margin-bottom:8px;" onclick="nbDeletePageConfirmed()">Evet, Sayfayı Sil</button>' +
+    '<button class="btn-sec" onclick="closeModal()">Vazgeç</button>'
+  );
+}
 function nbPickPhoto(){
   if(nbImgProcessing) return toast('Fotograf hazirlaniyor, lutfen bekleyin.');
   nbFlushCurrent();
+  if(window.YksMobile) return window.YksMobile.pickImage(handleNbImageChange,'wb-img-uploader');
   var el=$('wb-img-uploader'); if(el) el.click();
 }
 async function handleNbImageChange(e){
@@ -11803,9 +12234,17 @@ function tuBackHome(){ tuView='home'; renderApp(); window.scrollTo(0,0); }
 function tuChangeDept(){ tuView='choice'; renderApp(); window.scrollTo(0,0); }
 function tuCancelChange(){ var st=coachSettings||{}; if(st.targetUni&&st.targetDepartment){ tuUni=st.targetUni; tuDept=st.targetDepartment; } tuView=(tuUni&&tuDept)?'detail':'home'; renderApp(); window.scrollTo(0,0); }
 function tuSearchInput(v){ tuSearch=v; renderApp(); var el=$('tu-search'); if(el){ var pos=el.selectionStart; el.focus(); try{ el.setSelectionRange(pos,pos);}catch(_){} } }
-function tuClearTarget(){
-  if(!confirm('Hedef üniversiten kaldırılsın mı?')) return;
+function tuClearTargetConfirmed(){
+  closeModal();
   coachSaveSettingsPatch({targetUni:'',targetDepartment:'',targetScore:0,targetRank:0,targetPuanTuru:'',estRank:0}).then(function(){ tuUni=''; tuDept=''; tuView='home'; renderApp(); });
+}
+function tuClearTarget(){
+  openModal(
+    '<h3 style="color:#fff;margin-bottom:10px;">Hedefi Kaldır</h3>' +
+    '<p style="color:var(--mu);font-size:13px;line-height:1.5;margin-bottom:16px;">Hedef üniversiten kaldırılsın mı?</p>' +
+    '<button class="btn-danger" style="margin-bottom:8px;" onclick="tuClearTargetConfirmed()">Evet, Kaldır</button>' +
+    '<button class="btn-sec" onclick="closeModal()">Vazgeç</button>'
+  );
 }
 async function tuSaveTarget(){
   if(tuUni==='__OZEL__'){
@@ -12406,6 +12845,7 @@ async function fcSyncCloudLoad() {
     fcMode = 'local';
   } finally {
     fcLoading = false;
+    try { if (typeof fcLoadHapCardsAuto === 'function' && currentUser && currentUser.id === uid) fcLoadHapCardsAuto(); } catch (_) {}
   }
 }
 
@@ -12474,7 +12914,7 @@ function fcIsDue(c, now) {
 function fcStatsSummary(examFilter) {
   ensureSmartCardsLoaded();
   const now = Date.now();
-  let total = 0, learned = 0, due = 0, hard = 0, totalReviews = 0, newCount = 0, tytTotal = 0, aytTotal = 0;
+  let total = 0, learned = 0, due = 0, hard = 0, totalReviews = 0, newCount = 0, hapCount = 0, tytTotal = 0, aytTotal = 0;
   for (const c of fcCards) {
     if (c.exam === 'TYT') tytTotal++;
     else if (c.exam === 'AYT') aytTotal++;
@@ -12484,9 +12924,10 @@ function fcStatsSummary(examFilter) {
     if (c.status === 'learned') learned++;
     if (c.status === 'new') newCount++;
     if (c.hard) hard++;
+    if (c.source === 'YKS Hap Bilgi') hapCount++;
     if (fcIsDue(c, now)) due++;
   }
-  return { total, learned, due, hard, totalReviews, newCount, tytTotal, aytTotal };
+  return { total, learned, due, hard, totalReviews, newCount, hapCount, tytTotal, aytTotal };
 }
 
 function fcFilteredCards() {
@@ -12500,6 +12941,7 @@ function fcFilteredCards() {
     if (fcFilterMode === 'new' && c.status !== 'new') return false;
     if (fcFilterMode === 'hard' && !c.hard) return false;
     if (fcFilterMode === 'learned' && c.status !== 'learned') return false;
+    if (fcFilterMode === 'hap' && c.source !== 'YKS Hap Bilgi') return false;
     return true;
   });
 }
@@ -12619,6 +13061,9 @@ function fcStartStudy(mode) {
   } else if (mode === 'hard') {
     ids = fcCards.filter(c => c.hard).map(c => c.id);
     title = 'Zor Kartlar';
+  } else if (mode === 'hap') {
+    ids = fcCards.filter(c => c.source === 'YKS Hap Bilgi' && (!fcExam || c.exam === fcExam)).map(c => c.id);
+    title = `${fcExam} YKS Hap Bilgileri`;
   } else {
     ids = fcFilteredCards().map(c => c.id);
     title = `${fcExam} Seçili Kartlar`;
@@ -12715,123 +13160,212 @@ async function fcRateCurrent(rating) {
 }
 
 
-/* ===== YKS HAP BİLGİLER — ders ders hazır akıllı kartlar (otomatik yüklenir) =====
-   Her kart gerçek müfredat topicId'sine bağlıdır; konu başlığı = kartın arkası (önemli bilgi).
-   Uygulama açılınca ve Akıllı Kartlar'a girince eksik olanlar sessizce eklenir (bir kez). */
+/* ===== YKS HAP BİLGİLER — TYT & AYT sınav kazandıran özet kartlar ===== */
 const FC_HAP_CARDS = [
   /* ---------- TYT TÜRKÇE ---------- */
-  {topicId:'tyt_turkce_u2_t1',exam:'TYT',subjectId:'tyt_turkce',front:'Ses Bilgisi',back:'Ünlü uyumu: küçük ünlü uyumunda ikinci heceden sonra sadece dar ünlüler (ı,i,u,ü) gelir. Ünsüz benzeşmesi: sert ünsüzle biten kelimeye yumuşak ünsüzle başlayan ek gelirse sertleşir (kitap+ı=kitabı DEĞİL kitabı→kitabı; doğru: kitabı yumuşama ile, sertleşme: aşıt+ı=aşıtı). Ünlü düşmesi: ağız/ağzı, burun/burnu. Ünsüz türemesi: his+hissetmek. Soru: "ses olayı" denince bu 4 başlığı sırayla dene.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_turkce_u2_t4',exam:'TYT',subjectId:'tyt_turkce',front:'Sözcükte Yapı — kökler',back:'İsim kökü: isim ve isim görevli kelimelerin kökü (ev, kitap, su). Fiil kökü: fiil görevlilerin kökü (gel-, git-, oku-). Ortak kök: hem isim hem fiil olanlar (yaz/yazı, boya/boyanmak). Kök ek aldıysa ses değişimi olabilir: omuz→omzu (ünlü düşmesi), renk→rengi (yumuşama). Soruda kökü bulmak için kelimeyi en küçük anlamlı parçaya ayır; "‑mek/‑mak" eklenebiliyorsa kök fiildir.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_turkce_u2_t11',exam:'TYT',subjectId:'tyt_turkce',front:'Ek Fiil (idi, imiş, ise)',back:'Ek fiil, isim soylu kelimelerin sonuna gelip onları cümlede yüklem yapar: hasta+idi=hastaydı, hasta+imiş=hastaymış, hasta+ise=hastaysa. İki görev: (1) Zaman kayması: gelirdi (geniş zamanın hikâyesi). (2) Şart anlamı: ise. Ek fiil aldığı kelime tür değiştirmez; yanlış şıklarda "fiilimsidir" tuzağına dikkat. Birleşik çekimler ek fiille olur: gelmiş+ti=gelmişti.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_turkce_u2_t12',exam:'TYT',subjectId:'tyt_turkce',front:'Cümlenin Öğeleri',back:'Yüklem ilk bulunur; sonra özne sorulur ("kim/ne?"). Nesne "neyi/kimi?" sorusuna cevap verir ve belirtili nesnedir. Dolaylı tümleç "nerede, nereden, nereye?" sorularına cevap verir. Zarf tümleci "nasıl, ne kadar, ne zaman?" ile bulunur. Devrik cümlede öğeler yer değiştirir, mantık sırası değişmez. Tuzak: "nerede" sorusu bazen zarf tümlecini buldurur, yüklemin yanına bak.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_turkce_u1_t4',exam:'TYT',subjectId:'tyt_turkce',front:'Anlatım Biçimleri',back:'Öyküleme: olay anlatılır, zaman akışı vardır. Betimleme: varlık/durum ayrıntılı tasvir edilir. Açıklama: bilgi verilir, terimler açıklanır. Tartışma: karşıt görüş çürütülür, okuyucu ikna edilmeye çalışılır. Karışık paragraf sorusunda baskın biçime bak; ilk cümle ipucu verir. "Örneğin, mesela" → açıklama/tartışma sinyali.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_turkce_u2_t14',exam:'TYT',subjectId:'tyt_turkce',front:'Anlatım Bozukluğu — sık tuzaklar',back:'Özne-yüklem uyumsuzluğu: "Çocuklar parkta oynuyor" doğru, "Çocuklar parkta oynuyorsun" yanlış. Tamlayan eksikliği: "(Çocuğun) ve adamın evi" gibi. Gereksiz sözcük: "ilgilendiğim konulardan bir tanesi"—bir/tane gereksiz. Yanlış sözcük seçimi: "başvurdu" yerine "müracaat etti" sinin ikisi kullanılmaz. Her şıkta "fazla kelime" ve "eksik kelime" kontrolü yap.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'tyt_turkce_u2_t1',exam:'TYT',subjectId:'tyt_turkce',front:'Ses Bilgisi — ÖSYM’nin 4 Klasik Tuzağı',hint:'Ünlü düşmesi, sertleşme, yumuşama, daralma',back:'1) Ünsüz yumuşaması: p/ç/t/k → b/c/d/g/ğ (kitap+ı = kitabı). 2) Ünsüz benzeşmesi (sertleşme): f-s-t-k-ç-ş-h-p ile biten sözcüğe c/d/g ile başlayan ek gelirse ç/t/k olur (yurt+da = yurtta). 3) Ünlü düşmesi: orta hecede dar ünlü düşer (akıl+ı = aklı, çevre ← çevirmek). 4) Ünlü daralması: yalnızca "-yor" veya "di-/yi-" (diye, yiyecek) ile olur; her "-yor" daralma yapmaz (geliyor değil, bekliyor = bekle+yor ✔).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u2_t2',exam:'TYT',subjectId:'tyt_turkce',front:'Yazım Kuralları — Bağlaç ve Ek Ayrımı',hint:'de/da, ki, mi ve birleşik sözcükler',back:'• "de/da" bağlaçsa ayrı ve asla t/ta olmaz (Sen de gel ✔). Ek ise bitişik ve sertleşebilir (Evde kal, okulda değil yurt+ta = yurtta ✔).\n• "ki" bağlaçsa ayrı (duydum ki), sıfat/ilgi eki ise bitişik (masadaki, benimki). İstisna kalıplar (SOMBAHÇEMİ): sanki, oysaki, mademki, belki, hâlbuki, çünkü, eğerki, meğerki, illaki.\n• "şey" her zaman ayrı; "hiçbir, birçok, biraz, birkaç" bitişik; etmek/olmak ile kurulanlarda ses olayı varsa bitişik (hissetti, kayboldu), yoksa ayrı (fark etti, terk etti).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u2_t3',exam:'TYT',subjectId:'tyt_turkce',front:'Noktalama İşaretleri — Virgül vs Noktalı Virgül',hint:'Sıralı cümle ve özne ayrımı',back:'• Noktalı virgül (;) asla tek başına başlamaz: cümlede VİRGÜL varsa devreye girer! (1) Tür/takım ayırmada: Elma, armut; pırasa, ıspanak. (2) Öğeleri arasında virgül olan sıralı cümlelerde. (3) Özneden sonra eş görevli öğeler geliyorsa öznede (;).\n• İki noktadan (:) sonra tam cümle veya özel ad gelirse BÜYÜK, örnekler sıralanırsa KÜÇÜK harfle başlanır.\n• Şart eki (-sa/-se) ve zarf-fiilden sonra VİRGÜL konmaz (tek yüklemli cümlede).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u2_t4',exam:'TYT',subjectId:'tyt_turkce',front:'Sözcükte Yapı — Kök ve Gövde Ayrımı',hint:'Yapım eki sözcüğün türünü veya anlamını değiştirir',back:'• Yapım eki anlamı/türü değiştirir (göz → gözlük), çekim eki sadece görev katar (göz+ler+im+de).\n• İsim tamlaması ekleri (-ın/-in tamlayan, -ı/-i/-sı iyelik) ÇEKİM EKİDİR.\n• "‑miş, ‑ecek, ‑mez, ‑ar" sıfat-fiil eki ise YAPIM EKİ; yüklemde kip eki ise ÇEKİM EKİDİR.\n• Birleşik sözcük ≠ türemiş sözcük: En az iki kök varsa birleşiktir (bilgisayar, uyuyakalmak).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u2_t11',exam:'TYT',subjectId:'tyt_turkce',front:'Ek Fiil ve Fiilimsiler (Eylemsiler)',hint:'İsim-fiil, sıfat-fiil, zarf-fiil ekleri',back:'• Ek fiilin 2 görevi: (1) İsimleri yüklem yapar (hava soğuk-tu). (2) Basit çekimli fiili birleşik zamanlı yapar (geliyor-du).\n• Fiilimsiler: İsim-fiil (-ma, -ış, -mak → mayışmak), Sıfat-fiil (-an, -ası, -mez, -ar, -dik, -ecek, -miş → anası mezar dikecekmiş), Zarf-fiil (-ken, -alı, -arak, -ınca, -ıp, -meden, -dikçe...).\n• Kalıplaşmış isim tuzağı: "dolma, kazma, çakmak, ekmek" nesne adı olduysa fiilimsi DEĞİLDİR (olumsuzu "-ma" almıyorsa isimdir).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u2_t12',exam:'TYT',subjectId:'tyt_turkce',front:'Cümlenin Ögeleri — Bulma Sırası ve Tamlamalar',hint:'Önce yüklem, sonra özne (YÖN)',back:'• Sıra: Yüklem → Özne (kim/ne) → Nesne (kimi/neyi / ne) → Dolaylı Tümleç (-e/-de/-den) → Zarf Tümleci (nasıl/ne zaman/niçin/ne kadar).\n• Tamlamalar, deyimler ve birleşik fiiller ASLA bölünmez.\n• "İle" (kimle/neyle) ÖSYM’de Zarf Tümleci kabul edilir.\n• Yüklemin hemen önündeki öge cümlede VURGULANAN ögedir (yüklem fiil ise).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_turkce_u1_t4',exam:'TYT',subjectId:'tyt_turkce',front:'Anlatım Biçimleri ve Düşünceyi Geliştirme',hint:'4 biçim ve 6 geliştirme yolu',back:'• Anlatım biçimleri: Öyküleme (olay+hareket+zaman), Betimleme (sıfatlı fotoğraf/gözlem), Açıklama (nesnel bilgi), Tartışma (karşıt görüşü çürütme, "oysa/bence").\n• Düşünceyi geliştirme: Tanımlama ("... nedir?" yanıtı), Örneklendirme, Tanık gösterme (uzman adı + doğrudan söz/tırnak!), Karşılaştırma, Sayısal veriler, Benzetme.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_turkce_u2_t14',exam:'TYT',subjectId:'tyt_turkce',front:'Anlatım Bozukluğu — En Sık Çıkan 5 Kusur',hint:'Gereksiz sözcük, çelişki, öge eksikliği',back:'1) Gereksiz sözcük: "geri iade etti", "yaklaşık beş yıl kadar", "birlikte beraber".\n2) Anlamca çelişenler: "kesinlikle ... olabilir".\n3) Özne-yüklem uyuşmazlığı: insan dışı çoğul öznede yüklem TEKİL olur (Kuşlar uçuyor ✔; Kuşlar uçuyorlar ✖ — kişileştirme hariç).\n4) Öge eksikliği: Sıralı/bağlı cümlede ortak kullanılan yüklem/tümleç ikinci kısma uymuyorsa (Ona güvenir, severdi → ONU severdi gerekir).\n5) Çatı uyumsuzluğu: "Sorular çözülüp ders bitti" ✖ (edilgen+etken).',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- TYT MATEMATİK ---------- */
-  {topicId:'tyt_mat_u1_t3',exam:'TYT',subjectId:'tyt_mat',front:'Bölünebilme Kuralları',back:'2: son rakam çift. 3: rakamlar toplamı 3\'ün katı. 4: son iki basamak 4\'ün katı. 5: son rakam 0 veya 5. 6: hem 2 hem 3. 8: son üç basamak 8\'in katı. 9: rakamlar toplamı 9\'un katı. 10: son rakam 0. 11: sağdan sola işaretli toplam 0 olur (örn. 2728: 8−2+7−2=11 ✓). Altı ile bölünebilme hem 2 hem 3 ister; ikisini birden kontrol et.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_mat_u1_t4',exam:'TYT',subjectId:'tyt_mat',front:'EBOB ve EKOK',back:'EBOB: iki sayının ortak bölenlerinin en büyüğü — ortak asal çarpanların küçük üsleri alınır. EKOK: en küçük ortak kat — tüm asal çarpanların büyük üsleri alınır. A·B = EBOB·EKOK kuralı sadece iki sayı için geçerlidir. Aralarında asal iki sayının EKOK\'u = çarpımlarıdır. "En büyük ortak" gördüğünde EBOB, "en küçük ortak kat" gördüğünde EKOK işaretle.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_mat_u1_t7',exam:'TYT',subjectId:'tyt_mat',front:'Mutlak Değer',back:'|x| = x (x≥0), −x (x<0). |a|=|b| ise a=b veya a=−b. Eşitsizlik: |x|<a ⇒ −a<x<a; |x|>a ⇒ x<−a veya x>a. |x−a| ifadesi sayı doğrusunda x\'in a\'ya uzaklığıdır — geometrik yorum sorularında kullan. |a·b|=|a|·|b| ve |a/b|=|a|/|b| her zaman doğru. (−x) bakımından mutlak değer değişmez: |−x|=|x|.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_mat_u1_t8',exam:'TYT',subjectId:'tyt_mat',front:'Üslü Sayılar',back:'a^m·a^n = a^(m+n); a^m/a^n = a^(m−n); (a^m)^n = a^(mn); (ab)^n = a^n·b^n. a^0 = 1 (a≠0). a^(−n) = 1/a^n. Tavan/üs sırasını karıştırma: (a^m)^n üsler çarpılır, a^(m^n) üsler üsse çevrilir (2^(2^3)=2^8=256). 1^n=1, 0^n=0 (n>0), (−1)^tek=−1, (−1)^çift=1.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_mat_u1_t9',exam:'TYT',subjectId:'tyt_mat',front:'Köklü Sayılar',back:'√(ab) = √a·√b; √(a/b) = √a/√b; a^(1/n) = n. kök a. Paydayı eşlenikle rasyonel yap: 1/(√a−√b) = (√a+√b)/(a−b). Kök içi negatif? Reel sayılarda tanımsız. √(a²)=|a| (mutlak değer unutma!). a^½ = √a, a^(1/3) = küpkök a. İşlem öncesi kök içini sadeleştir (√12 = 2√3 gibi).',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_mat_u1_t5',exam:'TYT',subjectId:'tyt_mat',front:'Rasyonel Sayılar',back:'a/b + c/d = (ad+bc)/bd. Devirli sayı: 0,444… = 4/9; 0,1666… = (16−1)/90 = 15/90 = 1/6. Genel kural: devirli ondalığı kesre çevirirken paya devreden öncesi+devreden kısmın tamamını yaz, devreden kısmı çıkar; paydaya devreden basamak sayısı kadar 9, sonra ondalık öncesi basamak kadar 0 koy. Sıralama sorularında payı eşitleyip karşılaştır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u1_t3',exam:'TYT',subjectId:'tyt_mat',front:'Bölünebilme Kuralları ve Kalan Mantığı',hint:'Aralarında asal çarpanlara bölünme',back:'• 3 ve 9: rakamlar toplamı. 4: son 2 basamak. 8: son 3 basamak. 5: son rakam 0/5. 11: sağdan +, −, +, − toplamı 11k.\n• Aralarında asal çarpan kuralı: 6 için 2&3, 12 için 3&4, 15 için 3&5, 36 için 4&9 kontrol edilir (asla 2&18 değil!).\n• Kalan sorularında önce birler/son basamağa bağlı kuralı (2, 4, 5, 10) uygula, sonra rakamlar toplamına (3, 9, 11) geç.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_mat_u1_t4',exam:'TYT',subjectId:'tyt_mat',front:'EBOB ve EKOK — Problem Şifreleri',hint:'Parçalama = EBOB, Birleştirme = EKOK',back:'• Bütünden parçaya gidiliyorsa (eş parsel, bidonlara bölme, aralıklarla ağaç dikme) → EBOB.\n• Parçalardan bütüne gidiliyorsa (nöbetleşme, zillerin tekrar çalması, küçük tuğlalardan küp yapma) → EKOK.\n• İki sayı için A·B = EBOB(A,B)·EKOK(A,B). Aralarında asal sayılarda EBOB = 1, EKOK = A·B.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u1_t7',exam:'TYT',subjectId:'tyt_mat',front:'Mutlak Değer — Geometrik Yorum ve Eşitsizlik',hint:'|x − a| uzaklıktır',back:'• √(x²) = |x| (asla direkt x diye çıkarma!).\n• |x| < a ⇒ −a < x < a; |x| > a ⇒ x > a veya x < −a.\n• |x − a| + |x − b| toplamının alabileceği EN KÜÇÜK değer x ∈ [a, b] aralığında elde edilir ve |a − b| kadardır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u1_t8',exam:'TYT',subjectId:'tyt_mat',front:'Üslü Sayılar — Kıyaslama ve İşaret',hint:'Paranteze dikkat et: (−2)² ≠ −2²',back:'• (−2)² = +4, ancak −2² = −4’tür.\n• Üslü denklemde tabanlar eşit ve ≠ −1, 0, 1 ise üsler eşittir; taban −1 olabiliyorsa üslerin çift/tek durumunu ayrıca kontrol et.\n• 0 < a < 1 ise üs büyüdükçe sayı KÜÇÜLÜR (ör. (1/2)³ < (1/2)²).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u1_t9',exam:'TYT',subjectId:'tyt_mat',front:'Köklü Sayılar — Özel Kalıp: √(a ± 2√b)',hint:'Çarpımı b, toplamı a olan iki sayı',back:'• √(a ± 2√b) ifadesinde çarpımları b, toplamları a olan m > n sayıları varsa sonuç = √m ± √n olur!\n• Payda rasyonelleştirme: 1/(√a − √b) = (√a + √b)/(a − b).\n• Çift dereceli kökün içi reel sayılarda ≥ 0 olmalıdır (negatif olamaz).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u2_t1',exam:'TYT',subjectId:'tyt_mat',front:'Çarpanlara Ayırma — Sık Kullanılan 5 Özdeşlik',hint:'İki kare farkı, tam kare, küp toplamı/farkı',back:'1) x² − y² = (x − y)(x + y)\n2) (x ± y)² = x² ± 2xy + y²  ⇒ x² + y² = (x + y)² − 2xy = (x − y)² + 2xy\n3) x³ − y³ = (x − y)(x² + xy + y²)\n4) x³ + y³ = (x + y)(x² − xy + y²)\n5) (x + y)³ = x³ + 3x²y + 3xy² + y³',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u2_t7',exam:'TYT',subjectId:'tyt_mat',front:'Hareket Problemleri — Ortalama Hız Tuzağı',hint:'V_ort = Toplam Yol / Toplam Zaman',back:'• Gidiş hızı V₁, dönüş hızı V₂ olan eşit yolda ortalama hız ASLA (V₁+V₂)/2 değildir! Harmonik ortalamadır: V_ort = 2V₁V₂ / (V₁ + V₂).\n• Zıt yönlü harekette hızlar toplanır: t = Yol / (V₁ + V₂). Aynı yönlü yetişmede çıkarılır: t = Fark / (V₁ − V₂).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u2_t8',exam:'TYT',subjectId:'tyt_mat',front:'Yüzde, Kâr-Zarar — 100x Kuralı',hint:'Maliyete 100x veya 100 ver',back:'• Aksi belirtilmedikçe kâr ve zarar MALİYET (alış) üzerinden, indirim ise ETİKET (satış) üzerinden hesaplanır.\n• %20 zam yapılıp sonra %20 indirim yapılırsa başa dönülmez: 100 → 120 → 96 (%4 zarar!).',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_mat_u3_t2',exam:'TYT',subjectId:'tyt_mat',front:'Kümeler — Alt Küme ve De Morgan',hint:'s(A ∪ B) = s(A) + s(B) − s(A ∩ B)',back:'• n elemanlı kümenin alt küme sayısı = 2ⁿ; öz alt küme = 2ⁿ − 1.\n• Belirli k elemanı kesin içeren veya içermeyen alt küme sayısı: o k elemanı çıkarıp kalanlara bak → 2^(n−k).\n• De Morgan: (A ∪ B)\' = A\' ∩ B\', (A ∩ B)\' = A\' ∪ B\'.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u3_t3',exam:'TYT',subjectId:'tyt_mat',front:'Fonksiyon Türleri — Birebir, Örten, Tek/Çift',hint:'Düşey doğru testi fonksiyonu, yatay doğru testi birebirliği ölçer',back:'• Birebir + Örten fonksiyonun TERSİ vardır.\n• (f ∘ g)⁻¹(x) = (g⁻¹ ∘ f⁻¹)(x) (sıra yer değiştirir!).\n• Çift fonksiyon: f(−x) = f(x) (y eksenine göre simetrik, yalnızca çift kuvvetler).\n• Tek fonksiyon: f(−x) = −f(x) (orijine göre simetrik, f(0)=0 ise sabit terimsiz tek kuvvetler).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u3_t7',exam:'TYT',subjectId:'tyt_mat',front:'Permütasyon, Kombinasyon ve Binom Özeti',hint:'Sıralama = P, Seçme = C',back:'• Permütasyon (sıra önemli): P(n,r) = n!/(n−r)!. Tekrarlı: n!/(a!b!c!).\n• Kombinasyon (seçim): C(n,r) = n!/[r!(n−r)!]. C(n,0)+C(n,1)+…+C(n,n) = 2ⁿ.\n• Binom (x + y)ⁿ açılımında baştan (r+1). terim = C(n,r)·x^(n−r)·yʳ. Sabit terim için x’in kuvvetini 0’a eşitle (payda sıfırlamıyorsa x=0 da denenir).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_mat_u3_t8',exam:'TYT',subjectId:'tyt_mat',front:'Olasılık — Tümleyen Yöntemi',hint:'P(A) = 1 − P(A\')',back:'• "En az bir tane…" sorularında doğrudan saymak yerine tümleyen kullan: P(en az 1) = 1 − P(hiçbiri).\n• Bağımsız olaylarda P(A ∩ B) = P(A)·P(B).\n• Koşullu olasılık: P(A|B) = P(A ∩ B) / P(B) (örnek uzay B’ye daralır).',source:'YKS Hap Bilgi',difficulty:'orta'},
 
   /* ---------- TYT GEOMETRİ ---------- */
-  {topicId:'tyt_geo_u1_t1',exam:'TYT',subjectId:'tyt_geo',front:'Üçgende Açılar — temel teoremler',back:'İç açılar toplamı 180°. Dış açı, komşu olmayan iki iç açının toplamına eşittir. İki kenar eşitse karşı açılar eşit (ikizkenar). Eşit açılar varsa kenarlar eşit. Muhteşem üçlü: dik üçgende hipotenüse ait kenarortay hipotenüsün yarısına eşit ve üçgende eşittir. Kenar uzunlukları üçgen eşitsizliğini sağlar: |a−b| < c < a+b.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_geo_u1_t2',exam:'TYT',subjectId:'tyt_geo',front:'Paralelkenar ve Dörtgenler',back:'Paralelkenar: karşılıklı kenarlar paralel ve eşit, karşılıklı açılar eşit, art arda açılar bütünler (180°), köşegenler birbirini ortalar. Dikdörtgen: tüm açılar 90°, köşegenler eşit. Kare: hem dikdörtgen hem eşkenar dörtgen. Yamuk: bir çift kenar paralel, taban açıları... Alan paralelkenar = taban × yükseklik. Köşegenler dik kesişiyorsa eşkenar dörtgen olma ihtimali yüksek.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_geo_u1_t3',exam:'TYT',subjectId:'tyt_geo',front:'Benzerlik ve Thales',back:'Aynı açılara sahip üçgenler benzerdir; kenar oranları sabittir (k). Alan oranı = k². Orta taban: üçgenin iki kenarının orta noktalarını birleştiren doğru tabana paralel ve tabanın yarısıdır. Thales: paralel doğrular eşit aralıklarla kesilirse doğrular da eşit oranda bölünür. Benzerlik sorusunda önce karşılık gelen açıları eşleştir, sonra oran kur.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'tyt_geo_u1_t2',exam:'TYT',subjectId:'tyt_geo',front:'Üçgende Açılar ve Açı-Kenar Kuralları',hint:'İki iç bir dış, ikizkenar ve geniş açı sınırı',back:'• İki iç açının toplamı komşu olmayan dış açıya eşittir.\n• Dar/Geniş açı sınırı: C açısı 90°’den büyükse c² > a² + b², küçükse c² < a² + b².\n• Üçgen eşitsizliği: |a − b| < c < a + b.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_geo_u1_t3',exam:'TYT',subjectId:'tyt_geo',front:'Özel Dik Üçgenler ve Öklid Bağıntıları',hint:'3-4-5, 5-12-13, 8-15-17, 7-24-25',back:'• Kenarlarına göre: 3-4-5 (katları), 5-12-13, 8-15-17, 7-24-25.\n• Açılarına göre: 30-60-90 (a, a√3, 2a), 45-45-90 (a, a, a√2), 30-30-120 (a, a, a√3).\n• Öklid (dikten dik inerse): h² = p·k, b² = p·c, a² = k·c, a·b = c·h.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_geo_u1_t4',exam:'TYT',subjectId:'tyt_geo',front:'İç ve Dış Açıortay Teoremi',hint:'Açıortay üzerindeki noktadan kollara inilen dikmeler eşittir',back:'• İç açıortay: b / c = m / n (kenarların oranı ayırdığı taban parçalarına eşittir).\n• Açıortay doğrusu üzerindeki her noktadan açının kollarına çizilen dikmelerin uzunlukları ve ayırdıkları kol parçaları eşittir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_geo_u1_t5',exam:'TYT',subjectId:'tyt_geo',front:'Kenarortay, Ağırlık Merkezi (G) ve Muhteşem Üçlü',hint:'Köşeye 2k, kenara 1k; alan 6 eşit parçaya bölünür',back:'• Ağırlık merkezi G kenarortayı köşeye 2k, kenara k oranında böler.\n• 3 kenarortay üçgenin alanını 6 EŞİT alana ayırır.\n• Muhteşem Üçlü: Dik üçgende hipotenüse inen kenarortay hipotenüsün yarısıdır (üç parça eşit).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_geo_u1_t6',exam:'TYT',subjectId:'tyt_geo',front:'Üçgende Benzerlik (Thales & Kelebek)',hint:'Çevre oranı = k, Alan oranı = k²',back:'• Paralel taban varsa Açı-Açı benzerliği vardır: üst üçgenin alt parçaya değil TÜM kenara oranı taban oranına eşittir.\n• Benzerlik oranı k ise: yükseklik, açıortay, kenarortay ve çevre oranları = k; ALAN oranı = k²’dir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_geo_u2_t4',exam:'TYT',subjectId:'tyt_geo',front:'Dörtgenlerde Köşegen ve Alan İpuçları',hint:'Paralelkenar, eşkenar dörtgen, yamuk',back:'• Paralelkenar ve Yamukta orta noktadan oluşan üçgenlerin alanı bütün alanın YARISIDIR.\n• Eşkenar dörtgen & deltoidde köşegenler DİK kesişir: Alan = (e·f)/2.\n• Yamukta orta taban = (Alt taban + Üst taban) / 2; Alan = Orta Taban × Yükseklik.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_geo_u3_t1',exam:'TYT',subjectId:'tyt_geo',front:'Çemberde Açılar — Çap ve Teğet Kuralları',hint:'Çapı gören çevre açı = 90°',back:'• Çapı gören çevre açı DAİMA 90°’dir (gizli dik üçgen!).\n• Merkezden teğet değme noktasına inilen yarıçap 90°’dir.\n• Aynı yayı gören çevre açı merkez açının YARISIDIR; teğet-kiriş açı da aynı yayı gören çevre açıya eşittir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_geo_u3_t3',exam:'TYT',subjectId:'tyt_geo',front:'Dairede Çevre, Alan ve Dilim',hint:'Çevre 2πr, Alan πr²',back:'• Çevre = 2πr, Alan = πr².\n• Merkez açısı α olan dilimde: Yay uzunluğu = 2πr·(α/360), Dilim alanı = πr²·(α/360) = (Yay × r) / 2.\n• Bir dış noktadan çembere çizilen iki teğet parçası birbirine EŞİTTİR.',source:'YKS Hap Bilgi',difficulty:'kolay'},
 
   /* ---------- TYT FİZİK ---------- */
-  {topicId:'tyt_fizik_u2_t1',exam:'TYT',subjectId:'tyt_fizik',front:'Doğrusal Hareket Formülleri',back:'Ortalama hız = toplam yol / toplam zaman (konum değil!). v = Δx/Δt, a = Δv/Δt. Düzgün hızlanan hareket: x = x₀+v₀t+½at²; v = v₀+at; v² = v₀²+2aΔx. Serbest düşme: başlangıç hızı 0, a = g ≈ 10 m/s² (TYT sorularında 10 alınır). Grafik sorusu: x-t grafiğinin eğimi hızı, v-t grafiğinin eğimi ivmeyi, v-t alanını verir.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_fizik_u2_t2',exam:'TYT',subjectId:'tyt_fizik',front:'İş, Güç, Enerji',back:'İş W = F·Δx·cosθ (θ, kuvvet ile yer değiştirme açısı). Güç P = W/t = F·v. Kinetik enerji EK = ½mv². Potansiyel enerji EP = mgh. Mekanik enerji (sürtünmesiz ortamda) EK+EP = sabit. Birimlere dikkat: iş/enerji Joule, güç Watt. Sürtünme kuvveti harekete ters yönde iş yapar ve enerjiyi ısıya dönüştürür.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_fizik_u2_t3',exam:'TYT',subjectId:'tyt_fizik',front:'Isı ve Hal Değişimi',back:'Q = m·c·ΔT (sıcaklık değişimi). Hal değişiminde Q = m·L (sıcaklık sabit). 1 cal = 4,18 J. Özgül ısı c maddeye bağlıdır, kütleye bağlı DEĞİLDİR. Karışımlarda toplam ısı korunur: alınan ısı = verilen ısı. Grafik sorularında eğim görürsen 1/(mc) ile orantılıdır. Sıcaklık değişimi yoksa madde hal değiştiriyor demektir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u2_t1',exam:'TYT',subjectId:'tyt_fizik',front:'Doğrusal Hareket — Grafik Okuma Şifresi',hint:'Eğim ve alan neyi verir?',back:'• x-t (Konum-Zaman) grafiğinin EĞİMİ → Hızı verir.\n• v-t (Hız-Zaman) grafiğinin EĞİMİ → İvmeyi, ALANI → Yer değiştirmeyi verir (zaman ekseninin altı negatif yer değiştirmedir!).\n• a-t (İvme-Zaman) grafiğinin ALANI → Hız değişimini (Δv) verir.\n• Ortalama sürat = Alınan Yol / Zaman; Ortalama hız = Yer Değiştirme / Zaman.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u2_t3',exam:'TYT',subjectId:'tyt_fizik',front:'İş, Güç, Enerji ve Verim',hint:'İş enerji değişimine eşittir',back:'• Net iş W_net = ΔE_k (Kinetik enerji değişimi).\n• Hareket doğrultusuna DİK kuvvetler İŞ YAPMAZ (ör. düşeyde ağırlık, yataydaki harekette iş yapmaz).\n• Güç P = W/t = F·v.\n• Verim = Alınan Enerji / Harcanan Enerji (hiçbir gerçek makinede verim %100 olamaz).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u3_t1',exam:'TYT',subjectId:'tyt_fizik',front:'Isı, Sıcaklık ve Hal Değişimi',hint:'"Cismin ısısı" ifadesi yanlıştır!',back:'• Bir maddenin "ısısı" olmaz, "iç enerjisi" olur; ısı sadece aktarılan enerjidir.\n• Sıcaklık değişiminde Q = m·c·ΔT (m·c = ısı sığasıdır ve madde miktarına bağlıdır!). Hal değişiminde Q = m·L.\n• Isı alışverişinde denge sıcaklığı ısı sığası (m·c) büyük olana daha yakın olur.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u3_t3',exam:'TYT',subjectId:'tyt_fizik',front:'Katı, Sıvı ve Gaz Basıncı + Bernoulli',hint:'Akışkan hızlandıkça basıncı düşer',back:'• Katı basıncı: P = G/S (düzgün geometrik dik cisimlerde P = h·d·g).\n• Sıvı basıncı: P = h·d·g (kabın şekline ve sıvı miktarına BAĞLI DEĞİLDİR, yalnızca h ve d’ye bağlıdır!).\n• Bernoulli: Kesit daralınca akışkanın hızı ARTAR, çeperlere yaptığı basınç AZALIR.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u3_t4',exam:'TYT',subjectId:'tyt_fizik',front:'Kaldırma Kuvveti — Yüzen, Askıda, Batan',hint:'F_k = V_batan · d_sıvı · g',back:'• Yüzen ve askıda kalan cisimlerde: F_k = G_cisim (cismin ağırlığı kadar sıvı taşırır, kap ağırlaşmaz!).\n• Batan cisimlerde: F_k < G_cisim (kap G − F_k kadar ağırlaşır).\n• d_cisim < d_sıvı → yüzer; d_cisim = d_sıvı → askıda kalır; d_cisim > d_sıvı → batar.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u4_t2',exam:'TYT',subjectId:'tyt_fizik',front:'Elektrik Devreleri ve Lamba Parlaklığı',hint:'Parlaklık = Elektriksel Güç (P = I²R = V²/R)',back:'• Seri devrede akımlar eşit, dirençler R_eş = R₁+R₂; Paralel devrede potansiyeller eşit, 1/R_eş = 1/R₁+1/R₂.\n• Özdeş lambalarda parlaklık için akıma veya uçlarındaki potansiyele (V) bakmak yeterlidir.\n• İdeal voltmetre seri bağlanırsa akım geçirmez (açık anahtar gibi); ideal ampermetre paralel bağlanırsa kısa devre yapar.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fizik_u5_t5',exam:'TYT',subjectId:'tyt_fizik',front:'Kırılma, Aynalar ve Mercekler',hint:'Kalın kenarlı mercek ve tümsek ayna her zaman sanal+düz+küçük görüntüler',back:'• Çok yoğun ortamdan az yoğun ortama geçerken ışın normalden UZAKLAŞIR; sınır açısını geçerse TAM YANSIMA yapar.\n• Tümsek ayna ve kalın kenarlı (ıraksak) mercekteki tüm gerçek cisim görüntüleri DÜZ, SANAL ve CİSİMDEN KÜÇÜKTÜR.\n• Çukur ayna & ince kenarlı mercek yalnızca odak-ayna arasında düz ve büyük sanal görüntü verir.',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- TYT KİMYA ---------- */
-  {topicId:'tyt_kimya_u1_t3',exam:'TYT',subjectId:'tyt_kimya',front:'Periyodik Sistem — eğilimler',back:'Soldan sağa: atom yarıçapı azalır, elektronegatiflik artar, iyonlaşma enerjisi genelde artar. Yukarıdan aşağıya: yarıçap artar, iyonlaşma enerjisi azalır. Aynı gruptakiler benzer kimyasal özellik gösterir (örn. 1A alkali metaller, 7A halojenler, 8A soy gazlar). Metalik özellik soldan aşağıya artar. Katman sayısı = periyot numarası. Son katmandaki elektron sayısı grup numarasını verir (ana gruplarda).',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_kimya_u1_t1',exam:'TYT',subjectId:'tyt_kimya',front:'Atom ve Elektron Dağılımı',back:'Çekirdekte proton+nötron vardır; elektronlar katmanlarda döner. Katman kapasitesi 2n² (1. katman 2, 2. katman 8, 3. katman 18...). Kimya sorularında pratik kural: ilk iki katman 2 ve 8, üçüncü katman geçiş metallerinde değişir ama TYT\'de ilk 20 elementte 2-8-8-2 düzenine dikkat (örn. Ca: 2-8-8-2). Atom numarası = proton sayısı = nötr atomda elektron sayısı.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_kimya_u1_t4',exam:'TYT',subjectId:'tyt_kimya',front:'Kimyasal Türler ve Bağlar',back:'İyonik bağ: metal-ammetal arasında elektron alışverişiyle oluşur; NaCl, MgO örnek. Kovalent bağ: ametal-ammetal arasında ortaklaşma; H₂O, CO₂ örnek. Hidrojen bağı: H ile F, O, N arasındaki özel kuvvet (suda önemlidir). Kovalent bileşikler genellikle molekülerdir, erime/kaynama noktaları düşüktür. Zıt yüklü iyonlar birbirini çeker — tuzların suda iyonlaşması bu yüzdendir.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_kimya_u1_t3',exam:'TYT',subjectId:'tyt_kimya',front:'Periyodik Sistem Eğilimleri (Kardan Adam)',hint:'Yarıçap aşağı ve sola büyür',back:'• Atom Yarıçapı: Aynı periyotta SOLA, aynı grupta AŞAĞI inildikçe ARTAR.\n• İyonlaşma Enerjisi (İE₁): Genelde sağa ve yukarı artar AMA 3 aşağı 5 yukarı kuralını unutma! (1A < 3A < 2A < 4A < 6A < 5A < 7A < 8A).\n• Elektronegatiflik en yüksek element Flor (F), soy gazlarda bağ yapmadıkları için elektronegatiflik aranmaz.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_kimya_u2_t1',exam:'TYT',subjectId:'tyt_kimya',front:'İyonik ve Kovalent Bağ Adlandırma',hint:'İyonikte mono/di yok, kovalentte Latince sayı var',back:'• İyonik (Metal + Ametal): Sayı öneki KULLANILMAZ (MgCl₂ = Magnezyum klorür). Değişken değerlikli metal varsa Romen rakamı eklenir (FeCl₃ = Demir(III) klorür).\n• Kovalent (Ametal + Ametal): İlk atom 1 ise mono denmez, ikinciye mutlaka sayı öneki konur (CO = Karbon monoksit, N₂O₅ = Diazot pentaoksit).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_kimya_u2_t2',exam:'TYT',subjectId:'tyt_kimya',front:'Zayıf Etkileşimler ve Kaynama Noktası',hint:'Hidrojen bağı > Dipol-dipol > London',back:'• Hidrojen bağı: H atomunun F, O veya N atomlarına doğrudan bağlı olduğu moleküllerde görülür (H₂O, NH₃, HF, alkol, karboksilik asit).\n• Apolar moleküllerde (CH₄, CO₂, I₂, soy gazlar) sadece LONDON kuvveti vardır ve elektron sayısı arttıkça kaynama noktası artar.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_kimya_u3_t2',exam:'TYT',subjectId:'tyt_kimya',front:'Mol Kavramı — 3 Altın Dönüşüm',hint:'n = m/M_A = N/N_A = V/22,4',back:'• n = Kütle (g) / M_A\n• n = Tanecik Sayısı / 6,02×10²³\n• n = Gaz Hacmi (L) / 22,4 (Yalnızca NŞA: 0 °C, 1 atm GAZLARDA geçerlidir! Katı/sıvıda 22,4 L kullanılmaz!).\n• Oda koşullarında (25 °C, 1 atm) 1 mol gaz = 24,5 L’dir.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_kimya_u4_t1',exam:'TYT',subjectId:'tyt_kimya',front:'Asit-Baz Tepkimeleri ve Metaller',hint:'Aktif, Yarı soy (Cu, Hg, Ag) ve Soy (Au, Pt) metaller',back:'• Aktif metaller + tüm asitler → Tuz + H₂ gazı.\n• Yarı soy metaller (Cu, Hg, Ag) + Yalnız OKSİJENLİ kuvvetli asit (HNO₃, derişik H₂SO₄) → NO/NO₂ veya SO₂ gazı (H₂ çıkarmaz!).\n• Amfoter metaller (Al, Zn, Cr, Pb, Sn, Be — "Zengin Pablo Cariyesine..." ) hem asitle hem kuvvetli bazla H₂ çıkarır.\n• Tam soy (Au, Pt) yalnızca Kral Suyu ile tepkime verir.',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- TYT BİYOLOJİ ---------- */
-  {topicId:'tyt_biyo_u1_t4',exam:'TYT',subjectId:'tyt_biyo',front:'Hücre Organelleri',back:'Mitokondri: ATP üretim merkezi (hücre solunumu). Ribozom: protein sentezi (serbest veya endoplazmik retikuluma bağlı). Kloroplast: fotosentez (bitkide). Çekirdek: DNA ve genetik bilgi merkezi. Lizozom: sindirim enzimleri (hücre içi temizlik). Endoplazmik retikulum: protein/lipid taşınması ve sentezi. Golgi: paketleme ve salgılama. Koful: depolama (bitkide büyük merkezi koful). Soru: "hangi organel hangi olayda" eşleştirmesine hazır ol.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_biyo_u1_t2',exam:'TYT',subjectId:'tyt_biyo',front:'Hücre Zarından Madde Taşınımı',back:'Pasif taşıma (enerji harcanmaz): difüzyon (çoktan aza), osmoz (su hareketi), kolaylaştırılmış difüzyon (taşıcı proteinle). Aktif taşıma (ATP harcanır): azdan çoğa taşınma (Na-K pompası). Endositoz: büyük moleküllerin içeri alınması (fagozitoz: katı, pinositoz: sıvı). Ekzositoz: hücreden dışarı atma. Hipotonik ortamda hücre su alır şişer; hipertonikte su kaybeder büzüşür.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_biyo_u1_t6',exam:'TYT',subjectId:'tyt_biyo',front:'Fotosentez ve Solunum',back:'Fotosentez: 6CO₂+6H₂O → C₆H₁₂O₆+6O₂ (ışık enerjisi ile). Solunum: C₆H₁₂O₆+6O₂ → 6CO₂+6H₂O+ATP. Fotosentez ışık bağımlı ve ışıktan bağımsız (Calvin) evrelerden oluşur. O₂, suyun parçalanmasından gelir. Limitli faktör: sıcaklık, ışık şiddeti, CO₂ yoğunluğu. Tuzak: solunum her canlı hücrede olur; fotosentez sadece kloroplastlı hücrelerde.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_biyo_u1_t3',exam:'TYT',subjectId:'tyt_biyo',front:'Organik Bileşikler — Enerji ve Yapı Sırası',hint:'Kullanım: Karbonhidrat > Yağ > Protein',back:'• Açlıkta enerji için kullanım sırası: Karbonhidrat → Yağ → Protein.\n• Birim gramda enerji verimi en yüksek: Yağ > Protein > Karbonhidrat.\n• Enzimler: Aktivasyon enerjisini düşürür, ΔH’ı ve tepkime dengesini DEĞİŞTİRMEZ, reaksiyondan değişmeden çıkar. Yüksek sıcaklık yapısını bozar (denatürasyon).',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_biyo_u1_t4',exam:'TYT',subjectId:'tyt_biyo',front:'Hücre Organelleri ve Zar Sayısı',hint:'Zarsız, tek zarlı, çift zarlı ayrımı',back:'• Zarsız: Ribozom (prokaryotta da var!), Sentrozom (hayvan+ilkel bitki).\n• Tek zarlı: ER, Golgi, Lizozom (bitkide gelişmiş lizozom yok), Koful, Peroksizom.\n• Çift zarlı: Mitokondri ve Kloroplast (kendilerine ait halkasal DNA, RNA ve 70S ribozomları vardır; bölünüp çoğalabilirler!).',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_biyo_u1_t5',exam:'TYT',subjectId:'tyt_biyo',front:'Hücre Zarından Madde Geçişleri',hint:'Küçük molekül vs Polimer (ATP harcanması)',back:'• Pasif taşıma (ATP YOK): Basit difüzyon, Kolaylaştırılmış difüzyon (taşıyıcı protein), Osmoz (su).\n• Aktif taşıma (ATP VAR): Azdan çoğa küçük molekül geçişi (sadece canlı hücrede!).\n• Endositoz / Ekzositoz (ATP VAR): Zardan geçemeyen BÜYÜK moleküller; derişim farkına bakılmaz. Çeperli hücre (bitki/mantar/bakteri) endositoz YAPAMAZ, ekzositoz yapabilir!',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_biyo_u2_t2',exam:'TYT',subjectId:'tyt_biyo',front:'Mitoz ve Eşeysiz Üreme — Kritik Kurallar',hint:'Kromozom sayısı değişmez, genetik çeşitlilik oluşmaz',back:'• Mitoz hem n, 2n hem de 3n hücrelerde görülebilir (evrimsel çeşitlilik oluşturmaz).\n• İnterfazın S evresinde DNA eşlenir (2 katına çıkar); Anafaz’da kardeş kromatitler ayrılırken kromozom sayısı geçici olarak 2 katına çıkar.\n• Hayvan hücresinde boğumlanma (mikrofilament), bitki hücresinde ara lamel (Golgi kesecikleri) ile sitokinez olur.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_biyo_u2_t3',exam:'TYT',subjectId:'tyt_biyo',front:'Mayoz Bölünme — Çeşitlilik Sebepleri',hint:'Profaz I (Krossing-over) ve Anafaz I (Homolog ayrılması)',back:'• Mayoz yalnızca 2n diploit eşey ana hücrelerinde gerçekleşir; 4 tane n haploit hücre oluşur.\n• Kalıtsal çeşitliliğin 2 ana kaynağı: (1) Profaz I’de Krossing-over (her mayozda şart değildir) ve (2) Anafaz I’de homolog kromozomların rastgele kutuplara gitmesi (HER mayozda kesin olur!).\n• Mayoz I’den Mayoz II’ye geçerken DNA yeniden EŞLENMEZ.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_biyo_u3_t1',exam:'TYT',subjectId:'tyt_biyo',front:'Soyağacı ve Eşeye Bağlı Kalıtım İpuçları',hint:'Anne hasta erkek çocuk kesin sağlam mı?',back:'• Otozomal çekinik (aa): Sağlıklı anne-babadan hasta kız veya erkek çocuk doğabilir.\n• X’e bağlı çekinik (XʳY, XʳXʳ): Hasta bir ANNENİN tüm erkek çocukları kesin hasta olur; hasta KIZ çocuğun babası mutlaka hastadır!\n• X’e bağlı baskın (Xᴿ): Hasta BABANIN tüm kız çocukları kesin hasta olur.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'tyt_biyo_u3_t2',exam:'TYT',subjectId:'tyt_biyo',front:'Ekoloji — Besin Piramidi ve Biyolojik Birikim',hint:'Yukarı çıktıkça artan tek şey: Zehir birikimi!',back:'• Üreticiden son tüketiciye doğru gidildikçe:\n  ↓ Aktarılan enerji (~%10 azalır), ↓ Biyokütle, ↓ Birey sayısı\n  ↑ Bireysel vücut büyüklüğü (genelde), ↑ BİYOLOJİK BİRİKİM (DDT/zehir oranı).\n• Ayrıştırıcılar (saprofitler) besin piramidinin her basamağında yer alır.',source:'YKS Hap Bilgi',difficulty:'kolay'},
 
   /* ---------- TYT TARİH ---------- */
-  {topicId:'tyt_tarih_u1_t1',exam:'TYT',subjectId:'tyt_tarih',front:'Tarih Bilimi — kronoloji',back:'Milattan önce (MÖ) yıllar büyüdükçe geçmişe gidilir (MÖ 500, MÖ 300\'den eskidir). Yüzyıl hesabı: yıl ÷ 100 yukarı yuvarlanır (örn. 1945 → 20. yüzyıl). Çağlar: İlk Çağ (yazıdan 476\'ya), Orta Çağ (476–1453), Yeni Çağ (1453–1789), Yakın Çağ (1789–günümüz). 1453 İstanbul\'un fethi Orta Çağ\'ı kapatır. Dönem sorularında olayın tarihini yaklaşık bilmek yeter.',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_tarih_u1_t3',exam:'TYT',subjectId:'tyt_tarih',front:'Milli Mücadele Dönemi Önemli Tarihler',back:'19 Mayıs 1919: Samsun\'a çıkış. 23 Nisan 1920: TBMM açıldı. 5–7 Ağustos 1921: Başkomutanlık Yasası. 23 Ağustos–13 Eylül 1921: Sakarya Meydan Muharebesi. 26 Ağustos 1922: Büyük Taarruz başlangıcı, 30 Ağustos Başkomutan Meydan Muharebesi (Başkomutanlık Meydan Muharebesi). 24 Temmuz 1923: Lozan Antlaşması. 29 Ekim 1923: Cumhuriyet ilan edildi. Sıra sorularında bu 6 tarih zincirini bil.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_tarih_u1_t1',exam:'TYT',subjectId:'tyt_tarih',front:'Tarih Bilimi ve Kaynak Sınıflandırması',hint:'Yazılı, yazısız kaynaklar ve yardımcı bilimler',back:'• Tarih öncesi dönemlerde yazı olmadığı için yalnızca arkeolojik buluntular (taş, toprak, maden) incelenir; nümismatik, epigrafi, diplomatik gibi YAZILI bilimler kullanılamaz.\n• Birincil kaynak olayın geçtiği döneme ait belgedir (kitabe, ferman, para).',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_tarih_u3_t2',exam:'TYT',subjectId:'tyt_tarih',front:'Osmanlı Tımar Sistemi — Amaç ve Sonuçları',hint:'Hazine yükü olmadan ordu, üretimde süreklilik, güvenlik',back:'• Tımar (Dirlik) sistemiyle hazineden nakit çıkmadan Tımarlı Sipahi ordusu beslenir.\n• Toprağı 3 yıl üst üste boş bırakan köylüden "çiftbozan" vergisi alınır → üretim sürekliliği korunur.\n• İltizam sisteminin yaygınlaşması tımarı bozmuş, taşra otoritesini sarsmıştır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_tarih_u4_t2',exam:'TYT',subjectId:'tyt_tarih',front:'Millî Mücadele — Genelgeler, Kongreler ve Cepheler',hint:'Amasya = Gerekçe, Erzurum = Millî sınırlar, Sivas = Temsil Heyeti ulusal',back:'• Amasya Genelgesi: Mücadelenin amacı, gerekçesi ve yöntemi ("Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır").\n• Erzurum Kongresi: İlk kez millî sınırlardan ("vatan bir bütündür bölünemez") ve manda-himaye reddinden söz edildi.\n• Sivas Kongresi: Tüm cemiyetler "Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti" altında birleşti.\n• Doğu: Gümrü Antlaşması; Güney: Ankara Antlaşması; Batı: Mudanya Ateşkesi → Lozan.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_tarih_u4_t3',exam:'TYT',subjectId:'tyt_tarih',front:'Atatürk İlkeleri — Anahtar Kelimeler',hint:'Ulusal egemenlik, laiklik, bağımsızlık, karma ekonomi',back:'• Cumhuriyetçilik: Ulusal egemenlik, seçme-seçilme, meclis, çok partili hayat.\n• Milliyetçilik: Ulusal bağımsızlık, Türk Tarih/Dil Kurumu, Kabotaj.\n• Halkçılık: Eşitlik, sosyal adalet, aşar vergisinin kaldırılması, Soyadı Kanunu.\n• Laiklik: Din-devlet ayrılığı, akıl-bilim, Halifeliğin ve Şeriye Vekâletinin kaldırılması.\n• Devletçilik: Devlet eliyle yatırım/sanayileşme (Sümerbank, Etibank).\n• İnkılapçılık: Çağdaşlaşma, dinamizm.',source:'YKS Hap Bilgi',difficulty:'kolay'},
 
   /* ---------- TYT COĞRAFYA ---------- */
-  {topicId:'tyt_cog_u1_t2',exam:'TYT',subjectId:'tyt_cog',front:'Türkiye İklim Tipleri',back:'Akdeniz iklimi: yazlar sıcak-kurak, kışlar ılık-yağışlı (bitki örtüsü maki). Karadeniz iklimi: her mevsim yağışlı (orman). Karasal iklim: yaz sıcak-kurak, kış soğuk-karlı (bozkır). Sert karasal: Doğu Anadolu\'da, kış çok uzun ve soğuk. Marmara geçiş iklimi özellikleri gösterir. Yağış grafiği sorusunda önce en yağışlı ayı bul, sonra sıcaklığa bak — ayırma buradan yapılır.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'tyt_cog_u1_t1',exam:'TYT',subjectId:'tyt_cog',front:'Dünya ve Türkiye Konum',back:'Türkiye: 36°–42° kuzey enlemleri, 26°–45° doğu boylamları. Güneş ışınları dik açıyla gelemese de (+23,5°) güney yarım küre ile zıttır. Türkiye\'de en uzun gündüz 21 Haziran, en kısa 21 Aralık (kuzey yarım küre). Ekvator\'dan kutuplara gidildikçe güneş ışınlarının geliş açısı küçülür, sıcaklık azalır. Saat hesabı: 15° boylam farkı = 1 saat.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_cog_u1_t3',exam:'TYT',subjectId:'tyt_cog',front:'Türkiye’nin Coğrafi Konumu — 36-42 K, 26-45 D',hint:'Mutlak konum vs Göreceli (özel) konum',back:'• Mutlak (Matematik) konum sonuçları: 4 mevsimin belirgin yaşanması, kuzeye gidildikçe gölge boyunun uzaması, güneşin asla tam dik (90°) gelmemesi, yerel saat farkının 76 dk (19 meridyen × 4) olması.\n• Özel konum sonuçları: Yükseltinin batıdan doğuya artması, üç tarafının deniz olması, boğazlara sahip olması.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_cog_u2_t2',exam:'TYT',subjectId:'tyt_cog',front:'Türkiye İklimleri — Yağış Rejimi Ayrımı',hint:'En fazla yağış hangi mevsimde?',back:'• Karadeniz: Her mevsim yağışlı, en çok SONBAHAR.\n• Akdeniz & Ege: Kışları ılık-yağışlı (cephesel), yazları sıcak-kurak; bitki örtüsü makidir.\n• İç Anadolu (Step/Bozkır): En çok İLKBAHAR (kırkikindi/konveksiyonel).\n• Erzurum-Kars (Sert Karasal): En çok YAZ yağışı; çayır bitki örtüsü ve çernezyom toprağı.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_cog_u3_t1',exam:'TYT',subjectId:'tyt_cog',front:'Nüfus Piramitleri — Gelişmişlik Analizi',hint:'Taban doğum, tavan yaşam süresi gösterir',back:'• Üçgen / Kenarları içe çökük: Yüksek doğum ve ölüm oranı (az gelişmiş).\n• Arı kovanı: Düşük doğum, uzun yaşam (gelişmiş ülkeler — yaşlı nüfus fazla).\n• Çan: Düşen doğumların ardından tekrar artan doğum oranı.\n• Türkiye’nin piramidi tabanı daralan asimetrik şekle (gelişmekte olan → olgunlaşan nüfus) dönüşmektedir.',source:'YKS Hap Bilgi',difficulty:'orta'},
 
-  /* ---------- TYT FELSEFE ---------- */
-  {topicId:'tyt_fel_u1_t1',exam:'TYT',subjectId:'tyt_fel',front:'Felsefe ve Bilgi',back:'Bilgi: gerekçelendirilmiş doğru inançtır (3 koşul: doğru, inanç, gerekçe). Felsefe akıl ve mantıkla bilgiyi sorgular; görünenin ardındaki özü arar. Diyalektik: tez-antitez-sentez. Sokratik yöntem: soru-cevapla doğruya ulaşma. Felsefe ile bilimin farkı: bilim olguları açıklar, felsefe anlamı sorgular. Akıl yürütmeler: tümdengelim (genelden özele), tümevarım (özelden genele).',source:'YKS Hap Bilgi',difficulty:'kolay'},
-  {topicId:'tyt_fel_u1_t2',exam:'TYT',subjectId:'tyt_fel',front:'Varlık ve Bilgi Akımları',back:'İdealizm: varlık düşüncedir (Platon). Realizm: gerçeklik düşünceden bağımsızdır (Aristoteles). Materyalizm: madde temeldir. Rasyonalizm: bilginin kaynağı akıl (Descartes). Ampirizm: bilginin kaynağı deneyim (Locke, Hume). Metafizik: duyular ötesi varlıkları inceler. Paragrafta "akıl" vurgusu rasyonalizm, "deney/gözlem" vurgusu ampirizm işaretidir.',source:'YKS Hap Bilgi',difficulty:'orta'},
-
-  /* ---------- TYT DİN ---------- */
-  {topicId:'tyt_din_u1_t1',exam:'TYT',subjectId:'tyt_din',front:'İslam İnanç Esasları',back:'İmanın altı şartı: Allah\'a iman, meleklere iman, kitaplara iman, peygamberlere iman, kader (hayır ve şerrin Allah\'tan geldiği), ahirete iman. İslam\'ın şartı beştir: kelime-i şehadet, namaz, oruç, zekât, hac. Tevhid: Allah\'ın birliği. Vahiy: Allah\'ın peygamberlere bildirdikleri. Mukaddes kitaplar: Tevrat, Zebur, İncil, Kur\'an (sıra ve807; sonuncusu Kur\'andır).',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  /* ---------- TYT FELSEFE & DİN ---------- */
+  {topicId:'tyt_fel_u1_t2',exam:'TYT',subjectId:'tyt_fel',front:'Varlık Felsefesi (Ontoloji) — Temel Akımlar',hint:'Oluş, İdea, Madde, Fenomen',back:'• Oluşçuluk (Herakleitos): Varlık sürekli değişim hâlindedir ("Aynı nehirde iki kez yıkanılmaz").\n• İdealizm (Platon, Hegel): Asıl varlık düşüncedir / ruhtur.\n• Materyalizm (Demokritos, Marx): Varlık maddedir.\n• Düalizm (Descartes): Ruh ve madde (iki töz) ayrıdır.\n• Varoluşçuluk (Sartre): "Varoluş özden önce gelir."',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_fel_u1_t3',exam:'TYT',subjectId:'tyt_fel',front:'Bilgi Felsefesi (Epistemoloji) ve Doğruluk Ölçütleri',hint:'Rasyonalizm, Empirizm, Kritisizm, Septisizm',back:'• Rasyonalizm (Akılcılık): Doğuştan bilgi vardır (Sokrates, Platon, Descartes).\n• Empirizm (Deneycilik): Zihin boş levhadır / tabula rasa (Locke, Hume).\n• Kritisizm (Kant): Hem akıl hem deney ("Görüsüz kavramlar boş, kavramsız görüler kördür").\n• Septisizm (Şüphecilik): Kesin doğru bilgi mümkün değildir (Piron, Sofistler).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'tyt_fel_u1_t6',exam:'TYT',subjectId:'tyt_fel',front:'Din Felsefesi — Tanrı Yaklaşımları',hint:'Teizm, Deizm, Panteizm, Agnostisizm',back:'• Teizm: Evreni yaratan, iradeli ve müdahale eden tek Tanrı.\n• Deizm: Evreni yarattıktan sonra doğa yasalarına bırakan, vahiy/mucize kabul etmeyen görüş.\n• Panteizm: Tanrı ve evren birdir (Spinoza).\n• Agnostisizm: Tanrı’nın varlığının bilinemeyeceğini savunur.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_din_u1_t1',exam:'TYT',subjectId:'tyt_din',front:'İslam’da Bilgi Kaynakları ve İman Çeşitleri',hint:'Selim akıl, salim duyular, doğru haber',back:'• Üç kesin bilgi kaynağı: (1) Selim akıl (önyargısız doğru düşünen akıl), (2) Salim duyular, (3) Doğru haber (mütevatir haber + vahiy).\n• Taklidi iman: Araştırmadan çevre etkisiyle inanma. Tahkiki iman: Akıl, araştırma ve delillere dayalı sarsılmaz iman.\n• İcmali iman: Öz olarak; Tafsili iman: Ayrıntılı olarak.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_din_u1_t2',exam:'TYT',subjectId:'tyt_din',front:'İslam İnanç Esasları ve İbadet Hükümleri',hint:'Farz-ı ayn, farz-ı kifaye, vacip, sünnet',back:'• Farz-ı ayn: Her Müslümana bireysel zorunlu (5 vakit namaz). Farz-ı kifaye: Bazıları yapınca diğerlerinden düşen sorumluluk (cenaze namazı).\n• İmanın 6 şartı: Allah, melekler, kitaplar, peygamberler, ahiret, kader ve kaza.\n• İslam’ın 5 şartı: Kelime-i şehadet, namaz, oruç, zekât, hac.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'tyt_din_u2_t3',exam:'TYT',subjectId:'tyt_din',front:'Kur’an’da Temel Kavramlar (İhlas, İhsan, Takva)',hint:'Sınavda en sık sorulan 5 kavram',back:'• İhlas: İbadeti gösterişten (riya) uzak, sırf Allah rızası için yapma.\n• İhsan: Allah’ı görüyormuş gibi kulluk bilinciyle yaşama.\n• Takva: Allah’a karşı sorumluluk bilinciyle haramlardan sakınma.\n• Tevekkül: Çalışıp tedbir aldıktan sonra sonucu Allah’a bırakma.\n• Sırat-ı Müstakim: Dosdoğru yol.',source:'YKS Hap Bilgi',difficulty:'kolay'},
 
   /* ---------- AYT MATEMATİK ---------- */
-  {topicId:'ayt_mat_u1_t2',exam:'AYT',subjectId:'ayt_mat',front:'Polinomlar',back:'P(a)=0 ise (x−a), P\'yi böler. Kalan teoremi: P(x)\'in (x−a) ile bölümünden kalan = P(a). P(x) ve Q(x)\'in çarpımının P(a)=0 kökü için Q(a)=0 kökü de geçerlidir. Baş katsayı ve derece: derecesi n olan polinomun en fazla n kökü vardır. Sabit terim P(0), katsayılar toplamı P(1), değişken işaretli toplam P(−1). Bölme algoritması: P(x) = Q(x)·B(x) + K(x).',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_mat_u1_t4',exam:'AYT',subjectId:'ayt_mat',front:'Karmaşık Sayılar',back:'i² = −1, i³ = −i, i⁴ = 1. (a+bi) sayısı: reel kısım a, sanal kısım b. Eşlenik: a−bi. |z| = √(a²+b²) (modül). (a+bi)(a−bi) = a²+b². Karmaşık sayının argümanı: tan θ = b/a (bölgesine dikkat). i\'nin kuvvetlerinde 4\'e bölme yap: üs 4\'ün katı ise 1, 1 artarsa i, 2 artarsa −1, 3 artarsa −i.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_mat_u1_t5',exam:'AYT',subjectId:'ayt_mat',front:'Parabol',back:'ax²+bx+c parabolünde tepe noktası (−b/2a, f(−b/2a)). Δ=b²−4ac: Δ>0 iki farklı kök, Δ=0 çift kök (tepe x eksenine değer), Δ<0 gerçek kök yok. a>0 ise kollar yukarı, a<0 ise aşağı. Simetri ekseni x = −b/2a. Parabol ile doğru kesişimi: ortak çözümün diskriminantına bak; Δ>0 ise iki noktada kesişir. Format: y=ax²+bx+c = a(x−r)²+k tepe formudur.',source:'YKS Hap Bilgi',difficulty:'zor'},
-  {topicId:'ayt_mat_u1_t1',exam:'AYT',subjectId:'ayt_mat',front:'İkinci Dereceden Denklemler',back:'ax²+bx+c=0 kökleri: x = [−b±√Δ]/2a. Kökler toplamı = −b/a; kökler çarpımı = c/a. Tersine: kökleri x₁,x₂ olan denklem (x−x₁)(x−x₂)=0. İki kökü verilen rasyonel denklemde payda sıfırlama tuzağına dikkat: kök, paydayı sıfır yapıyorsa geçersizdir. Δ<0 ise gerçek kök yoktur (karmaşık kökler). Çift katlı kökte Δ=0.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u1_t2',exam:'AYT',subjectId:'ayt_mat',front:'Polinomlar — Katsayı, Derece ve Çarpan Teoremi',hint:'P(1), P(0), P(−1) ve bölmeden kalan',back:'• Katsayılar toplamı: x=1 yazılır (hangi polinom isteniyorsa onda!). Sabit terim: x=0.\n• Çift dereceli terim katsayıları toplamı: [P(1)+P(−1)]/2.\n• P(x)’in (x−a) ile bölümünden kalan = P(a). Tam bölünüyorsa P(a) = 0; (x−a)² ile tam bölünüyorsa hem P(a)=0 hem P\'(a)=0’dır!',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u1_t3',exam:'AYT',subjectId:'ayt_mat',front:'2. Dereceden Denklemler — Vieta ve Diskriminant',hint:'x₁ + x₂ = −b/a, x₁ · x₂ = c/a',back:'• Δ = b² − 4ac: Δ > 0 iki farklı reel kök; Δ = 0 çakışık (tek/çift katlı) kök; Δ < 0 reel kök yok (karmaşık eşlenik kökler a ± bi).\n• Kökler toplamı: x₁ + x₂ = −b/a. Kökler çarpımı: x₁·x₂ = c/a. |x₁ − x₂| = √Δ / |a|.\n• Simetrik iki kök varsa b = 0 ve c/a < 0 olur.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u1_t4',exam:'AYT',subjectId:'ayt_mat',front:'Karmaşık Sayılar — i’nin Kuvvetleri ve Eşlenik',hint:'Üssü 4’e böl; (1+i)² = 2i, (1−i)² = −2i',back:'• i⁰=1, i¹=i, i²=−1, i³=−i (4’er periyot!).\n• Hayat kurtaran kısayollar: (1 + i)² = 2i; (1 − i)² = −2i; (1+i)/(1−i) = i.\n• z = a + bi ise eşleniği z̄ = a − bi ve z·z̄ = a² + b²’dir.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'ayt_mat_u1_t5',exam:'AYT',subjectId:'ayt_mat',front:'Parabol — Tepe Noktası ve En Küçük/Büyük Değer',hint:'r = −b/2a simetri eksenidir',back:'• Tepe noktası T(r, k): r = −b/2a, k = f(r). Simetri ekseni x = r’dir (f(r−t) = f(r+t)!).\n• Kökleri bilinen parabol: f(x) = a(x−x₁)(x−x₂); tepe noktası bilinen: f(x) = a(x−r)² + k.\n• Doğru ile parabolün ortak çözümünde Δ = 0 ise teğetlerdir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u2_t1',exam:'AYT',subjectId:'ayt_mat',front:'Logaritma — Kurallar ve Tanım Kümesi Şartları',hint:'Taban > 0 ve ≠ 1, İç > 0!',back:'• log_a(b) tanımlı ise: b > 0, a > 0 ve a ≠ 1 ZORUNLUDUR (denklem köklerini hep kontrol et!).\n• log_a(x·y) = log_a x + log_a y; log_a(x/y) = log_a x − log_a y.\n• Üs düşürme: log_(aⁿ)(bᵐ) = (m/n)·log_a b. Taban değiştirme: log_a b = log_c b / log_c a = 1 / log_b a.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u2_t3',exam:'AYT',subjectId:'ayt_mat',front:'Aritmetik ve Geometrik Diziler',hint:'Ortak fark d vs Ortak çarpan r',back:'• Aritmetik dizi: aₙ = a₁ + (n−1)d; aₚ + aₖ = 2·a_((p+k)/2). İlk n terim toplamı: Sₙ = (n/2)·(a₁ + aₙ).\n• Geometrik dizi: aₙ = a₁·r^(n−1); aₚ·aₖ = a_((p+k)/2)². İlk n terim toplamı: Sₙ = a₁·(1 − rⁿ)/(1 − r).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u3_t3',exam:'AYT',subjectId:'ayt_mat',front:'Trigonometri — Toplam-Fark & İki Kat Açı',hint:'sin2x = 2sinx cosx; cos2x = 2cos²x − 1 = 1 − 2sin²x',back:'• sin(a ± b) = sin a cos b ± cos a sin b.\n• cos(a ± b) = cos a cos b ∓ sin a sin b (işaret TERS!).\n• tan(a + b) = (tan a + tan b) / (1 − tan a·tan b).\n• İki kat açı: sin 2x = 2 sin x cos x; cos 2x = cos²x − sin²x = 2cos²x − 1 = 1 − 2sin²x (1’i yok etmek için seç!).',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_mat_u4_t1',exam:'AYT',subjectId:'ayt_mat',front:'Limit, Belirsizlik ve Süreklilik',hint:'Limit = Süreklilik şartı değil! Sağ = Sol = f(a)',back:'• Bir noktada limit olması için Sağ Limit = Sol Limit yeterlidir (o noktada tanımlı olması bile gerekmez!).\n• Süreklilik için 3 şart: Sağ Limit = Sol Limit = f(a).\n• 0/0 belirsizliğinde çarpanlara ayır, eşlenikle çarp veya L’Hôpital (pay/payda ayrı türev) uygula.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_mat_u4_t2',exam:'AYT',subjectId:'ayt_mat',front:'Türev — Teğet Eğimi ve Ekstremum Tuzağı',hint:'Türev = teğet eğimi; f\'(a)=0 tek başına ekstremum yapmaz!',back:'• f\'(a) fonksiyonun x = a noktasındaki TEĞETİNİN EĞİMİDİR.\n• Ekstremum için türevin İŞARET DEĞİŞTİRMESİ gerekir (ör. x³’ün x=0’da türevi 0 ama işaret değişmediği için ekstremum değil!).\n• Kırılma (sivri uç) veya süreksizlikte türev YOKTUR ama yerel ekstremum OLABİLİR!',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_mat_u4_t5',exam:'AYT',subjectId:'ayt_mat',front:'Belirli İntegral ve Alan Hesabı',hint:'x ekseni altı negatif gelir, alana çevirirken eksiyle çarp!',back:'• ∫ₐᵇ f(x)dx, x ekseninin üstündeki alanı (+), altındaki alanı (−) verir → gerçek alan için mutlak değer al veya üstteki eğriden alttaki eğriyi çıkar.\n• Simetrik [−a, a] aralığında TEK fonksiyonun integrali = 0; ÇİFT fonksiyonun integrali = 2·∫₀ᵃ f(x)dx.\n• d/dx [∫ₐ^(g(x)) f(t)dt] = f(g(x))·g\'(x).',source:'YKS Hap Bilgi',difficulty:'zor'},
+
+  /* ---------- AYT GEOMETRİ ---------- */
+  {topicId:'ayt_geo_u1_t1',exam:'AYT',subjectId:'ayt_geo',front:'Sinüs ve Kosinüs Teoremleri',hint:'Kosinüs teoremi 3 kenar + 1 açı ilişkisidir',back:'• Kosinüs teoremi: a² = b² + c² − 2bc·cos A.\n• Sinüs teoremi: a/sin A = b/sin B = c/sin C = 2R (R çevrel çember yarıçapı).\n• Sinüslü alan: Alan = ½·b·c·sin A.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_geo_u2_t2',exam:'AYT',subjectId:'ayt_geo',front:'Doğrunun Analitiği — Eğim ve Uzaklık',hint:'m = tan α = −a/b',back:'• ax + by + c = 0 doğrusunun eğimi m = −a/b.\n• Paralel doğrular: m₁ = m₂. Dik doğrular: m₁·m₂ = −1.\n• P(x₀, y₀) noktasının ax + by + c = 0 doğrusuna uzaklığı: d = |ax₀ + by₀ + c| / √(a² + b²).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_geo_u2_t4',exam:'AYT',subjectId:'ayt_geo',front:'Çemberin Analitik Denklemi',hint:'Merkez (−D/2, −E/2)',back:'• Standart: (x − a)² + (y − b)² = r² → Merkez(a, b), yarıçap r.\n• Genel: x² + y² + Dx + Ey + F = 0 → Merkez(−D/2, −E/2), r = ½·√(D² + E² − 4F).\n• x eksenine teğetse r = |b|, y eksenine teğetse r = |a|.',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- AYT FİZİK ---------- */
-  {topicId:'ayt_fizik_u1_t2',exam:'AYT',subjectId:'ayt_fizik',front:'Newton Hareket Yasaları',back:'1. Yasa (eylemsizlik): net kuvvet yoksa cisim durur veya düzgün doğrusal hareketine devam eder. 2. Yasa: F_net = m·a. 3. Yasa (etki-tepki): her etkiye eşit ve zıt bir tepki vardır (farklı cisimler üzerinde). Sürtünmesiz yüzeyde a = ΣF/m. Eğimli düzlemde kuvvet, bileşenlere ayrılır: mg·sinθ eğim boyunca, mg·cosθ yüzeye dik. İp gerilmesi sorularında sistemin ivmesini bul, sonra tek cisme uygula.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_fizik_u1_t3',exam:'AYT',subjectId:'ayt_fizik',front:'Elektrik ve Manyetizma — temel formüller',back:'Coulomb: F = k·q₁q₂/r² (ters kare). Elektrik alan E = kQ/r², potansiyel V = kQ/r (skaler). Ohm: V = I·R. Dirençler seri: R_toplam = R₁+R₂+…; paralel: 1/R_toplam = Σ(1/R). Güç P = V·I = I²R. Manyetik kuvvet: F = qvB·sinθ. Akımın manyetik alanı: B = μ₀I/2πr (tel etrafında). Yük işaretleri kuvvet yönünü belirler.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_fizik_u1_t4',exam:'AYT',subjectId:'ayt_fizik',front:'Atışlar (1D ve 2D) — Hız ve Menzil Kuralları',hint:'Yatay hız sabit, düşeyde ivme her an g',back:'• Yatay atışta: Yatay hız vₓ SABİTTİR (x = vₓ·t); düşeyde serbest düşme yapılır (h = ½gt²).\n• Eğik atışta: En tepe noktada düşey hız v_y = 0, hız sadece vₓ kadardır.\n• Aynı hızla atılan cisimlerde birbirini 90°’ye tamamlayan açılarda (ör. 37° ve 53°) MENZİLLER EŞİT, maksimum menzil 45°’dedir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_fizik_u1_t6',exam:'AYT',subjectId:'ayt_fizik',front:'İtme ve Çizgisel Momentum Korunumu',hint:'I = F·Δt = ΔP',back:'• Dış net kuvvet 0 ise (patlama, çarpışma) TOPLAM MOMENTUM VEKTÖREL olarak her zaman korunur.\n• Esnek çarpışmada hem momentum hem kinetik enerji korunur (eşit kütlelerde cisimler hızlarını değiştirir!).\n• Esnek olmayan çarpışmada momentum korunur ancak kinetik enerjinin bir kısmı ısı/sese dönüşür.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_fizik_u2_t1',exam:'AYT',subjectId:'ayt_fizik',front:'Düzgün Çembersel Hareket — Merkezcil Kuvvet',hint:'Merkezcil kuvvet ayrı bir kuvvet değildir, net kuvvettir!',back:'• Serbest cisim diyagramında merkezcil kuvvet diye ekstra ok ÇİZİLMEZ! Merkeze yönelen bileşke kuvvet merkezcil kuvvettir: F_m = m·v²/r = m·ω²·r.\n• Savrulmadan maksimum viraj hızı: v_max = √(k·g·r) (kütleden bağımsız!).\n• Çizgisel hız v = ω·r = 2πr/T.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_fizik_u2_t4',exam:'AYT',subjectId:'ayt_fizik',front:'Basit Harmonik Hareket — Yay ve Basit Sarkaç',hint:'T_yay = 2π√(m/k), T_sarkaç = 2π√(L/g) — Tolga/Tamek!',back:'• Yay sarkacı: T = 2π√(m/k) (yer çekimi g’ye BAĞLI DEĞİLDİR — Ay’da da aynıdır!).\n• Basit sarkaç: T = 2π√(L/g) (kütleye m’ye BAĞLI DEĞİLDİR!).\n• Denge noktasında hız MAKSİMUM, ivme ve geri çağırıcı kuvvet 0’dır; uç noktalarda hız 0, ivme MAKSİMUMDUR.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_fizik_u3_t1',exam:'AYT',subjectId:'ayt_fizik',front:'Elektriksel Kuvvet, Alan ve Potansiyel',hint:'Kuvvet ve Alan vektörel; Potansiyel ve İş skalerdir!',back:'• F = k·q₁q₂/r² (vektörel); E = kq/r² (vektörel).\n• V = kq/r (skaler — yükün +/− işareti formüle doğrudan yazılır!); ΔE_p = W = q·(V_son − V_ilk).\n• İletken yüklü kürenin İÇİNDE elektrik alan E = 0, potansiyel her noktada yüzeye EŞİTTİR.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_fizik_u3_t5',exam:'AYT',subjectId:'ayt_fizik',front:'Manyetik İndüksiyon — Faraday ve Lenz Yasası',hint:'Lenz: İndüksiyon akımı akı değişimine KARŞI koyar',back:'• Akı: Φ = B·A·cosθ. Akı DEĞİŞMEZSE indüksiyon emk’sı oluşmaz (ε = −ΔΦ/Δt)!\n• Akı artıyorsa azaltacak (zıt yönde B), azalıyorsa artıracak (aynı yönde B) şekilde sağ el kuralıyla akım yönü bulunur.\n• Düz tel: ε = B·v·L.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_fizik_u4_t5',exam:'AYT',subjectId:'ayt_fizik',front:'Fotoelektrik Olay ve Compton Saçılması',hint:'E_foton = E_bağlanma + E_kinetik',back:'• Foton enerjisi E = h·f = h·c/λ.\n• Metalden elektron kopup kopmayacağını YALNIZCA ışığın frekansı/dalga boyu (enerjisi) belirler; ışık şiddeti (foton sayısı) kopan elektronların MAKSİMUM kinetik enerjisini DEĞİŞTİRMEZ, yalnızca fotoelektrik akımını artırır.\n• E_k_max = e·V_kesme.',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- AYT KİMYA ---------- */
-  {topicId:'ayt_kimya_u1_t2',exam:'AYT',subjectId:'ayt_kimya',front:'Kimyasal Denge ve Tepkimeler',back:'Denge: ileri ve geri tepkimelerin hızları eşit, konsantrasyonlar sabit (dinamik denge). K_c = [ürünler]/[girenerler] (katılar ve sıvılar yazılmaz). Le Chatelier: dengeyi sıcaklık/basınç/konsantrasyon değişimi kaydırır. Asit-baz: pH = −log[H₃O⁺]; pH<7 asit, >7 baz. Güçlü asit tamamen iyonlaşır (HCl, H₂SO₄); zayıf asit kısmen (CH₃COOH). Tampon çözelti: zayıf asit+ tuzu.',source:'YKS Hap Bilgi',difficulty:'zor'},
-  {topicId:'ayt_kimya_u1_t1',exam:'AYT',subjectId:'ayt_kimya',front:'Mol ve Hesaplamalar',back:'1 mol = 6,02×10²³ tanecik (Avogadro sayısı). Mol = kütle/M_A; mol = hacim/22,4 L (normal şartlarda, 1 mol gaz = 22,4 L). Molarite M = mol/çözelti hacmi (L). Karıştırma: M₁V₁ = M₂V₂ (seyreltme). Yakma tepkimelerinde atom korunur: giren atom sayısı = çıkan atom sayısı. Denklem katsayıları mol oranıdır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_kimya_u1_t1',exam:'AYT',subjectId:'ayt_kimya',front:'Kuantum Sayıları (n, l, mₗ, mₛ) ve Küresel Simetri',hint:'24Cr ve 29Cu istisnalarını unutma!',back:'• l = 0 (s, 1 orbital), l = 1 (p, 3 orbital), l = 2 (d, 5 orbital), l = 3 (f, 7 orbital).\n• Küresel simetri: Son orbitalin tam veya yarı dolu (s¹, s², p³, p⁶, d⁵, d¹⁰) olmasıdır.\n• İstisnalar: ₂₄Cr [Ar] 4s¹ 3d⁵; ₂₉Cu [Ar] 4s¹ 3d¹⁰ olur; katyon oluşurken elektron her zaman EN DIŞ (en büyük n) kabuktan (4s’den!) kopar.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_kimya_u1_t2',exam:'AYT',subjectId:'ayt_kimya',front:'İdeal Gazlar, Kısmi Basınç ve Difüzyon',hint:'PV = nRT; hızlar √M_A ile ters orantılı',back:'• PV = nRT (T daima KELVİN = °C + 273; R = 22,4/273 veya 0,082).\n• Graham Difüzyon: v₁/v₂ = √[(M₂·T₁)/(M₁·T₂)] (hafif ve sıcak gaz daha hızlı yayılır!).\n• Pistonlu kaplarda toplam basınç dış basınca eşittir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_kimya_u2_t3',exam:'AYT',subjectId:'ayt_kimya',front:'Tepkimelerde Enerji (Entalpi & Hess Yasası)',hint:'ΔH = ΣÜrünler − ΣGirenler (Bağ enerjisinde tam tersi!)',back:'• Oluşum entalpisinden: ΔH = ΣΔH_ürün − ΣΔH_giren (elementlerin doğadaki kararlı hâllerinin ΔH° = 0).\n• Bağ enerjilerinden: ΔH = ΣKırılan(Giren) − ΣOluşan(Ürün) (dikkat: sıra terstir!).\n• Hess: Tepkime ters çevrilirse ΔH işaret değiştirir; katsayı ile çarpılırsa ΔH da çarpılır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_kimya_u3_t1',exam:'AYT',subjectId:'ayt_kimya',front:'Kimyasal Denge — Kc, Kp ve Le Chatelier',hint:'K değerini YALNIZCA SICAKLIK değiştirir!',back:'• Kp = Kc·(RT)^Δn (Δn = ürün gaz molü − giren gaz molü).\n• Denge ifadesine (Kc/Kp) saf katılar ve saf sıvılar YAZILMAZ; yalnızca gazlar ve sulu çözeltiler (aq) yazılır.\n• Basınç, hacim veya derişim değişimi dengeyi kaydırır AMA Kc değerini ASLA değiştirmez; Kc’yi yalnızca SICAKLIK değiştirir.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_kimya_u3_t2',exam:'AYT',subjectId:'ayt_kimya',front:'Asit-Baz Dengesi, pH ve Tampon Çözeltiler',hint:'Ka·Kb = K_su = 10⁻¹⁴ (25 °C)',back:'• 25 °C’ta pH + pOH = 14.\n• Zayıf asit/bazda %100 iyonlaşma olmaz: [H⁺] = √(Ka·C_asit).\n• Tampon çözelti = Zayıf asit + onun konjuge tuzu (veya zayıf baz + tuzu) olup pH değişimlerine direnç gösterir.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_kimya_u3_t4',exam:'AYT',subjectId:'ayt_kimya',front:'Elektrokimya — Anot, Katot ve Tuz Köprüsü',hint:'KIMYA: Katotta İndirgenme, Anotta Yükseltgenme',back:'• Aktifliği (yükseltgenme potansiyeli) büyük olan metal ANOT olur ve zamanla kütlesi AZALIR.\n• Elektronlar dış devrede ANOT → KATOT yönünde akar.\n• Tuz köprüsünde: Anyonlar ANOT’a, Katyonlar KATOT’a göç eder (yük denkliğini sağlar).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_kimya_u4_t2',exam:'AYT',subjectId:'ayt_kimya',front:'Organik Kimya — Alkan, Alken, Alkin ve İzomeri',hint:'Cis-Trans izomerisi çift bağ ister',back:'• Alkan (CₙH₂ₙ₊₂, sp³): katılma vermez, yer değiştirme (halojenlerle) verir.\n• Alken (CₙH₂ₙ, sp²) ve Alkin (CₙH₂ₙ₋₂, sp): π bağı içerdiği için bromlu suyun rengini giderir ve Markovnikov kuralıyla katılma verir.\n• Cis-trans izomerisi için C=C çift bağındaki aynı karbona iki aynı grup bağlı OLMAMALIDIR.',source:'YKS Hap Bilgi',difficulty:'zor'},
 
   /* ---------- AYT BİYOLOJİ ---------- */
-  {topicId:'ayt_biyo_u1_t1',exam:'AYT',subjectId:'ayt_biyo',front:'DNA ve Genetik',back:'DNA çift sarmallı, şeker-fosfat omurgalı; bazlar A-T, G-C eşleşir. Replikasyon: yarı korunumlu (her yeni DNA\'da bir eski zincir). Transkripsiyon: DNA→mRNA; translasyon: mRNA→protein (ribozomda). Kodon: 3\'lü mRNA bazı = 1 amino asit. Mutasyon: DNA dizisindeki değişiklik. Kalıtım: Mendel çaprazlaması olasılıkla yapılır (Aa×Aa → 1:2:1 genotip, 3:1 fenotip).',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_biyo_u1_t2',exam:'AYT',subjectId:'ayt_biyo',front:'Maya/Mitoz ve Hücre Bölünmesi',back:'Mitoz: aynı kromozom sayılı iki hücre (büyüme/onarıma uygun). Mayoz: kromozom sayısı yarıya iner (üreme hücreleri). A crossing-over: mayozda homolog kromozomlar arasında parça değişimi = genetik çeşitlilik. Hücre döngüsü: interfaz (G1-S-G2) + mitoz. S evresinde DNA kendini eşler (kopyalanır). Tuzak: mayoz 2 evrede gerçekleşir ama DNA replikasyonu bir kez olur.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u1_t1',exam:'AYT',subjectId:'ayt_biyo',front:'Sinir Sistemi — Ya Hep Ya Hiç & Sinaps İletimi',hint:'Akson içinde elektriksel-kimyasal, sinapsta YALNIZCA kimyasal',back:'• Uyarı şiddeti eşik değeri aşınca tek nöronda impuls hızı ve genliği DEĞİŞMEZ (uyarı artarsa yalnızca impuls sayısı/frekansı ve uyarılan nöron sayısı artar!).\n• İletim hızını artıranlar: Miyelin kılıf (atlamalı iletim) ve akson çapının geniş olması.\n• Sinaps boşluğunda iletim ekzositoz+difüzyon ile kimyasaldır ve akson ucundan dendrite tek yönlüdür.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u1_t3',exam:'AYT',subjectId:'ayt_biyo',front:'Endokrin Sistem — Geri Bildirim ve Kan Şekeri',hint:'İnsülin düşürür, Glukagon/Adrenalin/Kortizol yükseltir',back:'• Hipofiz ön lob: FSH, LH, ACTH, TSH, STH, Prolaktin. Arka lob: Hipotalamusta üretilip depolanan ADH (su geri emilimi) ve Oksitosin.\n• Kalsitonin: Kandan kemiğe Ca²⁺ geçirir (kan Ca↓). Parathormon: Kemikten kana Ca²⁺ geçirir (kan Ca↑).\n• İnsülin: Kan şekerini düşürür; Glukagon: Artırır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u1_t6',exam:'AYT',subjectId:'ayt_biyo',front:'Dolaşım — Küçük ve Büyük Dolaşım + Starling',hint:'Atardamarlar temiz mi? Akciğer atardamarı KİRLİ taşır!',back:'• Büyük dolaşım: Sol karıncık → Aort → Vücut → Sağ kulakçık.\n• Küçük dolaşım: Sağ karıncık → Akciğer atardamarı (KİRLİ KAN!) → Akciğerler → Akciğer toplardamarı (TEMİZ KAN!) → Sol kulakçık.\n• Starling Hipotezi: Kılcalın atar ucunda kan basıncı > ozmotik basınç (süzülme); toplar ucunda ozmotik basınç > kan basıncı (geri emilim).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u1_t7',exam:'AYT',subjectId:'ayt_biyo',front:'Solunum Sistemi — O₂ ve CO₂ Taşınması',hint:'CO₂’nin ~%70’i HCO₃⁻ olarak plazmada taşınır',back:'• Soluk almada: Diyafram ve kaburga kasları KASILI (kubbeden düzleşir), göğüs hacmi artar, iç basınç düşer.\n• O₂ ~%98 HbO₂ olarak alyuvarda; CO₂ ~%70 bikarbonat (HCO₃⁻) iyonu olarak plazmada, ~%23 karbaminohemoglobin olarak taşınır.\n• Doku kılcallarında CO₂ artışı pH’ı düşürür → Bohr etkisiyle hemoglobin O₂’yi dokulara bırakır.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u2_t2',exam:'AYT',subjectId:'ayt_biyo',front:'Nükleik Asitler ve Protein Sentezi',hint:'DNA → mRNA (Transkripsiyon) → Protein (Translasyon)',back:'• DNA’da A=T (2 hidrojen bağı), G≡C (3 hidrojen bağı). Pürin (A, G) = Pirimidin (T, C/U).\n• Başlangıç kodonu daima AUG (Metiyonin); durdurma kodonları (UAA, UAG, UGA) için amino asit veya tRNA YOKTUR!\n• Polizom: Aynı mRNA’nın birden fazla ribozomdan geçerek hızlıca çok sayıda aynı proteini üretmesi.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_biyo_u2_t4',exam:'AYT',subjectId:'ayt_biyo',front:'Hücresel Solunum ve Fermantasyon Özeti',hint:'Glikoliz tüm canlılarda ortak',back:'• Glikoliz (Sitoplazma): 1 glikoz → 2 pirüvat + 2 net ATP + 2 NADH (O₂ gerekmez!).\n• Krebs (Mitokondri matriks): Pirüvat asetil-CoA’ya dönüşüp CO₂ açığa çıkarır; NADH ve FADH₂ üretilir.\n• ETS (Mitokondri kristası): Oksidatif fosforilasyonla en yüksek ATP üretilir; son elektron alıcısı OKSİJENDİR.\n• Fermantasyonda Krebs ve ETS yoktur; son ürün evresinde NADH yükseltgenerek glikolizin sürmesi sağlanır.',source:'YKS Hap Bilgi',difficulty:'zor'},
+  {topicId:'ayt_biyo_u2_t5',exam:'AYT',subjectId:'ayt_biyo',front:'Fotosentez ve Kemosentez — Kritik Farklar',hint:'ATP üretimi vs tüketimi, H₂O’nun parçalanması',back:'• Işığa bağımlı evre (Tilakoit/Grana): H₂O fotolizi ile O₂ çıkar, ATP ve NADPH üretilir.\n• Işıktan bağımsız evre (Stroma — Calvin): CO₂ tutulur, önceki evreden gelen ATP ve NADPH harcanarak glikoz üretilir.\n• Kemosentez: Işık ve klorofil GEREKMEZ; inorganik maddeleri (NH₃, H₂S, Fe²⁺) oksitleyerek elde edilen enerjiyle gece-gündüz besin üretilir (yalnızca prokaryotlarda!).',source:'YKS Hap Bilgi',difficulty:'zor'},
 
-  /* ---------- AYT EDEBİYAT ---------- */
-  {topicId:'ayt_edeb_u1_t1',exam:'AYT',subjectId:'ayt_edeb',front:'Divan Edebiyatı Nazım Şekilleri',back:'Gazel: aşk ve güzellik, 5-15 beyit, ilk beyit matla, son beyit makta (şair mahlası). Kaside: övgü, 15-99 beyit, devlet büyüğüne sunulur. Mesnevi: hikâye anlatımı, aruzla yazılır, beyit sayısı sınırsız. Kıta: 2-7 beyit, her beyitin konusu ayrı olabilir. Rubai: 4 dize, aaba kafiye. Terkip bent ve terci bent: bentlerden oluşur. Beyit = iki mısradan oluşur; nazım birimi beyittir.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_edeb_u1_t2',exam:'AYT',subjectId:'ayt_edeb',front:'Halk Edebiyatı — nazım türleri',back:'Koşma: 11\'li hece, aşk/güzellik konuları, 3-5 dörtlük. Semai: 8\'li hece, aşk konulu. Destan: kahramanlık olaylarını anlatır. Ağıt: ölen için yakılan ağıt (ölüm konulu şiir). Ninni: uyutma amaçlı. Mani: 4 dize, cinaslı, aşk konulu. Varsa bir metnin konusu "kahramanlık + savaş" ise destan olma ihtimali yüksektir.',source:'YKS Hap Bilgi',difficulty:'orta'},
-
-  /* ---------- AYT TARİH / COĞRAFYA / FELSEFE ---------- */
-  {topicId:'ayt_tarih1_u1_t1',exam:'AYT',subjectId:'ayt_tarih1',front:'Osmanlı Gerileme ve Islahatlar',back:'Sened-i İttifak (1808): ayanlarla padişah arasında. Tanzimat Fermanı (1839): Gülhane Hatt-ı Hümayun. Islahat Fermanı (1856): gayrimüslimlere haklar genişletildi. Meşrutiyet: 1876 I. Meşrutiyet (Kanun-i Esasi), 1908 II. Meşrutiyet. Düyun-u Umumiye (1881): dış borçlar yönetimi. Kapitülasyonlar: yabancılara ticari ayrıcalık — İmtiyaz-ı Ecnebiye. Tarih sorusunda önce dönemi belirle, sonra olayları sırala.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_cog1_u1_t1',exam:'AYT',subjectId:'ayt_cog1',front:'Türkiye Fiziki Coğrafyası',back:'Yükselti ortalaması ~1132 m. Doğu Anadolu en yüksek bölge. Kıyı kesimleri alçak. Başlıca dağlar: Ağrı (5137 m, en yüksek), Cilo, Kaçkar. Ovalar: Çukurova, Konya Ovası, Harran. Göller: Van (en büyük), Tuz Gölü (tuzlu), Beyşehir, Eğirdir (tatlı). Nehirler: Kızılırmak (en uzun, Türkiye içinde), Yeşilırmak, Sakarya, Fırat-Dicle (Basra Körfezi). Harita sorularında önce yön, sonra yükselti yorumla.',source:'YKS Hap Bilgi',difficulty:'orta'},
-  {topicId:'ayt_fel_gr_u1_t1',exam:'AYT',subjectId:'ayt_fel_gr',front:'Felsefe Tarihi — önemli düşünürler',back:'Platon: idealara önem verir, "Devlet" eseri, mağara alegorisi. Aristoteles: mantık ve bilim, "Metafizik". Descartes: "Düşünüyorum öyleyse varım", rasyonalist. Hume: şüpheci deneyci. Kant: "Kritik"ler, ödev etiği, kategori. Sokrates: "Kendini bil". Felsefe paragrafında anahtar kavramı yakala: "akıl"→rasyonalizm, "duyular"→empirizm, "varlık"→ontoloji, "bilgi"→epistemoloji, "ahlak"→etik, "sanat"→estetik.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  /* ---------- AYT EDEBİYAT & SÖZEL ---------- */
+  {topicId:'ayt_edeb_u1_t3',exam:'AYT',subjectId:'ayt_edeb',front:'Söz Sanatları — Teşbih, İstiare, Kinaye, Tevriye',hint:'Benzeyen + Benzeyenilen hangisi eksik?',back:'• Açık istiare: Yalnızca KENDİSİNE BENZETİLEN söylenir ("Kurban olam beşikte yatan kuzuya" → kuzu=bebek). Kapalı istiare: Yalnızca BENZEYEN söylenir ("Can kafesten uçtu" → can=kuş).\n• Mecaz-ı mürsel: Benzetme amacı olmadan parça-bütün, iç-dış ilişkisi ("Sobayı yak").\n• Kinaye: Bir sözü hem gerçek hem mecaz anlamda (asılmış mecaz) kullanma. Tevriye: İki gerçek anlamlı sözcüğü uzak olanı kastederek kullanma.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_edeb_u2_t4',exam:'AYT',subjectId:'ayt_edeb',front:'Divan Edebiyatı Nazım Biçimleri ve Akımlar',hint:'Gazel, Kaside, Mesnevi, Rubai, Tuyuğ',back:'• Gazel: Aşk-şarap-güzellik (5-15 beyit, ilk matla, son mahlaslı makta). Kaside: Din/devlet büyüğüne övgü (33-99 beyit). Mesnevi: Her beyit kendi arasında kafiyeli (aa bb cc) olay anlatımı.\n• Tuyuğ: Yalnız Türklere özgü, tek dörtlük, aruzla yazılır.\n• Akımlar: Sebk-i Hindî (kapalı-süslü, Nailî/Şeyh Galip), Hikemî tarz (didaktik, Nabî), Mahallîleşme (Nedim), Türkî-i Basit.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_edeb_u3_t1',exam:'AYT',subjectId:'ayt_edeb',front:'Tanzimat I. Dönem vs II. Dönem Farkı',hint:'Toplum için sanat vs Sanat için sanat',back:'• I. Dönem (Şinasi, Namık Kemal, Ziya Paşa, Ahmet Mithat): Toplum için sanat; hak, hukuk, hürriyet temaları; ilk makale, ilk tiyatro, ilk yerli roman bu dönemde.\n• II. Dönem (Recaizade Mahmut Ekrem, Abdülhak Hamit, Sami Paşazade Sezai, Nabizade Nazım): Baskı nedeniyle bireysel temalar, sanat için sanat ve realizm/natüralizm akımları.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_edeb_u3_t5',exam:'AYT',subjectId:'ayt_edeb',front:'Cumhuriyet Şiiri — Garip (I. Yeni) ve II. Yeni',hint:'Günlük konuşma vs İmgeli soyut dil',back:'• Garip (Orhan Veli, Melih Cevdet, Oktay Rifat): Ölçü, kafiye, şairanelik ve söz sanatlarına karşı; sıradan insan ve sokak dili.\n• II. Yeni (Cemal Süreya, Turgut Uyar, Edip Cansever, Ece Ayhan, İlhan Berk, Sezai Karakoç, Ülkü Tamer): Anlamsal kapalılık, yoğun imge ve çağrışım.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_tarih1_u2_t3',exam:'AYT',subjectId:'ayt_tarih1',front:'Osmanlı Islahat Fermanları (1839, 1856, 1876)',hint:'Tanzimat = Herkes eşit; Islahat = Gayrimüslim hakları; Meşrutiyet = Anayasa+Meclis',back:'• Sened-i İttifak (1808): Padişahın yetkisini ilk kez sınırlandırdı (ayanlarla).\n• Tanzimat Fermanı (1839): Can-mal-ırz güvenliği, kanun üstünlüğü ilkesi.\n• Islahat Fermanı (1856): Paris Konferansı öncesi gayrimüslimlere geniş ayrıcalıklar, cizye kaldırıldı.\n• I. Meşrutiyet (1876): İlk anayasa Kanun-i Esasi ve ilk halk meclisi (Mebusan Meclisi).',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_tarih2_u2_t3',exam:'AYT',subjectId:'ayt_tarih2',front:'Soğuk Savaş Dönemi (1945–1991) Bloklaşmaları',hint:'Truman-Marshall-NATO vs Molotov-Comecon-Varşova',back:'• Batı Bloku (ABD): Truman Doktrini (askerî yardım), Marshall Planı (ekonomik yardım), NATO (1949, Türkiye 1952’de üye oldu).\n• Doğu Bloku (SSCB): Kominform, Molotov Planı, COMECON, Varşova Paktı (1955).\n• Türkiye Kore Savaşı’na asker göndererek NATO’ya giriş sürecini hızlandırdı.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_cog1_u2_t3',exam:'AYT',subjectId:'ayt_cog1',front:'Türkiye’nin Bölgesel Kalkınma Projeleri',hint:'GAP, DAP, DOKAP, KOP, ZBK, YHGP',back:'• GAP (Güneydoğu Anadolu): Fırat-Dicle üzerinde enerji ve sulamalı tarım (en gelişmiş uygulanan proje).\n• KOP (Konya Ovası): Tarımsal sulama (Mavi Tünel).\n• DOKAP (Doğu Karadeniz) & YHGP (Yeşilırmak): Yayla turizmi, erozyon ve sel önleme.\n• DAP (Doğu Anadolu): Hayvancılık ve mera ıslahı.\n• ZBK (Zonguldak-Bartın-Karabük): Taşkömürü, demir-çelik ve alternatif sanayi.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'ayt_cog2_u2_t2',exam:'AYT',subjectId:'ayt_cog2',front:'Küresel ve Bölgesel Örgütler',hint:'Askerî, Ekonomik, Siyasi ayrımı',back:'• Siyasi/Küresel: BM (Veto hakkı olan 5 daimî üye: ABD, Rusya, Çin, İngiltere, Fransa — "FİRÇA").\n• Askerî: NATO (kolektif savunma).\n• Ekonomik: OPEC (petrol), OECD, AB, G-20 (Türkiye üye!), KEİ (Karadeniz Ekonomik İşbirliği).\n• Greenpeace / WWF: Küresel çevre sivil toplum örgütleridir.',source:'YKS Hap Bilgi',difficulty:'kolay'},
+  {topicId:'ayt_fel_gr_u3_t2',exam:'AYT',subjectId:'ayt_fel_gr',front:'Klasik ve Sembolik Mantık — Temel Bağlaçlar',hint:'p ⇒ q ne zaman yanlış olur?',back:'• Tümel (Bütün) ve Tikel (Bazı) önermelerde karşı olma karesinde çelişik önermelerden biri doğruysa diğeri mutlaka yanlıştır.\n• Sembolik mantık: (p ∧ q) yalnızca ikisi de 1 iken 1; (p ∨ q) yalnızca ikisi de 0 iken 0; (p ⇒ q) YALNIZCA 1 ⇒ 0 iken 0 (yüz numara kuralı!). Eşdeğeri: p ⇒ q ≡ p\' ∨ q.',source:'YKS Hap Bilgi',difficulty:'orta'},
+  {topicId:'ayt_din_u1_t1',exam:'AYT',subjectId:'ayt_din',front:'Dünya, Ahiret ve Kabir Aşamaları',hint:'Ecel → Berzah → Kıyamet → Ba’s → Haşir → Mizan',back:'• Ecel: Ömrün sonu. Berzah: Ölümden kıyamete kadar kabir/ara âlem.\n• Ba’s: İsrafil’in sura ikinci kez üflemesiyle ölülerin diriltilmesi.\n• Haşir & Mahşer: Hesap için toplanma.\n• Mizan: Amellerin tartıldığı ilahi adalet terazisi.',source:'YKS Hap Bilgi',difficulty:'kolay'},
 ];
 
-/* --- Otomatik yükleyici: Akıllı Kartlar açıldığında eksikleri sessizce ekle (bir kez) --- */
-const FC_HAP_LS_KEY = 'yks_hap_v2_loaded_';
+/* --- Otomatik yükleyici: Akıllı Kartlar açıldığında tüm YKS Hap Bilgileri ekle --- */
+const FC_HAP_LS_KEY = 'yks_hap_v3_loaded_';
 let _fcHapRunning = false, _fcHapDone = false;
 function fcHapMarkKey(){ try{ return FC_HAP_LS_KEY + (socUid()||'anon'); }catch(_){ return FC_HAP_LS_KEY+'anon'; } }
-function fcHapAlreadyLoaded(){ try{ return !!localStorage.getItem(fcHapMarkKey()); }catch(_){ return true; } }
+function fcHapAlreadyLoaded(){ try{ return !!localStorage.getItem(fcHapMarkKey()); }catch(_){ return false; } }
 function fcHapMarkLoaded(){ try{ localStorage.setItem(fcHapMarkKey(),'1'); }catch(_){} }
-async function fcLoadHapCardsAuto(){
-  if(_fcHapRunning||_fcHapDone) return;
-  if(!fcHapAlreadyLoaded()) { _fcHapDone=true; return; }
+async function fcLoadHapCardsAuto(forceManual){
+  if(_fcHapRunning) return;
+  if(!forceManual && (_fcHapDone || fcHapAlreadyLoaded())) return;
   if(!ensureSmartCardsLoaded()) return;
+  if(fcLoading){
+    let _w=0;
+    while(fcLoading && _w<30){ await new Promise(r=>setTimeout(r,100)); _w++; }
+  }
   _fcHapRunning = true;
   try{
-    let added = 0;
+    const existingNorm = new Set(fcCards.map(c=>String(c.front||'').trim().toLocaleLowerCase('tr')));
+    const toAdd = [];
     for(const raw of FC_HAP_CARDS){
-      if(fcCards.some(c=>c.front===raw.front)) continue;
+      const norm = String(raw.front||'').trim().toLocaleLowerCase('tr');
+      if(existingNorm.has(norm)) continue;
       const card = fcSanitizeCard(Object.assign({}, raw, {id:''}));
-      if(!card) continue;
-      const res = await fcPersistCard(card, true);
-      if(res && !res.error) added++;
+      if(card){ toAdd.push(card); existingNorm.add(norm); }
     }
-    if(added>0){
-      toast('💊 ' + added + ' YKS hap bilgi kartı derslerinize göre eklendi.');
+    let added = 0;
+    const uid = currentUser && currentUser.id;
+    const luid = uid ? normTournamentId(uid) : '';
+    if(toAdd.length && fcMode === 'cloud' && uid){
+      try{
+        for(let i=0; i<toAdd.length; i+=25){
+          const chunk = toAdd.slice(i, i+25);
+          const rows = chunk.map(card=>({user_id:uid, data:card}));
+          const {data, error} = await sbClient.from(FC_TABLE).insert(rows).select('id,data');
+          if(error){ if(dnTableMissing(error)){ fcMode='local'; break; } throw error; }
+          if(Array.isArray(data)){
+            const saved = data.map(r=>fcSanitizeCard(r.data, r.id)).filter(Boolean);
+            fcCards = saved.concat(fcCards);
+            added += saved.length;
+          }
+        }
+      }catch(_){
+        fcMode = 'local';
+      }
     }
+    if(toAdd.length && fcMode !== 'cloud'){
+      const rem = toAdd.slice(added);
+      if(rem.length){
+        fcCards = rem.concat(fcCards);
+        added += rem.length;
+      }
+    }
+    if(added > 0 && luid){
+      fcWriteLocal(luid, fcCards);
+      toast('💊 ' + added + ' YKS Hap Bilgi kartı Akıllı Kartlar’a eklendi!');
+    } else if(forceManual && added === 0){
+      toast('✔ Tüm YKS Hap Bilgi kartları zaten yüklü (' + FC_HAP_CARDS.length + ' kart).');
+    }
+    fcHapMarkLoaded();
+    _fcHapDone = true;
   }catch(_){
   }finally{
-    _fcHapRunning = false; _fcHapDone = true;
-    fcHapMarkLoaded();
-    if(activeTab==='smartcards') renderApp();
+    _fcHapRunning = false;
+    if(activeTab==='smartcards' || activeTab==='home') renderApp();
   }
 }
 
 function renderSmartCardsPage() {
   ensureSmartCardsLoaded();
-  try{ if(typeof fcLoadHapCardsAuto==='function') fcLoadHapCardsAuto(); }catch(_){}
+  try{ if(typeof fcLoadHapCardsAuto==='function') fcLoadHapCardsAuto(false); }catch(_){}
   if (fcView === 'form') return renderSmartCardsForm();
   if (fcView === 'study') return renderSmartCardsStudy();
   return renderSmartCardsHome();
@@ -12911,8 +13445,12 @@ function renderSmartCardsHome() {
       <button class="qb-btn-sec" onclick="openSmartCardsAdd()">➕ Kart Ekle</button>
     </div>
     <div class="qb-actions-row" style="margin-top:-4px;">
+      <button class="qb-btn-sec" onclick="fcStartStudy('hap')">💊 Hap Bilgiler (${exSum.hapCount})</button>
       <button class="qb-btn-sec" onclick="fcStartStudy('new')">🆕 Yeni Kartlar (${all.newCount})</button>
+    </div>
+    <div class="qb-actions-row" style="margin-top:-4px;">
       <button class="qb-btn-sec" onclick="fcStartStudy('hard')">🔥 Zor Kartlar (${all.hard})</button>
+      <button class="qb-btn-sec" onclick="fcLoadHapCardsAuto(true)">✨ Hap Paketini Güncelle</button>
     </div>
 
     <div class="tabs">
@@ -12922,6 +13460,7 @@ function renderSmartCardsHome() {
 
     <div class="qb-filter-chips">
       <div class="qb-chip ${fcFilterMode === 'all' ? 'active' : ''}" onclick="fcSetFilterMode('all')">Tümü (${exSum.total})</div>
+      <div class="qb-chip ${fcFilterMode === 'hap' ? 'active' : ''}" onclick="fcSetFilterMode('hap')">💊 Hap Bilgiler (${exSum.hapCount})</div>
       <div class="qb-chip warn ${fcFilterMode === 'due' ? 'active' : ''}" onclick="fcSetFilterMode('due')">⏰ Tekrar (${exSum.due})</div>
       <div class="qb-chip ${fcFilterMode === 'new' ? 'active' : ''}" onclick="fcSetFilterMode('new')">🆕 Yeni (${exSum.newCount})</div>
       <div class="qb-chip ${fcFilterMode === 'hard' ? 'active' : ''}" onclick="fcSetFilterMode('hard')">🔥 Zor (${exSum.hard})</div>
@@ -14741,6 +15280,7 @@ init().catch(e => bootLog('HATA (init): ' + (e && e.message)));
 <script>
 (function () {
   var srcs = [
+    './vendor/supabase.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
     'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
     'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
