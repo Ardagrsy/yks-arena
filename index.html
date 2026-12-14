@@ -8,6 +8,11 @@
 <meta property="og:description" content="YKS ARENA - Rekabetçi YKS soru çözme, düello, lig ve klan uygulaması">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050B14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YKS Arena">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
 <script>
 window.bootLog = function (t) {
   var b = document.getElementById('boot');
@@ -239,6 +244,15 @@ input[type="file"], input[type="file"]::-webkit-file-upload-button { display: no
 .mt-scores { display: flex; align-items: center; justify-content: space-between; margin: 0 20px 14px; gap: 8px; }
 .mt-p { flex: 1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; text-align: center; }
 .mt-p b { display: block; font-size: 20px; color: var(--or); }
+/* fix55: duello profilleri ustte buyuk ve belirgin */
+.d-top{display:flex;align-items:stretch;gap:10px;margin:0 20px 12px}
+.d-top-p{flex:1;background:linear-gradient(180deg,rgba(168,85,247,.16),rgba(124,92,255,.05));border:1px solid var(--card-border);border-radius:18px;padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.d-top-p.me{border-color:rgba(168,85,247,.65);box-shadow:0 0 16px rgba(168,85,247,.25)}
+.d-top-name{font-size:14px;font-weight:800;color:#fff;margin-top:7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-top-score{font-size:26px;font-weight:900;color:var(--or);line-height:1.1}
+.d-top-lbl{font-size:9px;font-weight:800;letter-spacing:1.6px;color:var(--mu)}
+.d-top-vs{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:900;font-style:italic;color:var(--gold);min-width:44px}
+.d-top-vs span{font-size:11px;font-style:normal;color:var(--mu);font-weight:700;margin-top:2px}
 .mt-p span { font-size: 11px; color: var(--mu); }
 .mt-vs { font-weight: 900; font-style: italic; color: var(--gold); font-size: 13px; text-align: center; }
 .mt-q { margin: 0 20px 14px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; font-size: 15px; font-weight: 600; line-height: 1.5; }
@@ -1114,6 +1128,12 @@ body{
 .rc-msg.is-mod .rc-msg-who{color:#D8B4FE;font-weight:800;font-style:italic;text-shadow:0 0 8px rgba(192,132,252,.85)}
 .rc-msg.is-mod{border:2px solid #A855F7;box-shadow:0 0 14px rgba(168,85,247,.8),inset 0 0 12px rgba(168,85,247,.28);background:linear-gradient(135deg,rgba(88,28,135,.35),rgba(15,10,30,.85));border-radius:14px}
 .soc-msg.is-mod .soc-bubble{border:2px solid #A855F7;box-shadow:0 0 14px rgba(168,85,247,.8),inset 0 0 10px rgba(168,85,247,.28);background:linear-gradient(135deg,rgba(88,28,135,.4),rgba(24,10,46,.9));color:#F3E8FF}
+/* fix55: DM baloncugu icindeki rozet */
+.soc-bubble .adm-badge{display:inline-block;font-size:8px;font-weight:900;letter-spacing:.6px;padding:1px 7px;border-radius:99px;margin:0 6px 4px 0;vertical-align:top}
+.soc-bubble .adm-badge.admin{background:rgba(37,99,235,.30);color:#7DD3FC;box-shadow:inset 0 0 0 1px #38BDF8,0 0 8px rgba(56,189,248,.6)}
+.soc-bubble .adm-badge.admin::before{content:'\265B '}
+.soc-bubble .adm-badge.mod{background:rgba(147,51,234,.30);color:#E9D5FF;box-shadow:inset 0 0 0 1px #C084FC,0 0 8px rgba(192,132,252,.55)}
+.soc-bubble .adm-badge.mod::before{content:'\2726 '}
 .msg.is-mod .msg-avatar{position:relative;border:2px solid #C084FC;border-radius:50%;box-shadow:0 0 12px rgba(192,132,252,.8)}
 .msg.is-mod .msg-avatar::before{content:'\2726';position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:#E9D5FF;font-size:14px;text-shadow:0 0 8px rgba(192,132,252,.95);z-index:2}
 .msg.is-mod .msg-avatar::after{content:'\2605';position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;line-height:16px;text-align:center;font-size:10px;color:#D8B4FE;background:#2A0A4A;border:1px solid #C084FC;border-radius:50%;box-shadow:0 0 8px rgba(192,132,252,.8);z-index:2}
@@ -1329,6 +1349,7 @@ let authMode = "login";
 let activeTab = "home"; // profile, settings, home, duels, leagues, clan, soon
 let soonPageKey = "rooms";
 let currentClan = null, currentClanMemberCount = null, currentClanMemberCountId = null, currentClanMemberError = false;
+let clanLoaded = false; /* fix51: false = henüz bilinmiyor (API cevabı gelmeden "Klan Yok" YAZILMAZ); true = gerçekten yok/var doğrulandı */
 let currentClanMembers=[], currentClanProfiles={};
 let clanTab = "discover";
 let clanView = "genel"; // genel | mesajlar | uyeler (yalnizca myclan icinde)
@@ -1359,11 +1380,56 @@ let tSetup = { max: 8, startMinutes: 10, qCount: 10 };
 let lessonsView = 'home', lessonsExam = 'TYT', lessonsSubjectId = null, lessonsTopicId = null;
 let lessonsProgress = Object.create(null), lessonsLoadedUid = '';
 let qbView = 'home', qbExam = 'TYT', qbFilterSubj = '', qbFilterTopic = '', qbFilterMode = 'all', qbFilterSource = '';
+let qbSources = []; /* fix52: kullanici kaynak katalogu ({id,name,subjectId,desc,createdAt}) — soru source alani ile isim uyumlu */
+function qbSourcesKey(){ return 'yks_qb_sources_v1_'+(socUid()||'anon'); }
+async function qbLoadSources(force){
+  if(qbSources.length&&!force) return qbSources;
+  try{ const {data,error}=await sbClient.from('qb_sources').select('*').eq('user_id',socUid()).order('created_at',{ascending:true});
+    if(!error&&Array.isArray(data)&&data.length){ qbSources=data.map(r=>({id:r.id,name:String(r.data?.name||r.name||'').trim(),subjectId:r.data?.subjectId||'',desc:r.data?.desc||'',createdAt:r.created_at})); return qbSources; }
+  }catch(_){}
+  try{ const a=JSON.parse(localStorage.getItem(qbSourcesKey())||'[]'); if(Array.isArray(a)) qbSources=a; }catch(_){}
+  return qbSources;
+}
+async function qbSaveSource(src){
+  try{ localStorage.setItem(qbSourcesKey(),JSON.stringify(qbSources)); }catch(_){}
+  try{ const {error}=await sbClient.from('qb_sources').insert({id:src.id,user_id:socUid(),data:{name:src.name,subjectId:src.subjectId,desc:src.desc}});
+    if(error&&!dnTableMissing(error)) console.warn('[qb52] kaynak bulut kaydi:',error.message);
+  }catch(_){}
+}
+function qbAllSourceNames(exam){
+  const names=new Set();
+  qbQuestions.forEach(q=>{ if(!exam||q.exam===exam){ const _s=String(q.source||'').trim(); if(_s) names.add(_s); } });
+  (qbSources||[]).forEach(src=>{ if(src.name) names.add(src.name); });
+  return [...names].sort((a,b)=>a.localeCompare(b,'tr'));
+}
+function openQbSourceAdd(){
+  const subjOpts=(YKS_CURRICULUM[qbExam]||[]).map(sv=>`<option value="${sv.id}">${esc(sv.name)}</option>`).join('');
+  openModal(`<h3 style="color:#fff;margin-bottom:10px;">📚 Kaynak Ekle</h3>
+    <label class="lbl">Kaynak Adı</label><input id="qbs-name" class="input-field" maxlength="120" placeholder="Örn: 3D Yayınları TYT Matematik">
+    <label class="lbl">Ders</label><select id="qbs-subj" class="input-field">${subjOpts}<option value="">Genel (tüm dersler)</option></select>
+    <label class="lbl">Açıklama (isteğe bağlı)</label><input id="qbs-desc" class="input-field" maxlength="200" placeholder="Kısaca not">
+    <div style="font-size:11px;color:var(--mu);margin-bottom:12px;">Kaynak, Soru Bankası filtre listene anında eklenir. Aynı ad iki kez eklenemez.</div>
+    <button class="btn-primary" style="margin-bottom:8px;" onclick="qbDoAddSource()">Kaydet</button>
+    <button class="btn-primary" style="background:transparent;border:1px solid var(--card-border);box-shadow:none;" onclick="closeModal()">Vazgeç</button>`);
+}
+async function qbDoAddSource(){
+  const name=(($('qbs-name')||{}).value||'').trim().slice(0,120);
+  const subjectId=(($('qbs-subj')||{}).value||'');
+  const desc=(($('qbs-desc')||{}).value||'').trim().slice(0,200);
+  if(name.length<2) return toast('Kaynak adı en az 2 karakter olmalı.','err');
+  const norm=name.toLocaleLowerCase('tr');
+  if(qbSources.some(x=>String(x.name).toLocaleLowerCase('tr')===norm)||qbQuestions.some(q=>String(q.source||'').trim().toLocaleLowerCase('tr')===norm)) return toast('Bu kaynak zaten var.','err');
+  const src={id:('src_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)),name,subjectId,desc,createdAt:Date.now()};
+  qbSources.push(src);
+  await qbSaveSource(src);
+  closeModal(); toast('Kaynak eklendi ✓ Liste güncellendi.');
+  qbFilterSource=name; renderApp();
+}
 let wbExam = 'TYT', wbFilterSubj = '', wbFilterTopic = '', wbFilterStatus = 'all';
 let wbPage = 1, wbImgTargetId = '', wbImgProcessing = false;
 const WB_PER_PAGE = 4;
 let qbQuestions = [], qbLoadedUid = '', qbEditingId = null, qbDraft = null, qbImageProcessing = false;
-let qbSolveQueue = [], qbSolveIdx = 0, qbSolveSelected = null, qbSolveChecked = false, qbSolveDone = false, qbSolveTitle = '';
+let qbSolveQueue = [], qbSolveIdx = 0, qbSolveSelected = null, qbSolveChecked = false, qbSolveDone = false, qbSolveTitle = '', qbSolveHidden = [], qbSolveJUsed = {}, qbSolveHint = '';
 let qbSolveStats = { total: 0, answered: 0, correct: 0, wrong: 0 };
 const SUBJECTS = ['Matematik','Geometri','Fizik','Kimya','Biyoloji','Türkçe','Tarih','Coğrafya','Felsefe','Din Kültürü'];
 
@@ -1509,6 +1575,7 @@ async function loadProfile() {
     } else {
       currentProfile = data;
     }
+    try{ if(data&&data.role) _roleCache[data.id]=data.role; }catch(_){} /* fix56: profil rolunu erken cachele (badge boot'ta hazir olsun) */
     return true;
   }
 
@@ -1718,7 +1785,7 @@ function stopAllTimersAndChat() {
   if (typeof resetSmartCardsState === 'function') resetSmartCardsState();
   if (typeof resetCalState === 'function') resetCalState();
   if (typeof resetCoachState === 'function') resetCoachState();
-  currentClan = null;
+  currentClan = null; clanLoaded = false; /* fix51: çıkışta bilinmiyor; yeni oturumda API'den doğrulanır */
   currentClanMemberCount = null;
   currentClanMemberCountId = null;
   currentClanMemberError = false;
@@ -1966,7 +2033,7 @@ async function focusStart(){
   focusState.subject=subj;
   focusState.running=true; focusState.startedAt=Date.now(); focusState._nowMono=Date.now();
   if(!focusState.sessionId){ focusState.sessionStartedAt=focusState.startedAt; focusState.accumMs=0;
-    try{ const {data}=await sbClient.from('study_sessions').insert({user_id:socUid(),subject:subj||null,started_at:new Date(focusState.sessionStartedAt).toISOString(),duration_seconds:0}).select('id').single(); if(data&&data.id) focusState.sessionId=data.id; }catch(_){}
+    try{ const {data,error}=await sbClient.from('study_sessions').insert({user_id:socUid(),subject:subj||null,started_at:new Date(focusState.sessionStartedAt).toISOString(),duration_seconds:0}).select('id').single(); if(data&&data.id) focusState.sessionId=data.id; else if(error) console.warn('[focus52] oturum acilamadi (bitiste INSERT ile kaydedilecek):',error.message); }catch(_){}
   }
   focusPersist(); focusStartTick(); roomHeartbeat();
   if(activeTab==='timer'||activeTab==='soon') renderApp();
@@ -1979,19 +2046,47 @@ function focusPause(){
   focusPersist(); focusStopTick(); focusSync(); roomHeartbeat();
   if(activeTab==='timer'||activeTab==='soon') renderApp();
 }
+let _focusFinishing=false;
 async function focusFinish(){
+  if(_focusFinishing) return; _focusFinishing=true;
+  try{ await _focusFinishInner(); }finally{ _focusFinishing=false; }
+}
+async function _focusFinishInner(){
   focusLoad();
   focusState.accumMs=focusElapsedMs(); focusState.running=false; focusState.startedAt=0;
   const sec=Math.round(focusState.accumMs/1000);
   if(sec>0) focusRecordHistory();
-  if(focusState.sessionId&&sec>0){
-    try{ await sbClient.from('study_sessions').update({ended_at:new Date().toISOString(),duration_seconds:sec}).eq('id',focusState.sessionId).eq('user_id',socUid()); }catch(_){}
+  let _cloudOk=true;
+  const _sessId=focusState.sessionId, _sessStart=focusState.sessionStartedAt||(Date.now()-focusState.accumMs), _subj=focusState.subject||_prevSubject0();
+  function _prevSubject0(){ return focusState.subject||''; }
+  if(sec>0){
+    try{
+      if(_sessId){
+        const _r=await sbClient.from('study_sessions').update({ended_at:new Date().toISOString(),duration_seconds:sec,subject:_subj||null}).eq('id',_sessId).eq('user_id',socUid()).select('id');
+        if(_r&&_r.error) _cloudOk=false;
+        else if(!_r.data||!_r.data.length){ /* fix52: guncellenen satir yok (oturum acilista olusturulamamis olabilir) -> INSERT ile kaydet */
+          const _ins=await sbClient.from('study_sessions').insert({user_id:socUid(),subject:_subj||null,started_at:new Date(_sessStart).toISOString(),ended_at:new Date().toISOString(),duration_seconds:sec}).select('id').single();
+          if(_ins&&( _ins.error||!_ins.data)) _cloudOk=false;
+        }
+      } else {
+        const _ins=await sbClient.from('study_sessions').insert({user_id:socUid(),subject:_subj||null,started_at:new Date(_sessStart).toISOString(),ended_at:new Date().toISOString(),duration_seconds:sec}).select('id').single();
+        if(_ins&&(_ins.error||!_ins.data)) _cloudOk=false;
+      }
+    }catch(_){ _cloudOk=false; }
   }
   if(roomCurrent&&sec>0){ try{ const m=roomMembers[socUid()]; const tot=((m&&m.total_focus_seconds)||0)+sec; await sbClient.from('study_room_members').update({total_focus_seconds:tot,studying:false,last_heartbeat:new Date().toISOString()}).eq('room_id',roomCurrent).eq('user_id',socUid()); if(m) m.total_focus_seconds=tot; }catch(_){} }
   focusHistCache=null; focusHistAt=0;
-  focusState={running:false,accumMs:0,startedAt:0,subject:focusState.subject||'',topicId:'',sessionId:null,sessionStartedAt:0};
+  const _prevSubject=focusState.subject||'';
+  focusState={running:false,accumMs:0,startedAt:0,subject:_prevSubject,topicId:'',sessionId:null,sessionStartedAt:0};
   focusPersist(); focusStopTick(); roomHeartbeat();
-  toast('Çalışma kaydedildi: '+focusFmt(sec*1000));
+  /* fix52: kayit aninda gecmise DUSUR (sunucu cevabi gec gelse bile ilk kayit gorunur; fetch sonrasi gercek listeyle degisir) */
+  if(sec>0){
+    const _opt={id:_sessId||('local_'+Date.now()),user_id:socUid(),subject:_prevSubject||'Genel çalışma',started_at:new Date(_sessStart).toISOString(),ended_at:new Date().toISOString(),duration_seconds:sec};
+    focusHistCache=[_opt].concat((focusHistCache||[]).filter(r=>String(r.id)!==String(_opt.id)));
+    focusHistAt=Date.now();
+  }
+  try{ await focusLoadHistory(true); }catch(_){}
+  toast(sec>0?('Çalışma kaydedildi: '+focusFmt(sec*1000)+(_cloudOk?'':' · Cihazda saklandı; bulut senkronu bağlantı düzelince tamamlanacak.')):'Kaydedilecek süre yok.');
   try{ if(sec>=600) coinAwardActivity('focus_session', 'focus_'+(focusState.sessionId||('t'+Date.now())), 'Odak oturumu '+Math.round(sec/60)+' dk'); }catch(_){}
   if(activeTab==='timer'||activeTab==='soon') renderApp();
 }
@@ -2010,11 +2105,16 @@ function focusRecordHistory(){
   try{const h=focusReadHistory(); const t=focusTodayStr(); h[t]=(h[t]||0)+Math.round((focusState?focusElapsedMs():0)/1000); localStorage.setItem(focusHistoryKey(),JSON.stringify(h));}catch(_){}
 }
 let focusHistCache=null, focusHistAt=0;
-async function focusLoadHistory(){
-  const now=Date.now(); if(focusHistCache&&now-focusHistAt<30000) return focusHistCache;
-  let rows=[];
-  try{ const {data}=await sbClient.from('study_sessions').select('*').eq('user_id',socUid()).order('started_at',{ascending:false}).limit(100); rows=Array.isArray(data)?data:[]; }catch(_){}
-  focusHistCache=rows; focusHistAt=now; return rows;
+async function focusLoadHistory(force){
+  const now=Date.now(); if(!force&&focusHistCache&&now-focusHistAt<30000) return focusHistCache;
+  let rows=null;
+  try{ const {data,error}=await sbClient.from('study_sessions').select('*').eq('user_id',socUid()).order('started_at',{ascending:false}).limit(100); if(!error&&Array.isArray(data)) rows=data; }catch(_){}
+  if(rows){ /* fix52: fetch basariliysa tam liste; basarisizsa optimistik kayitlari koruma */
+    const _ids=new Set(rows.map(r=>String(r.id)));
+    const _local=(focusHistCache||[]).filter(r=>r&&String(r.id).startsWith('local_')&&!_ids.has(String(r.id)));
+    focusHistCache=_local.concat(rows).sort((a,b)=>String(b.started_at||'').localeCompare(String(a.started_at||'')));
+  } else if(!focusHistCache){ focusHistCache=[]; }
+  focusHistAt=now; return focusHistCache;
 }
 function focusDayStrOf(dt){ var d=dt||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function focusDayTotalMs(rows,dayStr){
@@ -2033,7 +2133,7 @@ function renderTimerPage(){
   focusLoad();
   const subjOptions=['','Matematik','Türkçe','Fen Bilimleri','Sosyal Bilimler','Edebiyat','Fizik','Kimya','Biyoloji','Tarih','Coğrafya','Felsefe','Din Kültürü','İngilizce'];
   const rows=focusHistCache||[];
-  const hist=rows.slice(0,10).map(r=>`<div class="soc-notif"><span>${esc(r.subject||'Genel çalışma')}<small style="display:block">${esc((r.started_at||'').slice(0,16).replace('T',' '))}</small></span><b>${focusFmt((r.duration_seconds||0)*1000)}</b></div>`).join('');
+  const hist=[...rows].sort((a,b)=>String(b.started_at||'').localeCompare(String(a.started_at||''))).slice(0,20).map(r=>`<div class="soc-notif"><span>${esc(r.subject||'Genel çalışma')}<small style="display:block">${esc((r.started_at||'').slice(0,16).replace('T',' '))}</small></span><b>${focusFmt((r.duration_seconds||0)*1000)}</b></div>`).join('');
   return `<style id="yks-timer-dev">
     .tdev-body{background:linear-gradient(180deg,#241a3e,#150d2e 55%,#0d081f);border:1px solid rgba(168,85,247,.5);border-radius:28px;padding:20px 16px 18px;box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.5);}
     .tdev-brand{text-align:center;font-size:10px;font-weight:900;letter-spacing:3px;color:rgba(216,180,254,.85);margin-bottom:12px;}
@@ -2059,7 +2159,7 @@ function renderTimerPage(){
     <div class="tdev-keys">${focusState.running?`<button class="tdev-btn pri" onclick="focusPause()">⏸ Duraklat</button>`:`<button class="tdev-btn pri" onclick="focusStart()">▶ Başlat / Devam Et</button>`}<button class="tdev-btn" onclick="focusFinish()">⏹ Bitir &amp; Kaydet</button><button class="tdev-btn danger" onclick="focusReset()">↺ Sıfırla</button></div>
     <div class="hm-note" style="margin-top:10px">Bugün toplam: <b style="color:var(--gold)">${focusFmt(focusDayTotalMs(rows,focusTodayStr()))}</b> · Son 7 gün: <b style="color:var(--gold)">${focusFmt(focusWeekMs(rows))}</b> · Aynı anda tek kronometre çalışır. Sayfayı kapatırsan süre <b>kronometrede saklanır</b>, kaybolmaz.</div>
   </div>
-  <div class="hm-card ya2-card"><div class="hm-h">Çalışma Geçmişim</div>${rows.length?hist:'<div class="hm-empty">Henüz kayıtlı çalışma oturumu yok. Kronometreyi başlatıp bitirdiğinde burada görünecek. (henüz çalışma oturumun yok.)</div>'}</div></div>`;
+  <div class="hm-card ya2-card"><div class="hm-h">Çalışma Geçmişim</div>${rows.length?hist:'<div class="hm-empty">Henüz kayıtlı çalışma oturumu yok. Kronometreyi başlatıp bitirdiğinde çalışman burada listelenecek.</div>'}</div></div>`;
 }
 
 /* ===== Bildirimler 4.0 ===== */
@@ -2228,7 +2328,7 @@ function roomHeartbeatStart(){ if(roomHeartbeatInt) return; roomHeartbeatInt=set
 function roomHeartbeatStop(){ if(roomHeartbeatInt){clearInterval(roomHeartbeatInt);roomHeartbeatInt=null;} }
 async function roomLoadList(){
   try{ const {data,error}=await sbClient.from('study_rooms').select('*').order('created_at',{ascending:false}).limit(50);
-    if(error){ roomErr='study_rooms tablosu yok/erişilemiyor: '+error.message+' (supabase/migrations/20261212_focus_social.sql uygulanmalı)'; roomList=[]; }
+    if(error){ roomErr='Çalışma odaları yüklenemedi. Bağlantını kontrol edip tekrar dene.'; roomList=[]; }
     else { roomList=Array.isArray(data)?data:[]; roomErr=''; }
   }catch(e){ roomErr='Oda listesi yüklenemedi: '+(e&&e.message||e); roomList=[]; }
   if(activeTab==='rooms') renderApp();
@@ -2889,27 +2989,36 @@ async function roomCloseRoom(){
 let admMe=null, admLoading=false, admTab='overview', admUsers=[], admViolations=[], admAudit=[], admConfig=null, admCoinUsers=[], admQuery='', admBans=[], admAutoStats=null, admFeedback=[], admFbOpenId=null, admSusp=null, admSuspErr=null, admSuspBusy=false;
 function admIsStaff(){ return admMe&&(admMe.role==='admin'||admMe.role==='moderator'); }
 function admIsAdmin(){ return admMe&&admMe.role==='admin'; }
+var _roleCache={};
+function socCacheRole(uid,role){ if(uid&&(role==='admin'||role==='moderator')) _roleCache[uid]=role; }
+function socResolvedRole(uid){ /* fix56: TEK rol kaynagi tum yuzeyler icin */
+  try{
+    var r='';
+    var p1=socProfiles&&socProfiles[uid]; if(p1&&p1.role) r=p1.role;
+    if(!r&&typeof chatProfiles!=='undefined'&&chatProfiles[uid]&&chatProfiles[uid].role) r=chatProfiles[uid].role;
+    if(!r&&String(uid)===String(socUid())) r=(admMe&&admMe.role)||(currentProfile&&currentProfile.role)||'';
+    if(!r&&_roleCache[uid]) r=_roleCache[uid];
+    return (r==='admin'||r==='moderator')?r:'';
+  }catch(_){ return ''; }
+}
 function socRoleBadge(uid){
-  const p=socProfiles[uid];
-  let myRole=(admMe&&admMe.role)||(currentProfile&&currentProfile.role)||'';
-  if(uid===socUid()&&myRole) return myRole==='admin'?' <span class="adm-badge admin">ADMIN</span>':(myRole==='moderator'?' <span class="adm-badge mod">MODERATÖR</span>':'');
-  const r=(p&&p.role)||(uid===socUid()?myRole:'');
+  const r=socResolvedRole(uid);
   if(r==='admin') return ' <span class="adm-badge admin">ADMIN</span>';
   if(r==='moderator') return ' <span class="adm-badge mod">MODERATÖR</span>';
   return '';
 }
 function socRoleClass(pr,uid){
-  var r=(pr&&pr.role)||'';
-  if(!r&&uid===socUid()) r=(admMe&&admMe.role)||(currentProfile&&currentProfile.role)||'';
-  if(r==='admin') return 'is-admin';
-  if(r==='moderator') return 'is-mod';
+  var r=(pr&&pr.role)||socResolvedRole(uid);
+  if(r==='admin'){ socCacheRole(uid,'admin'); return 'is-admin'; }
+  if(r==='moderator'){ socCacheRole(uid,'moderator'); return 'is-mod'; }
   return '';
 }
 async function admLoadMe(force){
   if(admLoading&&!force) return admMe;
   admLoading=true;
   try{ const {data,error}=await sbClient.from('profiles').select('role,profile_theme').eq('id',socUid()).maybeSingle();
-    if(error||!data) admMe=null; else admMe=data;
+    if(error||!data){ admMe=null; try{ console.warn('[rol56] admLoadMe basarisiz:', error&&error.message); }catch(_){} setTimeout(function(){ try{ if(!admMe||!admMe.role){ admLoadMe(true).then(function(){ try{ seedCurrentChatProfile(); }catch(_){} if(activeTab==='clan'||activeTab==='social') renderApp(); }); } }catch(_){} },4000); }
+    else { admMe=data; try{ socCacheRole(socUid(), data.role); }catch(_){} }
     if(force&&admMe&&typeof admPatchMyRow==='function') admPatchMyRow();
   }catch(_){ admMe=null; }
   admLoading=false; return admMe;
@@ -2917,8 +3026,10 @@ async function admLoadMe(force){
 function admPatchMyRow(){}
 /* Benim satirima rol etiketi icin: socProfiles cache'ini tazele */
 async function admRefreshMyProfileTag(){ try{ await socLoadProfiles([socUid()]); if(socProfiles[socUid()]&&admMe) socProfiles[socUid()].role=admMe.role; }catch(_){} }
-async function admLoadPanel(){
+let _admPanelAt=0;
+async function admLoadPanel(force){
   if(!admIsStaff()) return;
+  if(!force && _admPanelAt && Date.now()-_admPanelAt<20000 && admUsers.length) return;
   try{ const {data}=await sbClient.from('profiles').select('id,username,display_name,xp,level,coins,role,banned_until,chat_banned_until,created_at').order('xp',{ascending:false}).limit(300);
     admUsers=Array.isArray(data)?data:[]; }catch(_){}
   try{ const {data,error}=await sbClient.rpc('admin_panel_data');
@@ -2936,24 +3047,25 @@ async function admLoadPanel(){
     }
   }catch(e){ console.warn('[adm panel] panel verisi yuklenemedi:', e&&e.message); }
   try{ const {data}=await sbClient.rpc('coin_config_list'); if(Array.isArray(data)) admConfig=data; }catch(_){}
-  try{ const {data}=await sbClient.from('user_bans').select('*').order('created_at',{ascending:false}).limit(300); admBans=Array.isArray(data)?data:[]; }catch(_){}
+  /* fix51: user_bans yukarida zaten cekildi — tekrar istek yok */
   try{ const {data}=await sbClient.rpc('auto_moderation_stats'); admAutoStats=data||null; }catch(_){}
   try{ const {data,error}=await sbClient.from('feedback').select('*').order('created_at',{ascending:false}).limit(100); if(!error&&Array.isArray(data)) admFeedback=data; else if(error) console.warn('[adm] feedback hata:',error.message); }catch(_){}
+  _admPanelAt=Date.now();
 }
 async function admSetBan(uid){ const m=($('adm-ban-min')||{}).value; const why=(($('adm-ban-why')||{}).value||'').trim(); const mins=isNaN(+m)?0:+m;
   try{ const r=await sbClient.rpc('admin_set_ban',{p_user:uid,p_minutes:mins,p_reason:why||null,p_chat_only:false});
-    if(r&&r.error) throw r.error; toast('Ban uygulandı.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); });
+    if(r&&r.error) throw r.error; toast('Ban uygulandı.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); });
   }catch(e){ toast('Ban uygulanamadı: '+(e&&e.message||e)); } }
 async function admUnban(uid){ try{ const r=await sbClient.rpc('admin_set_ban',{p_user:uid,p_minutes:0,p_reason:'ban kaldirildi',p_chat_only:false});
-  if(r&&r.error) throw r.error; toast('Ban kaldırıldı.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Ban kaldırılamadı: '+(e&&e.message||e)); } }
+  if(r&&r.error) throw r.error; toast('Ban kaldırıldı.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Ban kaldırılamadı: '+(e&&e.message||e)); } }
 async function admChatBan(uid){ const mins=+((($('adm-chatmin')||{}).value)||60);
   try{ const r=await sbClient.rpc('admin_set_ban',{p_user:uid,p_minutes:isNaN(mins)?60:mins,p_reason:'sohbet yasagi',p_chat_only:true});
-    if(r&&r.error) throw r.error; toast('Sohbet yasağı uygulandı.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Uygulanamadı: '+(e&&e.message||e)); } }
+    if(r&&r.error) throw r.error; toast('Sohbet yasağı uygulandı.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Uygulanamadı: '+(e&&e.message||e)); } }
 async function admSetRole(uid,role){
   if(!admIsAdmin()) return toast('Rol değiştirme yalnızca ana adminde.');
   if(!confirm('Rol değiştirilsin mi?')) return;
   try{ const r=await sbClient.rpc('admin_set_role',{p_user:uid,p_role:role});
-    if(r&&r.error) throw r.error; toast('Rol güncellendi.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Rol değiştirilemedi: '+(e&&e.message||e)); } }
+    if(r&&r.error) throw r.error; toast('Rol güncellendi.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Rol değiştirilemedi: '+(e&&e.message||e)); } }
 async function admCoinAdjust(uid){
   const amtEl=$('adm-coin-amt-'+uid), whyEl=$('adm-coin-why-'+uid);
   const amt=parseInt(amtEl?amtEl.value:0,10)||0; const why=((whyEl&&whyEl.value)||'').trim();
@@ -2967,7 +3079,7 @@ async function admCoinAdjust(uid){
     if(bal==null){ try{ const v=await sbClient.from('profiles').select('coins').eq('id',uid).maybeSingle(); if(v.data) bal=v.data.coins; }catch(_){}} 
     const row=admUsers.find(u=>u.id===uid); if(row&&bal!=null) row.coins=bal;
     if(uid===socUid()) coinSetLocal(bal!=null?bal:(row?row.coins:0));
-    await admLoadPanel();
+    await admLoadPanel(true);
     const afterRow=admUsers.find(u=>u.id===uid);
     const shown=afterRow?afterRow.coins:bal;
     const expected=(before!=null)?before+amt:null;
@@ -3017,15 +3129,15 @@ async function admSaveJokerCfg(){
 }
 async function admFreezeChat(area,on){
   try{ const r=await sbClient.rpc('admin_set_chat_freeze',{p_area:area,p_frozen:on});
-    if(r&&r.error) throw r.error; toast(on?'Sohbet durduruldu.':'Sohbet açıldı.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('İşlem başarısız: '+(e&&e.message||e)); } }
+    if(r&&r.error) throw r.error; toast(on?'Sohbet durduruldu.':'Sohbet açıldı.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('İşlem başarısız: '+(e&&e.message||e)); } }
 async function admDeleteMsg(kind,id){
   if(!confirm('Mesaj silinsin mi?')) return;
   try{ let r;
     if(kind==='dm') r=await sbClient.rpc('admin_delete_message',{p_kind:'dm',p_id:id});
     else if(kind==='clan') r=await sbClient.rpc('admin_delete_message',{p_kind:'clan',p_id:id});
     else r=await sbClient.rpc('admin_delete_message',{p_kind:'room',p_id:id});
-    if(r&&r.error) throw r.error; toast('Mesaj silindi.'); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Silinemedi: '+(e&&e.message||e)); } }
-function admOpenTab(t){ admTab=t; if(t==='suspicious'){ admLoadSuspicious(true).then(()=>renderApp()); } admLoadPanel().then(()=>renderApp()); }
+    if(r&&r.error) throw r.error; toast('Mesaj silindi.'); admLoadPanel(true).then(()=>{ if(activeTab==='admin') renderApp(); }); }catch(e){ toast('Silinemedi: '+(e&&e.message||e)); } }
+function admOpenTab(t){ admTab=t; renderApp(); if(t==='suspicious'){ admLoadSuspicious(true).then(()=>renderApp()); } admLoadPanel(false).then(()=>renderApp()); }
 async function admLoadSuspicious(force){
   if(admSuspBusy&&!force) return;
   admSuspBusy=true; admSuspErr=null;
@@ -3061,7 +3173,7 @@ function admSuspRow(u){
     +'</div></div>';
 }
 function admSetModSub(k){ admModSub=k; renderApp(); }
-async function admOpen(){ navGoto('admin'); await admLoadMe(true); admLoadPanel().then(()=>{ if(activeTab==='admin') renderApp(); }); }
+async function admOpen(){ navGoto('admin'); await admLoadMe(true); admLoadPanel(false).then(()=>{ if(activeTab==='admin') renderApp(); }); }
 async function admLoadMeForRender(){ if(admMe&&admMe.role) return; admMe=null; await admLoadMe(true); admRefreshMyProfileTag(); }
 let _coinSeq=0, _coinLocalAt=0;
 async function coinRefreshMine(){
@@ -3222,7 +3334,7 @@ function admErrText(e){
 }
 async function admRun(fn,okMsg){
   if(admBusy) return; admBusy=true; renderApp();
-  try{ await fn(); toast(okMsg,'ok'); await admLoadPanel(); admConfirmNo=null; admDetailUid=''; }
+  try{ await fn(); toast(okMsg,'ok'); await admLoadPanel(true); admConfirmNo=null; admDetailUid=''; }
   catch(e){ toast('İşlem yapılamadı: '+admErrText(e),'err'); }
   finally{ admBusy=false; if(activeTab==='admin') renderApp(); }
 }
@@ -3301,7 +3413,7 @@ async function admDoDeleteUser(uid){
     if(r&&r.error) throw r.error;
   }, 'Kullanıcı kalıcı olarak silindi.');
   admUsers=admUsers.filter(function(x){return String(x.id)!==String(uid);});
-  admLoadPanel().then(()=>renderApp());
+  admLoadPanel(true).then(()=>renderApp());
 }
 function admDetailHtml(u){
   var bans=admUserBans(u.id), viols=admUserViols(u.id);
@@ -3659,7 +3771,10 @@ function renderApp() {
     return;
   }
 
-  if (activeTab === "clan" && clanTab !== "create") loadClanData(false); 
+  /* fix51: klan durumu bilinmiyorsa (ilk açılış / oturum sonrası maç dönüşü) hafifçe yükle —
+     profil ve ana sayfadaki klan kartları API cevabı gelmeden "Klan Yok" YAZMAZ.   */
+  if (!clanLoaded && activeTab !== "clan") loadClanData(false);
+  if (activeTab === "clan" && clanTab !== "create") loadClanData(false);
   if (activeTab === "leagues") { loadLeagueData(); if (leagueTab === "club") loadClubData(); }
   if (activeTab === "duels" && duelView === "home" && !dActiveChecked) checkActiveDuel();
 
@@ -3730,7 +3845,7 @@ function renderProfilePage() {
       <div class="profile-info">
         <div class="profile-name">${esc(name)}${socRoleBadge(socUid())} <span style="color:#00D2FF;font-size:14px;">✔</span></div>
         <div class="profile-username">@${esc(username)}</div>
-        <div class="clan-badge" onclick="navGoto('clan')">${ICO.shield} ${currentClan ? esc(currentClan.name) : 'Klan Yok'} <span style="color:var(--mu);font-size:10px;margin-left:4px;">${currentClan ? 'Aç' : 'Katıl'}</span></div>
+        <div class="clan-badge" onclick="navGoto('clan')">${ICO.shield} ${currentClan ? esc(currentClan.name) : (clanLoaded ? 'Klan Yok' : 'Klan •••')} <span style="color:var(--mu);font-size:10px;margin-left:4px;">${currentClan ? 'Aç' : (clanLoaded ? 'Katıl' : '')}</span></div>
         <div class="join-date">${ICO.calendar} Katılım: ${new Date(currentUser.created_at).toLocaleDateString('tr-TR')}</div>
         <button class="btn-edit" onclick="openEditProfile()">${ICO.edit} Profili Düzenle</button>
       </div>
@@ -4082,7 +4197,7 @@ async function loadQuestion() {
   const { data, error } = await sbClient.rpc('match_question', { p_match: mt.id });
   if (error) { toast(error.message); mt = null; duelView = 'solo'; renderApp(); return false; }
   Object.assign(mt, { q: data, idx: data.index, score: data.score, botScore: data.bot_score, botName: data.bot_name,
-                      locked: false, reveal: null, hidden: [], deadline: Date.now() + data.time_left * 1000 });
+                      locked: false, reveal: null, hidden: [], deadline: Date.now() + data.time_left * 1000, _tbarTotal: data.time_limit || data.time_left || 0, _tbarLast: 100, _tbarKey: String(mt.id)+':'+data.index });
   return true;
 }
 
@@ -4102,18 +4217,18 @@ function renderMatch() {
   const jrow = (!r && !mt.locked) ? `<div class="chips" style="margin:0 20px 10px;">
     <button class="chip" onclick="mtJoker('5050')">🎯 50:50 (${_P['5050']}🪙)</button>
     ${_timed?`<button class="chip" onclick="mtJoker('time')">⏱ +Süre (${_P['time']}🪙)</button>`:''}
-    <button class="chip" onclick="mtJoker('phone')">📞 Telefon (${_P['phone']||25}🪙)</button>
+    <button class="chip" onclick="mtJoker('answer')">✔ Doğru Cevap (${_P['answer']||30}🪙)</button>
     <button class="chip" onclick="mtJoker('hint')">💡 İpucu (${_P['hint']||10}🪙)</button>
     ${_ph}
   </div>` : _ph;
   const last = r && r.finished;
   return `
-    <div class="mt-scores">
-      <div class="mt-p"><span>${esc(nm)}</span><b>${mt.score}</b></div>
-      <div class="mt-vs">VS<br><span style="color:var(--mu);font-size:10px;">${mt.idx + 1}/${mt.total}</span></div>
-      <div class="mt-p"><span>${esc(mt.botName)}</span><b>${mt.botScore}</b></div>
+    <div class="d-top">
+      <div class="d-top-p me">${avatarHtml(54)}<div class="d-top-name">${esc(nm)}</div><div class="d-top-score">${mt.score}</div><div class="d-top-lbl">PUAN</div></div>
+      <div class="d-top-vs">VS<span>${mt.idx + 1}/${mt.total}</span></div>
+      <div class="d-top-p">${initCircle(mt.botName,54)}<div class="d-top-name">${esc(mt.botName)}</div><div class="d-top-score">${mt.botScore}</div><div class="d-top-lbl">PUAN</div></div>
     </div>
-    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="mt-bar" style="width:100%"></div></div>
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="mt-bar" style="width:${mt._tbarTotal?tbarPct(mt):100}%"></div></div>
       <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="mt-time">${mt.limit}</span> sn</div></div>
     <div class="mt-q">${esc(q.body)}</div>
     ${opts}${jrow}
@@ -4122,6 +4237,32 @@ function renderMatch() {
       <div style="margin:0 20px;"><button class="btn-primary" onclick="nextQ()">${last ? 'Sonucu Gör' : 'Sonraki Soru'}</button></div>` : ''}`;
 }
 
+/* fix53: süre çubuğu — soru başına TEK çıpa (anchor). Eskiden her poll'da
+   deadline = şimdi + sunucu_kalan yeniden hesaplanıyordu; sunucu kalanı tam saniye
+   döndürdüğü için çubuk her poll'da ileri sıçrıyordu. Artık çıpa soru değişince kurulur,
+   poll aynı soruda çıpayı BOZMAZ (sadece >2.5sn kayma varsa düzeltir). */
+function tbarAnchor(o, key, totalSec, leftSec){
+  if(!o) return;
+  const now=Date.now();
+  const total=Math.max(1,(+totalSec)||(+leftSec)||1);
+  if(o._tbarKey!==key){
+    o._tbarKey=key; o._tbarTotal=total; o._tbarLast=100;
+    o.deadline=now+(Math.max(0,+leftSec)||0)*1000;
+  } else {
+    const localLeft=(o.deadline||0)-now;
+    const srvLeft=(+leftSec||0)*1000;
+    if(Math.abs(localLeft-srvLeft)>2500){ const _np=Math.min(100,Math.max(0,srvLeft/1000/total*100)); const _rise=_np>((o._tbarLast!=null)?o._tbarLast:0)+0.5; o.deadline=now+srvLeft; if(!_rise) o._tbarLast=Math.max(_np,(o._tbarLast!=null)?o._tbarLast:0); else o._tbarLast=_np; } /* fix54: duzeltme asla geri sicratmaz */ /* saat kayması düzeltmesi (nadir) */
+  }
+}
+function tbarExtend(o, ms){ if(!o) return; o.deadline=(o.deadline||Date.now())+ms; o._tbarTotal=(o._tbarTotal||0)+ms/1000; o._tbarLast=null; }
+function tbarPct(o){
+  if(!o||!o._tbarTotal) return 100;
+  const left=Math.max(0,(o.deadline||0)-Date.now())/1000;
+  let pct=Math.floor(Math.min(100, Math.max(0, left/o._tbarTotal*100))*10)/10; /* fix54: 0.1 adim, titreme yok */
+  if(o._tbarLast!=null) pct=Math.min(pct, o._tbarLast); /* monoton: asla geriye dolmaz */
+  o._tbarLast=pct;
+  return pct;
+}
 function startMatchTimer() {
   clearMatchTimer();
   if (activeTab !== 'duels' || duelView !== 'match' || !mt || !mt.q || mt.reveal || mt.locked) return;
@@ -4129,7 +4270,7 @@ function startMatchTimer() {
     const t = $('mt-time'), b = $('mt-bar');
     if (activeTab !== 'duels' || duelView !== 'match' || !t || !b || !mt || mt.locked || mt.reveal) { clearMatchTimer(); return; }
     const left = Math.max(0, (mt.deadline - Date.now()) / 1000);
-    t.textContent = Math.ceil(left); b.style.width = (left / mt.limit * 100) + '%';
+    t.textContent = Math.ceil(left); b.style.width = tbarPct(mt) + '%';
     if (left <= 0) { clearMatchTimer(); answerQ(null); }
   };
   tick();
@@ -4143,6 +4284,15 @@ let mtJokerBusy=false, mtPhoneState=null;
 let mtJokerUsedOn={};
 try{ mtJokerUsedOn=JSON.parse(localStorage.getItem('yks_mtjoker_used_v1')||'{}'); }catch(_){ mtJokerUsedOn={}; }
 function mtJokerPersist(){ try{ const ks=Object.keys(mtJokerUsedOn); if(ks.length>500) ks.slice(0,ks.length-500).forEach(k=>delete mtJokerUsedOn[k]); localStorage.setItem('yks_mtjoker_used_v1',JSON.stringify(mtJokerUsedOn)); }catch(_){} }
+function jokerHintText(q){
+  q=q||{};
+  var parts=[];
+  if(q.topic) parts.push('Konu: '+q.topic);
+  if(q.explanation){ var ex=String(q.explanation); var ex1=ex.split(/\n|(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,2).join(' '); if(ex1) parts.push('İpucu: '+ex1.slice(0,260)); }
+  if(q.subject && !q.topic) parts.push('Ders: '+q.subject+' — sorudaki ana kavramı tespit edip seçenekleri eleyerek ilerle.');
+  if(q.text){ var tx=String(q.text).replace(/\s+/g,' ').slice(0,180); if(tx) parts.push('Soruda ara: '+tx+'…'); }
+  return parts.length?parts.join(' · '):'Bu soru için kayıtlı ipucu yok; seçeneklerin anahtar kelimelerini karşılaştırarak ilerle.';
+}
 async function mtJoker(k){
   if(k==='double') return toast('Çift cevap jokeri desteklenmiyor.','err');
   if(!mt||mt.locked||mt.reveal) return;
@@ -4160,6 +4310,12 @@ async function mtJoker(k){
       const bought=await jokerDoBuy(k);
       if(!bought||!bought.ok){ delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist(); mtJokerBusy=false; return; }
       try{ const c3=await sbClient.rpc('consume_joker',{p_kind:k}); if(c3.data&&c3.data.ok){ used=true; if(jokerInv) jokerInv[k]=Math.max(0,(jokerInv[k]||0)-1); } }catch(_){}
+    if(!used){ /* satın alındı ama tüketilemedi: joker envanterde durur (kullanılmayan kaybolmaz), kullanıcıya açıkça söylenir */
+      delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist();
+      try{ await jokerLoadInv(); await coinRefreshMine(); }catch(_){}
+      toast('Jokerin satın alındı ve envanterine eklendi; bu soruda kullanılamadı, hakkın duruyor. Tekrar deneyebilirsin.');
+      mtJokerBusy=false; renderApp(); return;
+    }
     }finally{ mtJokerBusy=false; }
     if(!used) return;
   }
@@ -4171,30 +4327,26 @@ async function mtJoker(k){
     mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist();
     toast('50:50 kullanıldı — iki seçenek elendi.');
   } else if(k==='time'){
-    mt.deadline=Math.max(mt.deadline||0,Date.now())+10000; mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist(); toast('+10 saniye eklendi. Yeni kalan: '+Math.max(0,Math.ceil((mt.deadline-Date.now())/1000))+' sn'); startMatchTimer();
+    tbarExtend(mt,10000); mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist(); toast('+10 saniye eklendi. Yeni kalan: '+Math.max(0,Math.ceil((mt.deadline-Date.now())/1000))+' sn'); startMatchTimer();
   } else if(k==='hint'){
-    var _hq=mt.q||{}; var _ht='';
-    if(_hq.topic){ _ht='Konu: '+_hq.topic+'. Bu konudaki temel tanım/formülü hatırlayıp soruyu ona göre ele.'; }
-    else if(_hq.subject){ _ht='Ders: '+_hq.subject+'. Sorudaki ana kavramı tespit edip seçenekleri eleyerek ilerle.'; }
-    else if(_hq.explanation){ _ht='Açıklama ipucu mevcut değil; soruyu kavramlarına ayırarak ilerle.'; }
-    mtPhoneState={stage:'done',kind:'hint',key:_qk,text:_ht||'Bu soru için hazır ipucu yok — uydurma bilgi gösterilmiyor. Seçenekleri eleyerek ilerle.'};
+    mtPhoneState={stage:'done',kind:'hint',key:_qk,text:jokerHintText(mt.q)};
     renderApp();
     return;
+  } else if(k==='answer'){
+    var _aq=mt.q||{}; var _ci=(mt.reveal&&mt.reveal.correct_index!=null)?mt.reveal.correct_index:_aq.correct_index;
+    if(_ci==null){
+      try{ await sbClient.rpc('refund_joker',{p_match:String(mt.id||''),p_kind:k,p_index:mt.idx}); }catch(_){}
+      delete mtJokerUsedOn[_qk+':'+k]; mtJokerPersist();
+      toast('Doğru cevap bu maçta gizli tutuluyor; joker hakkın iade edildi. Diğer jokerleri deneyebilirsin.','err');
+      try{ await jokerLoadInv(); }catch(_){}
+      renderApp(); return;
+    }
+    mtPhoneState={stage:'done',kind:'answer',key:_qk,text:'Doğru cevap: '+'ABCD'[_ci]+') '+(Array.isArray(_aq.options)?String(_aq.options[_ci]||'').slice(0,90):'')+' — '+(_aq.explanation?String(_aq.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')};
+    renderApp(); return;
   } else if(k==='phone'){
-    mtPhoneState={stage:'calling',key:_qk};
-    renderApp();
-    setTimeout(function(){
-      try{
-        var q=mt&&mt.q; var hintTxt='';
-        if(q){
-          var opts=(q.options||[]).map(function(o,i){ return 'ABCD'[i]+') '+String(o).slice(0,42); }).join(' · ');
-          hintTxt='Arkadaşın: "Seçenekler: '+opts+'. Kesin cevap veremem, ipucu vermediler; elediğin iki seçenekten kalanı dikkatli değerlendir."';
-        }
-        mtPhoneState={stage:'done',kind:'phone',key:_qk,text:hintTxt||'Arkadaşın bu soruda emin olamadığını söylüyor; ipucu yok.'};
-        if(activeTab==='duels') renderApp();
-      }catch(_){}
-    },1400);
-    mtJokerUsedOn[_qk+':'+k]=true; mtJokerPersist();
+    /* fix52: Telefon jokeri kaldirildi — anlamsiz tahmin uretmiyordu. Hak TÜKETİLMEZ, bilgi verilir. */
+    if(mtJokerUsedOn) delete mtJokerUsedOn[_qk+':phone'];
+    toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin. Hakkın tüketilmedi.','err');
     return;
   }
   renderApp();
@@ -4285,49 +4437,106 @@ async function openMatchHistory(f) {
 let duelKind = 'bot', dm = null, dmTimer = null, dTickTimer = null, dSearchTimer = null, dActive = null, dActiveChecked = false;
 let dSearchInFlight = false, dmPollInFlight = false, dmPollQueued = false;
 
-let duelAvatarCache={}, duelAvatarFetching={};
+let duelAvatarCache={}, duelAvatarFetching={}, duelMetaCache={};
+function duelMetaHtml(p){
+  const uid=p?duelUidOf(p):null; const m=uid?duelMetaCache[String(uid)]:null;
+  const isMe=!!(p&&p.me)||(uid&&currentUser&&String(uid)===String(currentUser.id));
+  const lvl=(p&&p.level)||(m&&m.level)||(isMe&&currentProfile&&currentProfile.level)||null;
+  return lvl?`<div style="font-size:10px;color:var(--mu);">Seviye ${lvl}</div>`:'';
+}
+function duelEnsureMetaSoon(players){ try{ duelEnsureAvatars(players); }catch(_){} }
+/* fix53: rakibin kimligi sunucu cevabinda farkli alan adlariyla gelebilir.
+   Eskiden yalniz user_id/id/uid bakiliyordu; duel_state yalniz 'name' donduruyorsa
+   rakip sorgusu hic atilmiyordu (bas harf gorunuyordu). Tum olasi alanlari coz. */
+function duelUidOf(p, isOppHint){
+  if(!p||typeof p!=='object') return null;
+  if(p.profile && typeof p.profile==='object'){ const _u=duelUidOf(p.profile); if(_u) return _u; }
+  const keys=['user_id','id','uid','userId','player_id','pid','uuid','opponent_id','opp_id','rival_id','account_id'];
+  for(let i=0;i<keys.length;i++){ const v=p[keys[i]]; if(v) return String(v); }
+  return null;
+}
+function duelOppUid(st){
+  if(!st) return null;
+  return duelUidOf(st.opp) || (st.opp_id?String(st.opp_id):null) || (st.opponent_id?String(st.opponent_id):null) || (st.opponent?duelUidOf(st.opponent):null) || (st.rival?duelUidOf(st.rival):null) || null;
+}
+function duelMeUid(st){
+  if(!st) return null;
+  return duelUidOf(st.me) || (st.me_id?String(st.me_id):null) || (currentUser?String(currentUser.id):null);
+}
 function duelAvatarUrlFor(p){
   if(!p) return '';
-  if(p.avatar_url) return p.avatar_url;
-  const uid=p.user_id||p.id||p.uid||null;
-  if(uid && duelAvatarCache[uid]) return duelAvatarCache[uid];
-  if(p.me && currentProfile && currentProfile.avatar_url) return currentProfile.avatar_url;
+  const uid=duelUidOf(p);
+  const isMe=!!p.me || (uid&&currentUser&&String(uid)===String(currentUser.id));
+  if(!isMe && p.avatar_url) return p.avatar_url; /* rakibin kendi avatar_url'i */
+  if(uid && (uid in duelAvatarCache)) return duelAvatarCache[uid];
+  const _un=p.username||p.user_name||p.name||p.display_name; if(_un && ('u:'+_un in duelAvatarCache)) return duelAvatarCache['u:'+_un]; /* fix54 isim yedek */
+  if(isMe && p.avatar_url) return p.avatar_url;
+  if(isMe && currentProfile && currentProfile.avatar_url) return currentProfile.avatar_url;
   return '';
+}
+function duelIsKnown(p){ const uid=duelUidOf(p); return !!p.avatar_url || !!(uid && (uid in duelAvatarCache)); }
+function duelNameOf(p, fallback){
+  const nm=(p&&(p.name||p.display_name||p.username||p.full_name))||fallback||'Oyuncu';
+  const uid=p?duelUidOf(p):null; const m=uid?duelMetaCache[String(uid)]:null;
+  return (!nm||nm==='Oyuncu') && m && m.name ? m.name : nm;
 }
 function duelAvatarHtml(p, name, size){
   const url=duelAvatarUrlFor(p);
-  const nm=name||(p&&p.name)||'Oyuncu';
+  const nm=duelNameOf(p,name);
   if(url) return `<img src="${esc(url)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--or);display:block;margin:0 auto;">`;
+  const uid=duelUidOf(p); const isMe=!!(p&&p.me);
+  if(uid && !isMe && !(uid in duelAvatarCache)) return `<div class="pulse" style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:2px dashed var(--mu);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--mu);margin:0 auto;font-size:${Math.round(size*0.4)}px;">?</div>`;
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:2px solid var(--or);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--or);margin:0 auto;">${esc(String(nm).slice(0,1).toUpperCase())}</div>`;
 }
 function duelAvatarHtmlSm(p, name, size){
   const url=duelAvatarUrlFor(p);
-  const nm=name||(p&&p.name)||'Oyuncu';
+  const nm=duelNameOf(p,name);
   if(url) return `<img src="${esc(url)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0;">`;
+  const uid=duelUidOf(p); const isMe=!!(p&&p.me)||(uid&&currentUser&&String(uid)===String(currentUser.id));
+  if(uid && !isMe && !(uid in duelAvatarCache)) return `<span class="pulse" style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:1.5px dashed var(--mu);color:var(--mu);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:${Math.round(size*0.45)}px;flex-shrink:0;">?</span>`;
   return `<span style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:1.5px solid var(--or);color:var(--or);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:${Math.round(size*0.45)}px;flex-shrink:0;">${esc(String(nm).slice(0,1).toUpperCase())}</span>`;
+}
+let duelNameFetching={}, duelNameMissAt={};
+async function duelEnsureByUsername(players){
+  try{
+    const names=[...new Set((players||[]).filter(p=>p&& duelUidOf(p)==null && (p.username||p.user_name||p.name||p.display_name)).map(p=>String(p.username||p.user_name||p.name||p.display_name)))]; /* fix54: yalniz isim geliyorsa onu coz */
+    const need=names.filter(n=>!duelNameFetching[n] && !(duelNameMissAt[n]&&Date.now()-duelNameMissAt[n]<30000));
+    if(!need.length) return;
+    need.forEach(n=>duelNameFetching[n]=true);
+    try{
+      const _ors=need.map(function(n){ return 'username.eq.'+String(n).replace(/[,()]/g,''); }).join(',')+','+need.map(function(n){ return 'display_name.eq.'+String(n).replace(/[,()]/g,''); }).join(',');
+      const {data,error}=await sbClient.from('profiles').select('id,username,display_name,avatar_url,level,xp,coins').or(_ors);
+      var _got54=!error&&!!(data&&data.length); if(!error&&Array.isArray(data)&&data.length){ try{ if(activeTab==='duels') renderApp(); }catch(_){} }
+      if(!error&&Array.isArray(data)) data.forEach(function(pr){ duelAvatarCache[pr.id]=pr.avatar_url||''; duelMetaCache[pr.id]={name:pr.display_name||pr.username||'',level:pr.level||1,xp:pr.xp||0,coins:pr.coins||0,at:Date.now()}; });
+      if(!error&&Array.isArray(data)) need.forEach(function(_nm){ const _hit=data.find(function(pr){ return pr.username===_nm; })||data.find(function(pr){ return pr.display_name===_nm; }); if(_hit){ duelAvatarCache['u:'+_nm]=_hit.avatar_url||''; } }); /* fix54: ayni gorunen ad varsa username esleseni sec */
+    }catch(_){}
+    need.forEach(n=>{ delete duelNameFetching[n]; }); if(typeof _got54!=='undefined'&&!_got54){ need.forEach(n=>{ duelNameMissAt[n]=Date.now(); }); }
+  }catch(_){}
 }
 async function duelEnsureAvatars(players){
   try{
     const ids=new Set();
     (players||[]).forEach(function(p){
       if(!p) return;
-      const uid=p.user_id||p.id||p.uid||null;
-      const hasIts = !!p.avatar_url;
-      const isMe = p.me===true || (uid && currentUser && String(uid)===String(currentUser.id));
-      if(uid && !hasIts && !isMe) ids.add(String(uid));
+      const uid=duelUidOf(p);
+      if(uid) ids.add(String(uid));
     });
     if(!ids.size) return;
-    const need=[...ids].filter(function(id){ return !(id in duelAvatarCache) && !duelAvatarFetching[id]; });
+    const need=[...ids].filter(function(id){ const _m=duelMetaCache[id]; return (!(id in duelAvatarCache)||!_m||(Date.now()-_m.at>60000)) && !duelAvatarFetching[id]; });
     if(!need.length) return;
     need.forEach(function(id){ duelAvatarFetching[id]=true; });
+    let _fetchedAny=false, _err54=null;
     try{
-      const {data,error}=await sbClient.from('profiles').select('id,display_name,avatar_url').in('id', need);
-      if(!error && Array.isArray(data)) data.forEach(function(pr){ duelAvatarCache[pr.id]=pr.avatar_url||''; });
+      const {data,error}=await sbClient.from('profiles').select('id,display_name,avatar_url,level,xp,coins').in('id', need);
+      if(!error && Array.isArray(data)) data.forEach(function(pr){ duelAvatarCache[pr.id]=pr.avatar_url||''; duelMetaCache[pr.id]={name:pr.display_name||'',level:pr.level||1,xp:pr.xp||0,coins:pr.coins||0,at:Date.now()}; });
+    if(Array.isArray(data)&&data.length) _fetchedAny=true; if(error) _err54=error.message||error;
     }catch(_){}
     need.forEach(function(id){ if(!(id in duelAvatarCache)) duelAvatarCache[id]=''; delete duelAvatarFetching[id]; });
+    if(_err54){ try{ console.warn('[duel54] profil cekilemedi:',_err54); }catch(_){} }
+    if(_fetchedAny){ try{ if(activeTab==='duels') renderApp(); }catch(_){} }
   }catch(_){}
 }
-function duelFetchAvatarsSoon(players){ try{ duelEnsureAvatars(players).then(function(){ if(activeTab==='duels') renderApp(); }); }catch(_){} }
+function duelFetchAvatarsSoon(players){ try{ duelEnsureAvatars(players); duelEnsureByUsername(players); }catch(_){} }
 function initCircle(name, size) {
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#1A2B4C;border:2px solid var(--or);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--or);margin:0 auto;">${esc((name || '?').slice(0, 1).toUpperCase())}</div>`;
 }
@@ -4437,7 +4646,8 @@ async function pollDuel() {
       duelView = 'solo'; renderApp(); return;
     }
     dm.st = st;
-    duelFetchAvatarsSoon([Object.assign({}, st.me, {me:true, user_id: st.me.user_id||st.me.id||(currentUser&&currentUser.id)}), st.opp]);
+    { const _ouid=duelOppUid(st); if(_ouid&&st.opp) st.opp.user_id=_ouid; const _muid=duelMeUid(st); if(_muid&&st.me) st.me.user_id=_muid; }
+    duelFetchAvatarsSoon([Object.assign({}, st.me, {me:true}), st.opp]);
     if(st.index !== dm.idx){ dm.jokers={mine:[],opp:[]}; dm.hidden=[]; dm.phoneState=null; }
     try{
       const ju=await sbClient.from('duel_joker_uses').select('user_id,kind,q_index').eq('match_id',String(matchId)).eq('q_index',st.index);
@@ -4448,7 +4658,7 @@ async function pollDuel() {
         if(sigJ!==dm._jSig){ dm._jSig=sigJ; dm.sig=''; }
       }
     }catch(_){}
-    dm.deadline = Date.now() + st.time_left * 1000;
+    if(st.q && st.time_left!=null && st.time_left>0) tbarAnchor(dm, String(matchId)+':'+st.index, st.time_per_q, st.time_left); /* fix54: hazir asamasinda cipa kurulmaz */
     dm.startAt = Date.now() + st.starts_in * 1000;
     if (st.index !== dm.idx) {
       if (dm.idx >= 0) dm.prevChosen = dm.chosen;
@@ -4473,13 +4683,14 @@ async function pollDuel() {
 
 function renderDReady() {
   const st = dm && dm.st;
+  if(st){ try{ duelFetchAvatarsSoon([Object.assign({},st.me,{me:true,user_id:duelMeUid(st)}), Object.assign({},st.opp,{user_id:duelOppUid(st)})]); }catch(_){} }
   if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
   return `<div class="res-big" style="padding-top:30px;">
       <div style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:16px;">RAKİP BULUNDU!</div>
       <div style="display:flex;justify-content:center;align-items:center;gap:16px;">
-        <div style="flex:1;">${duelAvatarHtml(Object.assign({}, st.me, {me:true}), st.me.name, 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(st.me.name)}</div><div style="font-size:11px;color:${st.me.ready ? 'var(--ok)' : 'var(--mu)'};">${st.me.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
+        <div style="flex:1;">${duelAvatarHtml(Object.assign({}, st.me, {me:true}), duelNameOf(Object.assign({},st.me,{me:true}),st.me.name), 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(duelNameOf(Object.assign({},st.me,{me:true}),st.me.name))}</div>${duelMetaHtml(Object.assign({},st.me,{me:true}))}<div style="font-size:11px;color:${st.me.ready ? 'var(--ok)' : 'var(--mu)'};">${st.me.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
         <div class="mt-vs" style="font-size:28px;">VS</div>
-        <div style="flex:1;">${duelAvatarHtml(st.opp, st.opp.name, 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(st.opp.name)}</div><div style="font-size:11px;color:${st.opp.ready ? 'var(--ok)' : 'var(--mu)'};">${st.opp.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
+        <div style="flex:1;">${duelAvatarHtml(st.opp, duelNameOf(st.opp,st.opp.name), 76)}<div style="margin-top:8px;font-size:13px;font-weight:700;">${esc(duelNameOf(st.opp,st.opp.name))}</div>${duelMetaHtml(st.opp)}<div style="font-size:11px;color:${st.opp.ready ? 'var(--ok)' : 'var(--mu)'};">${st.opp.ready ? 'Hazır ✔' : 'Bekliyor'}</div></div>
       </div>
       <p style="color:var(--mu);font-size:12px;margin:20px 0;">${st.total} soru · her soru ${st.time_per_q} sn</p>
     </div>
@@ -4496,13 +4707,14 @@ async function duelReady() {
 
 function renderDMatch() {
   const st = dm && dm.st;
+  if(st){ try{ duelFetchAvatarsSoon([Object.assign({},st.me,{me:true,user_id:duelMeUid(st)}), Object.assign({},st.opp,{user_id:duelOppUid(st)})]); }catch(_){} }
   if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
   const last = st.last;
   const head = `
-    <div class="mt-scores">
-      <div class="mt-p">${duelAvatarHtmlSm(Object.assign({}, st.me, {me:true}), st.me.name, 26)}<span>${esc(st.me.name)}</span><b>${st.me.score}</b></div>
-      <div class="mt-vs">VS<br><span style="color:var(--mu);font-size:10px;">${st.index + 1}/${st.total}</span></div>
-      <div class="mt-p">${duelAvatarHtmlSm(st.opp, st.opp.name, 26)}<span>${esc(st.opp.name)} ${st.opp.online ? '<i style="color:var(--ok);">●</i>' : '<i style="color:var(--no);">●</i>'}</span><b>${st.opp.score}</b></div>
+    <div class="d-top">
+      <div class="d-top-p me">${duelAvatarHtml(Object.assign({}, st.me, {me:true}), duelNameOf(Object.assign({},st.me,{me:true}),st.me.name), 54)}<div class="d-top-name">${esc(duelNameOf(Object.assign({},st.me,{me:true}),st.me.name))}</div>${duelMetaHtml(Object.assign({},st.me,{me:true}))}<div class="d-top-score">${st.me.score}</div><div class="d-top-lbl">PUAN</div></div>
+      <div class="d-top-vs">VS<span>${st.index + 1}/${st.total}</span></div>
+      <div class="d-top-p">${duelAvatarHtml(st.opp, duelNameOf(st.opp,st.opp.name), 54)}<div class="d-top-name">${esc(duelNameOf(st.opp,st.opp.name))} ${st.opp.online ? '<i style="color:var(--ok);font-style:normal;">●</i>' : '<i style="color:var(--no);font-style:normal;">●</i>'}</div>${duelMetaHtml(st.opp)}<div class="d-top-score">${st.opp.score}</div><div class="d-top-lbl">PUAN</div></div>
     </div>
     ${st.opp.online ? '' : `<div class="expl" style="color:var(--no);">⚠ Rakibin bağlantısı koptu. 20 saniye içinde dönmezse maçı hükmen kazanırsın.</div>`}`;
   if (!st.q) {
@@ -4517,14 +4729,14 @@ function renderDMatch() {
   const djrow = (!dm.locked) ? `<div class="chips" style="margin:0 20px 10px;">
     ${_usedD.has('5050')?'':`<button class="chip" onclick="dJoker('5050')">🎯 50:50 (${_Pd['5050']}🪙)</button>`}
     ${_usedD.has('time')?'':`<button class="chip" onclick="dJoker('time')">⏱ +Süre (${_Pd['time']}🪙)</button>`}
-    ${_usedD.has('phone')?'':`<button class="chip" onclick="dJoker('phone')">📞 Telefon (${_Pd['phone']||25}🪙)</button>`}
+    ${_usedD.has('answer')?'':`<button class="chip" onclick="dJoker('answer')">✔ Doğru Cevap (${_Pd['answer']||30}🪙)</button>`}
     ${_usedD.has('hint')?'':`<button class="chip" onclick="dJoker('hint')">💡 İpucu (${_Pd['hint']||10}🪙)</button>`}
     ${_dph}
-    ${_oppJ.length?`<div style="width:100%;text-align:center;font-size:11px;color:var(--mu);">Rakip jokerleri: ${_oppJ.map(x=>'ABCD'[x]||x).join(' · ')}</div>`:''}
+    ${_oppJ.length?`<div style="width:100%;text-align:center;font-size:11px;color:var(--mu);">Rakip jokerleri: ${_oppJ.map(x=>({'5050':'50:50','time':'+Süre','answer':'Doğru Cevap','hint':'İpucu'}[x]||x)).join(' · ')}</div>`:''}
   </div>` : _dph;
   const opts = st.q.options.map((o, i) => `<button class="opt ${dm.chosen === i ? 'sel' : ''} ${(dm.hidden||[]).includes(i)?'dim':''}" ${(dm.locked||(dm.hidden||[]).includes(i)) ? 'disabled' : ''} onclick="dAnswer(${i})">${'ABCD'[i]}) ${(dm.hidden||[]).includes(i)?'—':esc(o)}</button>`).join('');
   return head + `
-    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="d-bar" style="width:100%"></div></div>
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="d-bar" style="width:${dm._tbarTotal?tbarPct(dm):100}%"></div></div>
       <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="d-time">${Math.ceil(st.time_left)}</span> sn</div></div>
     <div class="mt-q">${esc(st.q.body)}</div>${opts}${djrow}
     ${dm.locked ? `<div class="expl">🔒 Cevabın kilitlendi. ${st.opp.answered ? 'Sonraki soru hazırlanıyor...' : 'Rakip bekleniyor...'}</div>` : (st.opp.answered ? `<div class="expl">Rakip cevapladı, sıra sende!</div>` : '')}`;
@@ -4539,7 +4751,7 @@ function startDTick() {
       return;
     }
     const t = $('d-time'), b = $('d-bar'), c = $('d-start');
-    if (t && b) { const left = Math.max(0, (dm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = (left / dm.st.time_per_q * 100) + '%'; }
+    if (t && b) { const left = Math.max(0, (dm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = tbarPct(dm) + '%'; }
     if (c) c.textContent = Math.max(0, Math.ceil((dm.startAt - Date.now()) / 1000));
   }, 250);
 }
@@ -4582,14 +4794,21 @@ async function dJoker(k){
     const wrongs=[0,1,2,3].filter(i=>i!==correct); dm.hidden=wrongs.slice(0,2);
     toast('50:50 kullanıldı — iki seçenek elendi.');
   } else if(k==='time'){
-    if(dm.deadline) dm.deadline+=10000; else dm.deadline=Date.now()+10000;
+    tbarExtend(dm,10000); if(!dm._tbarTotal){ dm._tbarTotal=(st.time_per_q||20)+10; }
     toast('+10 saniye eklendi.');
   } else if(k==='hint'){
-    dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:(st.q&&st.q.topic)?('Konu: '+esc(st.q.topic)+'. Bu konudaki temel tanım/formülü hatırlayıp seçenekleri eleyerek ilerle.'):'Hazır ipucu yok — uydurma bilgi gösterilmiyor. Seçenekleri eleyerek ilerle.'};
+    dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:jokerHintText(st.q)};
+  } else if(k==='answer'){
+    const q2=st.q||{}; const ci2=(q2.correct_index!=null)?q2.correct_index:null;
+    if(ci2==null){
+      try{ await sbClient.rpc('refund_joker',{p_match:String(dm.id),p_kind:k,p_index:idx}); }catch(_){}
+      dm.jokers.mine=dm.jokers.mine.filter(x=>x!==k);
+      toast('Doğru cevap bu maçta gizli tutuluyor; joker hakkın iade edildi. Diğer jokerleri deneyebilirsin.','err');
+      renderApp(); return;
+    }
+    dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:'Doğru cevap: '+'ABCD'[ci2]+') '+String((q2.options||[])[ci2]||'').slice(0,90)+' — '+(q2.explanation?String(q2.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')};
   } else if(k==='phone'){
-    dm.phoneState={stage:'calling',key:String(dm.id)+':'+idx}; renderApp();
-    setTimeout(function(){ try{ if(!dm||!dm.st||!dm.st.q) return; const opts=(dm.st.q.options||[]).map(function(o,i){return 'ABCD'[i]+') '+String(o).slice(0,42);}).join(' · '); dm.phoneState={stage:'done',key:String(dm.id)+':'+idx,text:'Arkadaşın: "Seçenekler: '+opts+'. Kesin cevap veremem; elediğin seçeneklerden kalanı dikkatli değerlendir."'}; if(activeTab==='duels') renderApp(); }catch(_){} },1400);
-    renderApp(); return;
+    toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin.','err'); return;
   }
   renderApp();
   pollDuel();
@@ -4763,9 +4982,10 @@ async function pollG() {
     if (st.status === 'abandoned') { stopG(); toast('Maç iptal edildi.'); gm = null; duelView = 'home'; dActiveChecked = false; renderApp(); return; }
     gm.st = st;
     duelFetchAvatarsSoon(st.players);
-    gm.deadline = Date.now() + st.time_left * 1000 + ((gm.bonusIdx===st.index)?(gm.bonusMs||0):0);
+    if(st.q && st.time_left!=null && st.time_left>0) tbarAnchor(gm, String(matchId)+':'+st.index, st.time_per_q, st.time_left); /* fix54 */
+    if(gm.bonusIdx===st.index && gm.bonusMs && !gm._bonusApplied){ gm._bonusApplied=gm.bonusMs; tbarExtend(gm, gm.bonusMs); }
     gm.startAt = Date.now() + st.starts_in * 1000;
-    if (st.index !== gm.idx) { if (gm.idx >= 0) gm.prevChosen = gm.chosen; gm.idx = st.index; gm.locked = st.me.answered || !st.me.alive; gm.chosen = null; gm.jokerState=null; gm.bonusMs=0; gm.bonusIdx=-1; }
+    if (st.index !== gm.idx) { if (gm.idx >= 0) gm.prevChosen = gm.chosen; gm.idx = st.index; gm.locked = st.me.answered || !st.me.alive; gm.chosen = null; gm.jokerState=null; gm.bonusMs=0; gm.bonusIdx=-1; gm._bonusApplied=0; }
     const view = (st.status === 'lobby' || st.status === 'ready') ? 'globby' : 'gmatch';
     const sig = [st.status, st.index, st.q ? 1 : 0, st.me.answered, st.me.alive, st.me.hidden.join(','), st.me.jokers.join(','),
                  st.players.map(p => [p.score, p.alive, p.answered, p.online, p.ready].join(':')).join(';')].join('|');
@@ -4785,8 +5005,8 @@ function renderGLobby() {
   const st = gm && gm.st;
   if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
   const room = st.mode === 'room';
-  const list = st.players.map(p => `<div class="rank-row">${duelAvatarHtmlSm(p, p.name, 32)}
-      <div class="rank-name">${esc(p.name)}${p.host ? ' 👑' : ''}${p.me ? ' (sen)' : ''}</div>
+  const list = st.players.map(p => `<div class="rank-row">${duelAvatarHtmlSm(p, duelNameOf(p,p.name), 32)}
+      <div class="rank-name">${esc(duelNameOf(p,p.name))}${p.host ? ' 👑' : ''}${p.me ? ' (sen)' : ''}</div>
       <div style="font-size:12px;color:${p.ready || room ? 'var(--ok)' : 'var(--mu)'};">${room ? '' : (p.ready ? 'Hazır ✔' : 'Bekliyor')}</div></div>`).join('');
   let btn;
   if (room) btn = st.is_host
@@ -4849,7 +5069,7 @@ function renderGMatch() {
   if (!st) return `<div style="padding:60px 20px;text-align:center;color:var(--mu);">Bağlanılıyor...</div>`;
   const surv = st.mode === 'survival';
   const players = `<div class="mt-scores" style="flex-wrap:wrap;">${st.players.map(p => `
-      <div class="mt-p" style="min-width:72px;${p.me ? 'border-color:var(--or);' : ''}${p.alive ? '' : 'opacity:.45;'}">${duelAvatarHtmlSm(p, p.name, 26)}<span>${esc(p.name)} ${p.left ? '🚪' : (p.alive ? (p.online ? '' : '⚠') : '❌')}</span><b>${p.score}</b></div>`).join('')}</div>
+      <div class="mt-p" style="min-width:72px;${p.me ? 'border-color:var(--or);' : ''}${p.alive ? '' : 'opacity:.45;'}">${duelAvatarHtmlSm(p, duelNameOf(p,p.name), 26)}<span>${esc(duelNameOf(p,p.name))} ${p.left ? '🚪' : (p.alive ? (p.online ? '' : '⚠') : '❌')}</span><b>${p.score}</b></div>`).join('')}</div>
     <div style="text-align:center;font-size:11px;color:var(--mu);margin-bottom:10px;">Soru ${st.index + 1}/${st.total}${surv ? ' · zorluk artıyor' : ''}</div>`;
   const spectate = !st.me.alive ? `<div class="expl" style="color:var(--no);">${surv ? 'Elendin! Maçı izliyorsun.' : 'Maçtan ayrıldın.'}</div>` : '';
   if (!st.q) {
@@ -4863,9 +5083,9 @@ function renderGMatch() {
   const J = st.me.jokers || [], P = st.prices || jokerShopPrices || {};
   const jb = (k, ico, lbl) => J.includes(k) ? '' : `<button class="chip" onclick="gJoker('${k}')">${ico} ${lbl} (${P[k]}🪙)</button>`;
   const _gph = (gm.jokerState && gm.jokerState.key===String(gm.id)+':'+st.index) ? `<div class="expl" style="text-align:center;margin:0 20px 10px;">${gm.jokerState.stage==='calling'?'📞 Aranıyor… arkadaşın düşünüyor…':esc(gm.jokerState.text||'')}</div>` : '';
-  const jokers = st.joker_on && st.me.alive && !gm.locked ? `<div class="chips" style="margin:0 20px 10px;">${jb('5050', '🎯', '50:50')}${jb('time', '⏱', '+Süre')}${jb('phone', '📞', 'Telefon')}${jb('hint', '💡', 'İpucu')}${_gph}</div>` : _gph;
+  const jokers = st.joker_on && st.me.alive && !gm.locked ? `<div class="chips" style="margin:0 20px 10px;">${jb('5050', '🎯', '50:50')}${jb('time', '⏱', '+Süre')}${jb('answer', '✔', 'Doğru Cevap')}${jb('hint', '💡', 'İpucu')}${_gph}</div>` : _gph;
   return players + spectate + `
-    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="g-bar" style="width:100%"></div></div>
+    <div style="margin:0 20px 14px;"><div class="xp-bar" style="height:8px;"><div id="g-bar" style="width:${gm._tbarTotal?tbarPct(gm):100}%"></div></div>
       <div style="text-align:center;font-size:12px;color:var(--mu);margin-top:6px;">⏱ <span id="g-time">${Math.ceil(st.time_left)}</span> sn</div></div>
     <div class="mt-q">${esc(st.q.body)}</div>${opts}${jokers}
     ${gm.locked && st.me.alive ? `<div class="expl">🔒 Cevabın kilitlendi. Diğer oyuncular bekleniyor...</div>` : ''}`;
@@ -4879,7 +5099,7 @@ function startGTick() {
       return;
     }
     const t = $('g-time'), b = $('g-bar'), c = $('g-start');
-    if (t && b) { const left = Math.max(0, (gm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = (left / gm.st.time_per_q * 100) + '%'; }
+    if (t && b) { const left = Math.max(0, (gm.deadline - Date.now()) / 1000); t.textContent = Math.ceil(left); b.style.width = tbarPct(gm) + '%'; }
     if (c) c.textContent = Math.max(0, Math.ceil((gm.startAt - Date.now()) / 1000));
   }, 250);
 }
@@ -4911,7 +5131,7 @@ function jokerShopBuy(kind){
   var price=prices[kind]||0;
   var bal=(currentProfile&&currentProfile.coins)||0;
   if(bal<price) return toast('Yeterli coin yok: bu joker '+price+' coin. Bakiyen: '+bal+' 🪙','err');
-  var lbl={'5050':'50:50','time':'+Süre','phone':'Telefon','hint':'İpucu','double':'Çift Cevap'}[kind]||kind;
+  var lbl={'5050':'50:50','time':'+Süre','answer':'Doğru Cevap','hint':'İpucu','double':'Çift Cevap'}[kind]||kind;
   openModal('<h3 style="color:#fff;margin-bottom:8px;">🃏 Joker Satın Al</h3><p style="color:var(--mu);font-size:13px;line-height:1.6;margin-bottom:14px;"><b style="color:#fff;">'+lbl+'</b> — '+price+' 🪙<br>Bakiyen: '+bal+' 🪙 · Kalan: '+(bal-price)+' 🪙<br>Joker envanterine eklenir; kullanıldığında ücret kesilmez.</p><button class="btn-primary" style="margin-bottom:8px;background:linear-gradient(90deg,#7C3AED,#A855F7);" onclick="jokerDoBuyConfirm(\''+kind+'\')">Evet, '+price+' Coin ile Al</button><button class="btn-primary" style="background:transparent;border:1px solid var(--card-border);box-shadow:none;" onclick="closeModal()">Vazgeç</button>');
   return {ok:false,pending:true};
 }
@@ -4919,14 +5139,17 @@ async function jokerDoBuyConfirm(kind){
   closeModal();
   return jokerDoBuy(kind);
 }
-async function jokerDoBuy(kind){
+var _jokerRefSeq=0;
+async function jokerDoBuy(kind, fixedRef){
   if(jokerShopBusy) return; jokerShopBusy=true;
   const prices=await jokerShopLoadPrices(); const price=prices[kind]||0;
   try{
     const {data,error}=await sbClient.from('profiles').select('coins').eq('id',socUid()).maybeSingle();
     const bal=(data&&data.coins!=null)?data.coins:((currentProfile&&currentProfile.coins)||0);
     if(bal<price){ toast('Yeterli coin yok: bu joker '+price+' coin. Bakiyen: '+bal); jokerShopBusy=false; return; }
-    const ref=(activeTab==='duels'&&typeof mt!=='undefined'&&mt)?('shop_'+kind+'_'+(mt.id||'m')+'_'+(mt.idx!=null?mt.idx:'0')):(typeof dm!=='undefined'&&dm&&dm.id?('shop_'+kind+'_'+dm.id+'_'+(dm.idx!=null?dm.idx:0)):('shop_'+kind+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)));
+    /* fix51: kalıcı (kararlı) ref — aynı soruda tekrar tıklama/ağ gecikmesinde çift ücret YOK;
+       farklı soruda yeni ref ile ayrı alım olur. Sabit ref yoksa oturum içi sayaç + zaman. */
+    const ref=fixedRef||(((activeTab==='duels'&&typeof mt!=='undefined'&&mt)?('shop_'+kind+'_'+(mt.id||'m')+'_'+(mt.idx!=null?mt.idx:'0')):(typeof dm!=='undefined'&&dm&&dm.id?('shop_'+kind+'_'+dm.id+'_'+(dm.idx!=null?dm.idx:0)):('shop_'+kind+'_'+(++_jokerRefSeq)+'_'+Date.now()))));
     const r=await sbClient.rpc('buy_joker',{p_kind:kind,p_ref:ref});
     if(r&&r.error) throw r.error;
     if(r.data&&r.data.new_balance!=null&&currentProfile) coinSetLocal(r.data.new_balance);
@@ -4952,9 +5175,9 @@ function jokerShopHtml(){
   return `<div class="hm-card ya2-card" style="margin:14px 20px 0;"><div class="hm-h">Joker Dükkânı <span>coin bakiyen: ${myCoins}</span></div>
     ${item('5050','🎯','50:50','Yanlış iki seçeneği ele')}
     ${item('time','⏱','+Süre','Soruya ek süre')}
-    ${item('phone','📞','Telefon','Arkadaşına sor (tahmin, garanti değil)')}
+    ${item('answer','✔','Doğru Cevap','Doğru şıkkı + kısa açıklama göster')}
     ${item('hint','💡','İpucu','Konu ipucu göster')}
-    <div class="hm-empty">Satın aldığın jokerler maç içinde kullanılır; grup maçlarında joker düğmelerinin yanındaki fiyatlar aynıdır.</div></div>`;
+    <div class="hm-empty">Joker hakları hesabına kaydedilir; kullanılmayan kaybolmaz. Telefon jokeri kaldırıldı (yerine Doğru Cevap).</div></div>`;
 }
 
 let gJokerBusy=false;
@@ -4963,21 +5186,35 @@ async function gJoker(k) {
   if (k==='skip') return toast('Soru atlama jokeri kaldırıldı.','err');
   if (k==='double') return toast('Çift cevap jokeri bu maçlarda desteklenmiyor.','err');
   gJokerBusy=true;
+  /* fix51: bu soruda aynı joker tekrar kullanılamaz (istemci kilidi; sunucu g_joker da kullanımları kaydeder) */
+  const _gid=(gm.st&&gm.st.index!=null)?gm.st.index:(gm.idx||0);
+  gm._jUsed=gm._jUsed||{};
+  var _gk=String(gm.id)+':'+_gid+':'+k;
+  if(gm._jUsed[_gk]){ toast('Bu soruda bu joker zaten kullanıldı.','err'); gJokerBusy=false; return; }
   try{
     const { error } = await sbClient.rpc('g_joker', { p_match: gm.id, p_kind: k });
-    if (error) return toast(error.message);
+    if (error) {
+      const m=(error&&error.message)||'';
+      if(/insufficient_coins/.test(m)) return toast('Yeterli coin yok — joker kullanılamadı.','err');
+      if(/already|used_this_question|duplicate/i.test(m)) return toast('Bu soruda bu joker zaten kullanıldı.','err');
+      return toast('Joker kullanılamadı. Bağlantını kontrol edip tekrar dene.');
+    }
+    gm._jUsed[_gk]=true;
     try{ await coinRefreshMine(); }catch(_){}
     const st0 = gm.st, idx0 = st0 ? st0.index : (gm.idx||0);
     if (k==='time'){
-      gm.bonusIdx = idx0; gm.bonusMs = (gm.bonusMs && gm.bonusIdx===idx0 ? gm.bonusMs : 0) + 10000;
-      if (gm.deadline) gm.deadline += 10000;
+      gm.bonusIdx = idx0; gm.bonusMs = 10000; gm._bonusApplied = 10000;
+      tbarExtend(gm, 10000);
       toast('+10 saniye eklendi.');
     } else if (k==='hint'){
       const q0 = (st0 && st0.q) || {};
-      gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text: q0.topic ? ('Konu: '+q0.topic+'. Bu konudaki temel tanım/formülü hatırlayıp seçenekleri eleyerek ilerle.') : 'Hazır ipucu yok — uydurma bilgi gösterilmiyor. Seçenekleri eleyerek ilerle.' };
+      gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text:jokerHintText(q0) };
+    } else if (k==='answer'){
+      const q0 = (st0 && st0.q) || {};
+      const ci0=(q0.correct_index!=null)?q0.correct_index:null;
+      gm.jokerState = { stage:'done', key:String(gm.id)+':'+idx0, text: ci0==null ? 'Doğru cevap bu soruda gösterilemiyor (gizli maç).' : ('Doğru cevap: '+'ABCD'[ci0]+') '+String((q0.options||[])[ci0]||'').slice(0,90)+' — '+(q0.explanation?String(q0.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.')) };
     } else if (k==='phone'){
-      gm.jokerState = { stage:'calling', key:String(gm.id)+':'+idx0 }; renderApp();
-      setTimeout(function(){ try{ if(!gm||!gm.st||!gm.st.q) return; const opts=(gm.st.q.options||[]).map(function(o,i){return 'ABCD'[i]+') '+String(o).slice(0,42);}).join(' · '); gm.jokerState={stage:'done',key:String(gm.id)+':'+idx0,text:'Arkadaşın: "Seçenekler: '+opts+'. Kesin cevap veremem; elediğin seçeneklerden kalanı dikkatli değerlendir."'}; if(activeTab==='duels') renderApp(); }catch(_){} },1400);
+      toast('Telefon jokeri kaldırıldı; yerine Doğru Cevap jokeri kullanabilirsin.','err');
     }
     gm.sig = ''; await pollG(); loadProfile();
   } finally { gJokerBusy=false; }
@@ -6068,8 +6305,10 @@ function updateMyClanStatsDom() {
 async function loadClanData(force) {
   clubData = null; clubAt = 0;
   if (!currentUser || !currentUser.id) return;
-  if (clanInFlight && !force) return;
-  if (!force && Date.now() - clanAt < 3000) return;
+  /* fix51: önbellek 30 sn (eskiden 3 sn — her render'da tekrar istek atılıyordu);
+     force=true her zaman güncel çeker; in-flight istek varken tekrar atma. */
+  if (clanInFlight) return;
+  if (!force && clanLoaded && Date.now() - clanAt < 30000) return;
   clanInFlight = true;
   clanAt = Date.now();
   const seq = ++clanLoadSeq;
@@ -6083,7 +6322,9 @@ async function loadClanData(force) {
       .maybeSingle();
     if (seq !== clanLoadSeq || reqEpoch !== authEpoch) return;
     if (memberLookupErr) {
-      if (activeTab === 'clan' && clanTab !== 'create') toast('Klan bilgisi yüklenemedi: ' + memberLookupErr.message);
+      /* fix51: hata durumunda mevcut klan durumu KORUNUR (yanlış "yok" gösterilmez), tekrar deneme için önbellek sıfırlanır */
+      clanAt = 0;
+      if (activeTab === 'clan' && clanTab !== 'create') toast('Klan bilgisi yüklenemedi. Bağlantını kontrol edip tekrar dene.');
       return;
     }
 
@@ -6099,14 +6340,16 @@ async function loadClanData(force) {
       ]);
       if (seq !== clanLoadSeq || reqEpoch !== authEpoch) return;
       if (clanErr || !clan) {
+        /* fix51: üyelik VAR ama detay gelmedi — "yok" deme; bilinmiyor bırak, tekrar dene */
+        clanAt = 0;
         currentClanMemberCount = null;
         currentClanMemberCountId = null;
         currentClanMemberError = true;
-        if (activeTab === 'clan' && clanTab !== 'create') toast('Klan detayları yüklenemedi.');
+        if (activeTab === 'clan' && clanTab !== 'create') toast('Klan detayları yüklenemedi. Tekrar dene.');
         return;
       }
       if ((chatSubClanId && chatSubClanId !== clan.id) || (currentClan && currentClan.id !== clan.id)) cleanupChat();
-      currentClan = clan;
+      currentClan = clan; clanLoaded = true;
       if (!countErr && Array.isArray(memberRows)) {
         currentClanMembers = memberRows.filter(r=>r&&r.user_id);
         try{ const _ce=await sbClient.from('clan_members').select('user_id,compete_enabled').eq('clan_id',memberData.clan_id); if(_ce&&Array.isArray(_ce.data)&&_ce.data.length){ const _m={}; _ce.data.forEach(x=>{ _m[x.user_id]=x.compete_enabled; }); currentClanMembers.forEach(x=>{ if(x.user_id in _m) x.compete_enabled=_m[x.user_id]; }); } }catch(_){}
@@ -6128,14 +6371,18 @@ async function loadClanData(force) {
         currentClanMemberError = true;
       }
     } else {
+      /* fix51: sunucu gerçekten "üyelik yok" dediğinde (memberData null + hata yok) kalıcı durum kaydedilir.
+         Keşfet listesi (allClans) yalnızca klan sekmesinde gerekir — diğer sayfalarda gereksiz istek atılmaz. */
       cleanupChat();
-      currentClan = null;
+      currentClan = null; clanLoaded = true;
       currentClanMemberCount = null;
       currentClanMemberCountId = null;
       currentClanMemberError = false;
-      const { data: clans } = await sbClient.from('clans').select('*').order('total_cups', { ascending: false });
-      if (seq !== clanLoadSeq || reqEpoch !== authEpoch) return;
-      allClans = clans || [];
+      if (activeTab === 'clan') {
+        const { data: clans } = await sbClient.from('clans').select('*').order('total_cups', { ascending: false });
+        if (seq !== clanLoadSeq || reqEpoch !== authEpoch) return;
+        allClans = clans || [];
+      }
     }
     if (activeTab === 'clan' && clanTab !== 'create') {
       updateMyClanStatsDom();
@@ -6542,8 +6789,10 @@ function seedCurrentChatProfile() {
     id: currentUser.id,
     display_name: (currentProfile && currentProfile.display_name) || meta.display_name || '',
     username: (currentProfile && currentProfile.username) || meta.username || '',
-    avatar_url: (currentProfile && currentProfile.avatar_url) || ''
+    avatar_url: (currentProfile && currentProfile.avatar_url) || '',
+    role: (admMe && admMe.role) || (currentProfile && currentProfile.role) || _roleCache[currentUser.id] || ''
   };
+  socCacheRole(currentUser.id, chatProfiles[currentUser.id].role);
 }
 
 function resolveChatSender(senderId) {
@@ -6578,8 +6827,8 @@ async function ensureChatProfiles(senderIds, clanId, seq) {
       try {
         const { data, error } = await sbClient
           .from('profiles')
-          .select('id, display_name, username, avatar_url')
-          .in('id', toQuery);
+          .select('id, display_name, username, avatar_url, role')
+          .in('id', toQuery); /* fix56: rol sutunu artik cekiliyor (fix55 yanlis sorguya uygulanmisti) */
         if (!isChatContextValid(clanId, seq)) return;
         const found = new Set();
         if (!error && Array.isArray(data)) {
@@ -6590,8 +6839,10 @@ async function ensureChatProfiles(senderIds, clanId, seq) {
               id: p.id,
               display_name: p.display_name || '',
               username: p.username || '',
-              avatar_url: p.avatar_url || ''
+              avatar_url: p.avatar_url || '',
+              role: (p.role==='admin'||p.role==='moderator')?p.role:''
             };
+            if(p.role==='admin'||p.role==='moderator') socCacheRole(p.id,p.role); /* fix56 */
           }
         }
         for (const id of toQuery) {
@@ -8874,6 +9125,7 @@ function resetQBankState() {
   qbSolveIdx = 0;
   qbSolveSelected = null;
   qbSolveChecked = false;
+  qbSolveHidden = []; qbSolveHint = '';
   qbSolveDone = false;
   qbSolveTitle = '';
   qbSolveStats = { total: 0, answered: 0, correct: 0, wrong: 0 };
@@ -8910,6 +9162,7 @@ function ensureQBankLoaded() {
   qbLoadedUid = uid;
   qbSync.attach();
   qbSync.load();
+  try{ qbLoadSources(false); }catch(_){}
   return true;
 }
 
@@ -8979,7 +9232,8 @@ function getQbFilteredQuestions() {
     if (qbFilterMode === 'solved' && q.solvedCount <= 0) return false;
     if (qbFilterMode === 'review' && !ysInCycle(q)) return false;
     if (qbFilterMode === 'learned' && !q.learned) return false;
-    if (qbFilterSource && String(q.source||'').toLocaleLowerCase('tr')!==qbFilterSource.toLocaleLowerCase('tr')) return false;
+    if (qbFilterSource==='__NOSRC__'){ if(String(q.source||'').trim()) return false; }
+    else if (qbFilterSource && String(q.source||'').toLocaleLowerCase('tr')!==qbFilterSource.toLocaleLowerCase('tr')) return false;
     return true;
   });
 }
@@ -9037,6 +9291,7 @@ function openQBankTab(examOpt, subjectOpt, topicOpt, modeOpt) {
 
 function setQBankExam(exam) {
   qbExam = exam === 'AYT' ? 'AYT' : 'TYT';
+  qbFilterSource = '';
   if (qbFilterSubj && (!YKS_SUBJECT_MAP[qbFilterSubj] || YKS_SUBJECT_MAP[qbFilterSubj].exam !== qbExam)) {
     qbFilterSubj = '';
     qbFilterTopic = '';
@@ -9045,6 +9300,7 @@ function setQBankExam(exam) {
 }
 
 function setQBankFilterSubj(subjectId) {
+  qbFilterSource = '';
   qbFilterSubj = (subjectId && YKS_SUBJECT_MAP[subjectId] && YKS_SUBJECT_MAP[subjectId].exam === qbExam) ? subjectId : '';
   if (qbFilterTopic && (!YKS_TOPIC_MAP[qbFilterTopic] || YKS_TOPIC_MAP[qbFilterTopic].subj.id !== qbFilterSubj)) {
     qbFilterTopic = '';
@@ -9399,7 +9655,9 @@ function startQBankSolveQueue(ids, title) {
   qbSolveIdx = 0;
   qbSolveSelected = null;
   qbSolveChecked = false;
-  qbSolveDone = false;
+  qbSolveHidden = []; qbSolveHint = '';
+  qbSolveHidden = []; qbSolveJUsed = {}; qbSolveHint = '';
+    qbSolveDone = false;
   qbSolveTitle = title || 'Soru Çözümü';
   qbSolveStats = { total: validIds.length, answered: 0, correct: 0, wrong: 0 };
   navGoto('qbank',{qbView:'solve'});
@@ -9491,6 +9749,7 @@ function nextQbQuestion() {
   qbSolveIdx++;
   qbSolveSelected = null;
   qbSolveChecked = false;
+  qbSolveHidden = []; qbSolveHint = '';
   try{ coinCheckDailyRewards(); }catch(_){}
   renderApp();
   window.scrollTo(0, 0);
@@ -9501,6 +9760,7 @@ function prevQbQuestion() {
   qbSolveIdx--;
   qbSolveSelected = null;
   qbSolveChecked = false;
+  qbSolveHidden = []; qbSolveHint = '';
   renderApp();
   window.scrollTo(0, 0);
 }
@@ -9894,13 +10154,14 @@ function renderQBankHome() {
 
     <div style="margin:0 20px 12px;">
       <select class="qb-select" onchange="setQBankFilterSubj(this.value)">${subjOpts}</select>
-      <select class="qb-select" onchange="qbFilterSource=this.value;renderApp()"><option value="">Tüm Kaynaklar</option>${[...new Set(qbQuestions.map(q=>String(q.source||'').trim()).filter(Boolean))].map(src=>`<option value="${esc(src)}" ${qbFilterSource===src?'selected':''}>📚 ${esc(src)}</option>`).join('')}</select>
+      <select class="qb-select" onchange="qbFilterSource=this.value;renderApp()"><option value="">Tüm Kaynaklar (${qbQuestions.filter(q=>q.exam===qbExam).length} soru)</option>${(()=>{ const _cnt={}; let _nosrc=0; qbQuestions.filter(q=>q.exam===qbExam).forEach(q=>{ const _s=String(q.source||'').trim(); if(_s) _cnt[_s]=(_cnt[_s]||0)+1; else _nosrc++; }); return qbAllSourceNames(qbExam).map(src=>`<option value="${esc(src)}" ${qbFilterSource===src?'selected':''}>📚 ${esc(src)} (${_cnt[src]||0})</option>`).join('') + (_nosrc?`<option value="__NOSRC__" ${qbFilterSource==='__NOSRC__'?'selected':''}>📄 Kaynaksız (${_nosrc})</option>`:''); })()}</select>
       <select class="qb-select" ${activeSubj ? '' : 'disabled'} onchange="setQBankFilterTopic(this.value)">${topicOpts}</select>
     </div>
 
     ${ysPanel()}
     <div class="qb-actions-row">
       <button class="btn-primary" style="padding:13px 10px;font-size:13px;" onclick="openQBankAdd()">➕ Soru Ekle</button>
+      <button class="qb-btn-sec" onclick="openQbSourceAdd()">📚 Kaynak Ekle</button>
       <button class="qb-btn-sec" onclick="goWrongBook()">📒 Yanlış Defterim (${examSum.wrongActive})</button>
       <button class="qb-btn-sec" onclick="startQBankSolveFromFilter()">▶ Filtreyi Çöz (${filtered.length})</button>
     </div>
@@ -9979,6 +10240,45 @@ function renderQBankAdd() {
   `;
 }
 
+let qbJokerBusy=false;
+function qbSolveJRow(q){
+  const P=jokerShopPrices||{'5050':15,'time':20,'answer':30,'hint':10};
+  const used=qbSolveJUsed[q.id]||qbSolveJUsed[q.id+':'+qbSolveIdx]||{};
+  const btn=(k,ico,lbl)=>used[k]?`<span class="ls-tag" style="opacity:.6;">${ico} ${lbl} kullanıldı</span>`:`<button class="chip" onclick="qbJoker('${k}')">${ico} ${lbl} (${P[k]||0}🪙)</button>`;
+  return `<div class="chips" style="margin:2px 20px 4px;">${btn('5050','🎯','Şık Eleme')}${btn('hint','💡','İpucu')}${btn('answer','✔','Doğru Cevap')}</div>${qbSolveHint?`<div class="expl" style="margin:0 20px 8px;">${esc(qbSolveHint)}</div>`:''}`;
+}
+async function qbJoker(k){
+  if(qbJokerBusy) return;
+  const qid=qbSolveQueue[qbSolveIdx]; const q=getQbQuestionById(qid); if(!q||qbSolveChecked) return;
+  const key=q.id+':'+qbSolveIdx; qbSolveJUsed[key]=qbSolveJUsed[key]||{};
+  if(qbSolveJUsed[key][k]) return toast('Bu soruda bu joker zaten kullanıldı.','err');
+  qbJokerBusy=true;
+  try{
+    /* QB cozumunde de ayni envanter mantigi: once consume, yoksa satin al + consume (tek tik) */
+    let c=await sbClient.rpc('consume_joker',{p_kind:k});
+    let used=!!(c&&c.data&&c.data.ok);
+    if(!used){
+      await jokerShopLoadPrices();
+      const bought=await jokerDoBuy(k);
+      if(!bought||!bought.ok){ qbJokerBusy=false; return; }
+      const c3=await sbClient.rpc('consume_joker',{p_kind:k});
+      used=!!(c3&&c3.data&&c3.data.ok);
+      if(!used){ toast('Joker satın alındı ve envanterine eklendi; bu soruda kullanılamadı, hakkın duruyor.'); qbJokerBusy=false; renderApp(); return; }
+    }
+    qbSolveJUsed[key][k]=true;
+    if(k==='5050'){
+      const letters=QB_LETTERS.filter(l=>l!==q.answer);
+      letters.sort(()=>Math.random()-0.5);
+      qbSolveHidden=letters.slice(0,2);
+      toast('İki yanlış şık elendi — doğru cevap elenmedi.');
+    } else if(k==='hint'){
+      const hq={topic:(YKS_TOPIC_MAP[q.topicId]||{}).topic?.title||'',subject:(YKS_TOPIC_MAP[q.topicId]||{}).subj?.name||'',text:q.text,explanation:q.explanation};
+      qbSolveHint=jokerHintText(hq);
+    } else if(k==='answer'){
+      qbSolveHint='Doğru cevap: '+q.answer+') '+String((q.options||{})[q.answer]||'').slice(0,90)+' — '+(q.explanation?String(q.explanation).slice(0,220):'açıklaması bu soruda kayıtlı değil; doğru şık gösterildi.');
+    }
+  }finally{ qbJokerBusy=false; if(activeTab==='qbank') renderApp(); }
+}
 function renderQBankSolve() {
   if (qbSolveDone) {
     const acc = qbSolveStats.answered > 0 ? Math.round((qbSolveStats.correct / qbSolveStats.answered) * 100) : 0;
@@ -10027,10 +10327,12 @@ function renderQBankSolve() {
     } else if (l === qbSolveSelected) {
       cls = 'sel';
     }
-    return `<button type="button" class="opt ${cls}" ${qbSolveChecked ? 'disabled' : ''} onclick="selectQbOption('${l}')">
+    const _isHidden=qbSolveHidden.includes(l);
+    if(_isHidden) cls='dim';
+    return `<button type="button" class="opt ${cls}" ${(qbSolveChecked||_isHidden) ? 'disabled' : ''} onclick="selectQbOption('${l}')">
       <div class="qb-opt-row">
         <div class="qb-opt-letter">${l}</div>
-        <div style="flex:1;line-height:1.45;word-break:break-word;">${esc(q.options[l] || '')}</div>
+        <div style="flex:1;line-height:1.45;word-break:break-word;">${_isHidden?'— elendi —':esc(q.options[l] || '')}</div>
       </div>
     </button>`;
   }).join('');
@@ -10060,6 +10362,7 @@ function renderQBankSolve() {
     ${optsHtml}
 
     ${!qbSolveChecked ? `
+      ${qbSolveJRow(q)}
       <div style="margin:6px 20px 14px;">
         <button class="btn-primary" onclick="checkQBankAnswer()">Cevabı Kontrol Et</button>
       </div>
@@ -10732,7 +11035,7 @@ function renderCompeteHub() {
     <div class="hub-summary">
       <div class="hub-sum-card" onclick="navGoto('profile')"><small>Seviye</small><b style="color:var(--or)">${lvl}</b><span>${xp} toplam XP</span></div>
       <div class="hub-sum-card" onclick="navGoto('profile')"><small>Coin</small><b style="color:var(--gold)">${coins}</b><span>Joker ve oda ödülleri</span></div>
-      <div class="hub-sum-card" onclick="navGoto('clan')"><small>Klan</small><b style="font-size:15px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${currentClan ? esc(currentClan.name) : 'Klan Yok'}</b><span>${currentClan ? 'Klanını aç' : 'Bir klana katıl'}</span></div>
+      <div class="hub-sum-card" onclick="navGoto('clan')"><small>Klan</small><b style="font-size:15px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${currentClan ? esc(currentClan.name) : (clanLoaded ? 'Klan Yok' : 'Klanım •••')}</b><span>${currentClan ? 'Klanını aç' : (clanLoaded ? 'Bir klana katıl' : 'Klan bilgisi yükleniyor…')}</span></div>
       <div class="hub-sum-card" onclick="navGoto('leagues')"><small>Kupa</small><b style="color:var(--ok)">${leagueData ? leagueData.cups : 0}</b><span>Lig performansın</span></div>
     </div>
     <div class="section-title">Yarışma Modları</div>` + hubItems([
@@ -11569,7 +11872,7 @@ function renderTargetUniPage(){
       body = '<div class="hm-card"><div class="hm-h">'+esc(u.uni)+' <span>'+esc(u.city)+'</span></div>'
         + '<div style="font-size:12px;color:var(--mu);margin-bottom:8px;">Bir bölüm seç:</div>'
         + u.programs.map(function(p){
-            return '<div class="menu-item" onclick="tuPickDept(\''+p.dept.replace(/'/g,"\\'")+'\')"><div class="menu-left"><span><b style="color:#fff;">'+esc(p.dept)+'</b><br><small style="color:var(--mu);">'+esc(p.puanTuru)+' · Taban ~'+p.taban+' puan · Sıralama ~'+tuFmtNum(p.sira)+'</small></span></div><div class="menu-right">'+ICN.chevron+'</div></div>';
+            return '<div class="menu-item" onclick="tuPickDept(\''+p.dept.replace(/'/g,"\\'")+'\')"><div class="menu-left"><span><b style="color:#fff;">'+esc(p.dept)+'</b><br><small style="color:var(--mu);">'+esc(p.puanTuru)+' · Taban ~'+p.taban+' puan · Sıralama ~'+tuFmtNum(p.sira)+'</small></span></div><div class="menu-right">'+ICO.chevron+'</div></div>';
           }).join('')
         + '<div class="hm-btns" style="margin-top:10px;"><button class="hm-btn" onclick="tuBackHome()">← Üniversite Seçimine Dön</button></div></div>';
     }
@@ -11592,8 +11895,8 @@ function renderTargetUniPage(){
     }
   } else if(tuView==='choice'){
     body = '<div class="hm-card"><div class="hm-h">Hedefini Nasıl Belirlemek İstersin?</div>'
-      + '<div class="menu-item" onclick="tuGoList()"><div class="menu-left"><span><b style="color:#fff;">🎓 Listeden Seç</b><br><small style="color:var(--mu);">'+TU_UNIS.length+' üniversite · bölüm bölüm taban sıralama ile</small></span></div><div class="menu-right">'+ICN.chevron+'</div></div>'
-      + '<div class="menu-item" onclick="tuPickCustom()"><div class="menu-left"><span><b style="color:#fff;">✏️ Kendi Hedefimi Yaz</b><br><small style="color:var(--mu);">Listede olmayan üniversite/bölüm ve kendi sıralaman</small></span></div><div class="menu-right">'+ICN.chevron+'</div></div>'
+      + '<div class="menu-item" onclick="tuGoList()"><div class="menu-left"><span><b style="color:#fff;">🎓 Listeden Seç</b><br><small style="color:var(--mu);">'+TU_UNIS.length+' üniversite · bölüm bölüm taban sıralama ile</small></span></div><div class="menu-right">'+ICO.chevron+'</div></div>'
+      + '<div class="menu-item" onclick="tuPickCustom()"><div class="menu-left"><span><b style="color:#fff;">✏️ Kendi Hedefimi Yaz</b><br><small style="color:var(--mu);">Listede olmayan üniversite/bölüm ve kendi sıralaman</small></span></div><div class="menu-right">'+ICO.chevron+'</div></div>'
       + '<div class="hm-btns" style="margin-top:10px;"><button class="hm-btn" onclick="tuBackHome()">← Geri</button></div></div>';
   } else if(tuView==='custom'){
     body = '<div class="hm-card"><div class="hm-h">✏️ Kendi Hedefini Yaz</div>'
@@ -11613,7 +11916,7 @@ function renderTargetUniPage(){
       + '<input id="tu-search" class="hm-in" style="margin-bottom:10px;" maxlength="60" placeholder="Üniversite veya şehir ara... (örn: İTÜ, Ankara)" value="'+esc(tuSearch||'')+'" oninput="tuSearchInput(this.value)">'
       + (list.length ? list.map(function(u){
           var saved = savedUni===u.uni;
-          return '<div class="menu-item" onclick="tuPickUni(\''+u.uni.replace(/'/g,"\\'")+'\')"><div class="menu-left"><span><b style="color:#fff;">'+esc(u.uni)+'</b> <small style="color:var(--mu);">'+esc(u.city)+'</small>'+(saved?' <span class="ls-tag ok">Hedefin</span>':'')+'</span></div><div class="menu-right">'+ICN.chevron+'</div></div>';
+          return '<div class="menu-item" onclick="tuPickUni(\''+u.uni.replace(/'/g,"\\'")+'\')"><div class="menu-left"><span><b style="color:#fff;">'+esc(u.uni)+'</b> <small style="color:var(--mu);">'+esc(u.city)+'</small>'+(saved?' <span class="ls-tag ok">Hedefin</span>':'')+'</span></div><div class="menu-right">'+ICO.chevron+'</div></div>';
         }).join('') : '<div class="hm-empty">Aramana uygun üniversite bulunamadı.</div>')
       + '<div style="font-size:11px;color:var(--mu);margin-top:8px;line-height:1.6;">Çok istenen üniversiteler için yaklaşık 2024-2025 taban sıralamaları verilmiştir; Kesin veri için ÖSYM/YÖK Atlas kontrol edilmelidir.</div></div>';
   }
@@ -13292,7 +13595,7 @@ function renderCalendarPage() {
       <div class="league-sub-main">Akıllı YKS Planlama · Seri: ${streak} gün</div>
     </div>
 
-    ${calMode === 'local' ? `<div class="dn-banner">Takvim verilerin şu an bu cihazda güvenle saklanıyor (Supabase <code>study_tasks</code> tablosu yoksa yerel depolama kullanılır).</div>` : ''}
+    ${calMode === 'local' ? `<div class="dn-banner">Takvim verilerin şu an bu cihazda güvenle saklanıyor; bulut senkronu hazır olduğunda otomatik bağlanacak.</div>` : ''}
 
     ${overdue.length ? `<div class="dn-banner err" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
       <span>⚠️ Önceki günlerden tamamlanmamış <b>${overdue.length}</b> görevin var.</span>
@@ -13794,12 +14097,13 @@ function coachClassifyInvokeError(err, data, extracted) {
   return {
     status: 'error',
     code: code || (status ? 'HTTP_' + status : 'REQUEST_FAILED'),
-    detail: (status ? 'HTTP ' + status + ' · ' : '') + (msg || 'Yapay zekâ sunucusundan geçerli yanıt alınamadı.') + suffix
+    detail: (msg && !/GEMINI_|HTTP_\d|UNAVAILABLE|503|502/i.test(msg) ? msg : 'Yapay zekâ şu an yoğun; mesajın alındı, birazdan tekrar dene.')
   };
 }
 
 async function coachGetAuthHeaders() {
   try {
+    try{ await sbClient.auth.refreshSession(); }catch(_){}
     const { data } = await sbClient.auth.getSession();
     const token = data && data.session && data.session.access_token ? data.session.access_token : '';
     return token ? { Authorization: 'Bearer ' + token } : null;
@@ -13902,6 +14206,7 @@ function coachComputeProactiveSignals() {
 }
 
 function openCoachTab(sub) {
+  try{ coachWarmup(); }catch(_){}
   calEnsureLoaded();
   coachEnsureMessagesLoaded();
   coachEnsureSettingsLoaded();
@@ -13925,6 +14230,29 @@ async function coachSendFromHome() {
   await openCoachAndSend(v);
 }
 
+let _coachRetryBusy=false;
+let _coachWarmAt=0;
+async function coachWarmup(){
+  /* fix52: sayfa acilista hafif ping — Edge Function ilk istegi 'soguk' olmasin (auth'suz body invoke) */
+  if(_coachWarmAt&&Date.now()-_coachWarmAt<120000) return; _coachWarmAt=Date.now();
+  try{ await sbClient.functions.invoke(COACH_EDGE_FN,{body:{action:'ping'}}); }catch(_){}
+}
+async function coachInvokeWithRetry(body, headers){
+  try{ coachWarmup(); }catch(_){}
+  let last=null;
+  for(let attempt=0; attempt<3; attempt++){
+    try{
+      const r=await sbClient.functions.invoke(COACH_EDGE_FN,{body,headers});
+      if(!r.error) return r;
+      last=r;
+      const st=(r.error&&r.error.context&&r.error.context.status)||0;
+      const transient=(st===502||st===503||st===504||st===429||st===0||/Failed to fetch|NetworkError|UNAVAILABLE|high demand/i.test(String((r.error&&r.error.message)||'')));
+      if(!transient||attempt===2) return r;
+      await new Promise(res=>setTimeout(res, 800*(attempt+1)));
+    }catch(e){ last={data:null,error:e}; if(attempt===2) throw e; await new Promise(res=>setTimeout(res, 800*(attempt+1))); }
+  }
+  return last;
+}
 async function coachSendMessage(overrideText, mode) {
   if (!currentUser || coachSending) return;
   calEnsureLoaded();
@@ -13966,17 +14294,16 @@ async function coachSendMessage(overrideText, mode) {
       return;
     }
 
-    const { data, error } = await sbClient.functions.invoke(COACH_EDGE_FN, {
-      body: {
+    const _inv = await coachInvokeWithRetry({
         action: 'chat',
         mode: mode || 'chat',
         message: prompt,
         history,
         studentContext: ctx,
         coachInstructions: 'Sen '+coachDisplayName()+'sin (Kullanıcının verdiği koç ismidir; kendini bu isimle tanıt, örneğin "Ben '+coachDisplayName()+'..."). Sen kullanıcının kişisel YKS koçusun (tarzın motive edici, net ve takip eden bir mentor). Yalnızca studentContext\'teki GERÇEK verileri kullan (deneme netleri, zayıf konular, yanlış defteri sıcak konuları, akıllı kart tekrarları, takvim görevleri, hedef üniversite/bölüm/sıralama, günlük dakika ve soru hedefleri, odak süresi, seri). Veride olmayan konuyu/rakamı uydurma. Plan önerirken HER görevi suggestedTasks dizisine de ekle: title (kısa, Türkçe), date (YYYY-MM-DD, studentContext.calendar.next7Dates içinden), topicId (mümkünse lessons.nextTopics veya weakTopics\'teki gerçek topicId), subjectId, exam (TYT/AYT), estimatedMinutes (10-240), priority (düşük/orta/yüksek). Haftalık program istendiğinde 7 güne yay, aynı güne en fazla 3 görev koy, tekrar görevlerini de dahil et. Yanıtta kısa ve net ol: önce durum özeti, sonra bugün yapılacaklar. Cevaplarında Türkçe karakterleri doğru kullan (ğ, ü, ş, ı, ö, ç).'
-      },
-      headers: authHeaders
-    });
+      
+      }, authHeaders);
+    const data=_inv&&_inv.data, error=_inv&&_inv.error;
     const replyText = coachExtractChatReply(data);
     if (error || !replyText) {
       const extracted = await coachExtractInvokeError(error, data);
@@ -14132,7 +14459,7 @@ function coachShowSetupGuideModal() {
         <li>Supabase projesinde <b><code>${COACH_EDGE_FN}</code></b> adında Edge Function oluşturun.</li>
         <li>Supabase Secrets içine <b><code>GEMINI_API_KEY</code></b> ekleyin.</li>
         <li>İstemcinin gönderdiği JWT ile kullanıcıyı doğrulayıp <code>studentContext</code> ile Gemini yanıtı + isteğe bağlı <code>suggestedTasks</code> JSON döndürün.</li>
-        <li>Kalıcı sohbet geçmişi ve proaktif takip için <code>study_tasks</code>, <code>coach_messages</code> ve <code>coach_settings</code> tablolarını RLS ile oluşturun.</li>
+        <li>Kalıcı sohbet geçmişi ve proaktif takip için gerekli tablolar <code>fix51</code> SQL paketiyle oluşturulur.</li>
       </ol>
       <p style="color:var(--mu);">Sunucu hazır olduğunda "Bağlantıyı Test Et" düğmesi otomatik olarak gerçek yanıt verecektir.</p>
     </div>
