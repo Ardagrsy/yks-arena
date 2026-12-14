@@ -470,7 +470,10 @@
         checkNetworkNow(false);
         try {
           if (typeof window.focusTick === 'function') window.focusTick();
-          if (typeof window.roomBoardTickUI === 'function') window.roomBoardTickUI();
+          if (typeof window.roomFocusTickUI === 'function') window.roomFocusTickUI();
+          if (typeof window.roomHeartbeat === 'function') window.roomHeartbeat();
+          if (typeof window.roomReloadMembers === 'function' && window.roomCurrent) window.roomReloadMembers(true);
+          if (typeof window.roomLoadList === 'function' && window.activeTab === 'rooms' && !window.roomCurrent) window.roomLoadList();
           if (typeof window.npCheckLocalReminders === 'function') window.npCheckLocalReminders();
         } catch (_) {}
       }
