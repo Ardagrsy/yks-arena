@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="circle"><circle cx="512" cy="512" r="512"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B1A6E"/>
+      <stop offset=".52" stop-color="#140C38"/>
+      <stop offset="1" stop-color="#050B14"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx=".5" cy=".2" r=".62">
+      <stop offset="0" stop-color="#A855F7" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx=".86" cy=".9" r=".5">
+      <stop offset="0" stop-color="#FFD700" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FFD700" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3B0"/>
+      <stop offset=".45" stop-color="#FFD700"/>
+      <stop offset="1" stop-color="#E08E0B"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A2490"/>
+      <stop offset=".55" stop-color="#1B1150"/>
+      <stop offset="1" stop-color="#0D0828"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D6C8FF"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#circle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#glow1)"/>
+    <rect width="1024" height="1024" fill="url(#glow2)"/>
+    <g transform="translate(512 512) scale(.86) translate(-512 -512)">
+      <path d="M512 206 L 800 302 V 524 C 800 690 682 810 512 876 C 342 810 224 690 224 524 V 302 Z" fill="#000" opacity=".35"/>
+      <path d="M512 178 L 796 272 V 516 C 796 684 678 804 512 864 C 346 804 228 684 228 516 V 272 Z" fill="url(#shield)" stroke="url(#gold)" stroke-width="26" stroke-linejoin="round"/>
+      <path d="M512 232 L 750 311 V 512 C 750 652 650 752 512 804 C 374 752 274 652 274 512 V 311 Z" fill="none" stroke="#C084FC" stroke-opacity=".45" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M512 258 l 15 38 38 15 -38 15 -15 38 -15 -38 -38 -15 38 -15 z" fill="url(#gold)"/>
+      <text x="512" y="648" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="372" letter-spacing="-8" fill="url(#white)">A</text>
+      <text x="516" y="742" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="50" letter-spacing="16" fill="url(#gold)">ARENA</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,138 @@
+/* ===== YKS ARENA Mağaza v4: bağımsız katmanlar, metalik çerçeve/taç, hareketli arka plan, isim efektleri ===== */
+.st-vk-imperium{--kc:#f2c14e;--kc2:#fff3c4;--kc3:#7a1f2b;--kglow:rgba(245,197,66,.42);--kb1:#4a141c;--kb2:#17060b;--rb:rgba(242,193,78,.5);--rg:rgba(245,197,66,.3)}
+.st-vk-cosmic_legend{--kc:#a78bfa;--kc2:#f3e8ff;--kc3:#4c1d95;--kglow:rgba(192,132,252,.45);--kb1:#2c1769;--kb2:#0a0522;--rb:rgba(167,139,250,.5);--rg:rgba(192,132,252,.32)}
+.st-vk-dark_academy{--kc:#c9a26b;--kc2:#f5e6cf;--kc3:#3b2a3f;--kglow:rgba(201,162,107,.38);--kb1:#2a2030;--kb2:#0b0910;--rb:rgba(201,162,107,.45);--rg:rgba(201,162,107,.26)}
+.st-vk-ice_empire{--kc:#9fe8ff;--kc2:#ffffff;--kc3:#1e40af;--kglow:rgba(125,211,252,.45);--kb1:#0f3768;--kb2:#031226;--rb:rgba(159,232,255,.5);--rg:rgba(125,211,252,.32)}
+.st-vk-golden_age{--kc:#ffd257;--kc2:#fffbe0;--kc3:#a05a00;--kglow:rgba(255,210,87,.45);--kb1:#5a3a08;--kb2:#1e1104;--rb:rgba(255,210,87,.5);--rg:rgba(255,210,87,.32)}
+.st-vk-neon_future{--kc:#22d3ee;--kc2:#e0ffff;--kc3:#d946ef;--kglow:rgba(34,211,238,.45);--kb1:#12305e;--kb2:#08051a;--rb:rgba(34,211,238,.5);--rg:rgba(217,70,239,.3)}
+.st-vk-storm_god{--kc:#a5b4fc;--kc2:#f5f3ff;--kc3:#3730a3;--kglow:rgba(167,139,250,.45);--kb1:#2d2a78;--kb2:#0b0828;--rb:rgba(165,180,252,.5);--rg:rgba(167,139,250,.3)}
+.st-vk-crystal_kingdom{--kc:#f0abfc;--kc2:#fff0fb;--kc3:#38bdf8;--kglow:rgba(240,171,252,.42);--kb1:#3d2466;--kb2:#120a20;--rb:rgba(240,171,252,.5);--rg:rgba(240,171,252,.3)}
+
+/* Katmanlı arka plan: poster altta, SMIL animasyon üstte */
+.st-bg-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit;background:#07051a}
+.st-bg-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.st-bg-layer .st-bg-anim{opacity:.96}
+.profile-header.st-has-bg{overflow:hidden}
+.profile-header.st-has-bg>.avatar-container,.profile-header.st-has-bg>.profile-info{position:relative;z-index:2}
+.profile-header.st-has-bg::before{z-index:1;pointer-events:none}
+.profile-header.st-has-orn>.profile-info{padding-right:56px}
+.st-orn-layer{position:absolute;right:6px;bottom:4px;width:92px;height:92px;z-index:1;pointer-events:none;opacity:.95}
+.st-orn-layer img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+
+/* Profil avatar yığını: avatar(2) < çerçeve(3) < taç(4) < animasyon halkası(5) < kamera(7) */
+.avatar-container{isolation:isolate;overflow:visible!important}
+.avatar-container>.avatar-img,.avatar-container>div.avatar-img{position:relative;z-index:2}
+.avatar-container>.avatar-cam{z-index:7}
+.avatar-container .st-frame-ov{position:absolute;left:-22%;top:-22%;width:144%;height:144%;z-index:3;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+.avatar-container .st-anim-ov{position:absolute;left:-27%;top:-27%;width:154%;height:154%;z-index:5;pointer-events:none;object-fit:contain}
+.avatar-container .st-crown-ov{position:absolute;left:50%;top:-52%;width:84%;height:auto;transform:translateX(-50%);z-index:4;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+.profile-header.st-has-crown{padding-top:46px}
+.profile-header.st-has-crown>.avatar-container{margin-top:4px}
+.st-has-avatar-fx>.avatar-crown{display:none!important}
+/* v3 sözde halkaları yerine v4 şeffaf overlay görselleri kullanılır */
+.avatar-container.st-frame,.st-avwrap.st-frame{box-shadow:none!important}
+.avatar-container.st-frame::before,.avatar-container.st-frame::after,.st-avwrap.st-frame::before,.st-avwrap.st-frame::after{display:none!important;content:none!important;animation:none!important}
+
+/* Canlı önizleme kartı katmanları */
+.stpv.st-has-bg{position:relative;overflow:hidden}
+.stpv.st-has-bg .stpv-cover{position:relative;z-index:0;background:linear-gradient(180deg,rgba(8,4,22,0) 0%,rgba(8,4,22,.22) 55%,rgba(12,7,30,.9) 100%)!important}
+.stpv.st-has-bg .stpv-body{position:relative;z-index:1}
+.stpv .st-bg-layer .stpv-bg-poster{opacity:1}
+.stpv .st-orn-layer{right:4px;bottom:54px;width:62px;height:62px;z-index:0;opacity:.9}
+.stpv.st-has-orn .stpv-body{padding-bottom:8px}
+.st-avwrap{position:relative;display:inline-flex;flex-shrink:0;border-radius:50%;isolation:isolate;z-index:2}
+.st-avwrap .stpv-av{position:relative;z-index:2}
+.st-avwrap .st-frame-ov{position:absolute;left:-24%;top:-24%;width:148%;height:148%;z-index:3;pointer-events:none;object-fit:contain}
+.st-avwrap .st-anim-ov{position:absolute;left:-30%;top:-30%;width:160%;height:160%;z-index:5;pointer-events:none;object-fit:contain}
+.st-avwrap .st-crown-ov{position:absolute;left:50%;top:-46%;width:84%;height:auto;transform:translateX(-50%);z-index:4;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.st-avwrap.st-has-crown .stpv-av{border-color:transparent}
+.stpv.st-has-crown .stpv-top{padding-top:20px}
+.st-avwrap.st-has-fx>.avatar-crown{display:none}
+.msg-avatar.st-has-avatar-fx{position:relative;overflow:visible}
+.msg-avatar .st-mini-crown{position:absolute;left:50%;top:-48%;width:78%;transform:translateX(-50%);pointer-events:none;z-index:3}
+.st-set-banner{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:999px;border:1px solid var(--kc,#fbbf24);background:linear-gradient(90deg,var(--kb1,#3b2a7a),var(--kb2,#140b30));color:#fff;box-shadow:0 0 12px var(--kglow,transparent)}
+
+/* Rozet ikonu */
+.st-badge-ic{width:17px;height:17px;border-radius:50%;flex:0 0 auto;object-fit:cover;display:inline-block;vertical-align:-3px;box-shadow:0 0 6px var(--kglow,transparent)}
+
+/* İsim efektleri (okunabilirlik önce gelir) */
+.st-namefx{position:relative;display:inline-block;text-shadow:none!important}
+.st-namefx.st-vk-imperium{background-image:linear-gradient(180deg,#fff8dc 0%,#f2c14e 34%,#fff3c4 48%,#a46a0c 60%,#f2c14e 82%,#fff3c4 100%);background-size:100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 7px rgba(245,197,66,.55))}
+.st-namefx.st-vk-cosmic_legend{background-image:linear-gradient(90deg,#f3e8ff 0%,#a78bfa 24%,#ffffff 42%,#f0abfc 58%,#a78bfa 78%,#f3e8ff 100%);background-size:220% auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 8px rgba(192,132,252,.7))}
+.st-namefx.st-vk-dark_academy{background-image:linear-gradient(180deg,#fff4e0 0%,#d9b582 38%,#c9a26b 56%,#7a5a3c 72%,#e8cfa6 100%);background-size:100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95)) drop-shadow(0 0 5px rgba(201,162,107,.45))}
+.st-namefx.st-vk-ice_empire{background-image:linear-gradient(180deg,#ffffff 0%,#c8f4ff 28%,#7dd3fc 50%,#ffffff 62%,#3b82f6 82%,#e0f7ff 100%);background-size:200% auto;filter:drop-shadow(0 1px 1px rgba(4,20,48,.95)) drop-shadow(0 0 8px rgba(125,211,252,.75))}
+.st-namefx.st-vk-golden_age{background-image:linear-gradient(180deg,#fffef0 0%,#ffe680 26%,#ffd257 46%,#b87400 56%,#ffe680 74%,#fffbe0 100%);background-size:100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,210,87,.65))}
+.st-namefx.st-vk-neon_future{background-image:linear-gradient(90deg,#67e8f9 0%,#ffffff 22%,#f0abfc 46%,#22d3ee 68%,#ffffff 86%,#67e8f9 100%);background-size:220% auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95)) drop-shadow(0 0 9px rgba(34,211,238,.85))}
+.st-namefx.st-vk-storm_god{background-image:linear-gradient(95deg,#ffffff 0%,#c7d2fe 22%,#a78bfa 42%,#ffffff 54%,#6366f1 74%,#e0e7ff 100%);background-size:230% auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.95)) drop-shadow(0 0 9px rgba(165,180,252,.8))}
+.st-namefx.st-vk-crystal_kingdom{background-image:linear-gradient(100deg,#fff0fb 0%,#f0abfc 24%,#ffffff 40%,#7dd3fc 58%,#e9d5ff 78%,#fff0fb 100%);background-size:220% auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 8px rgba(240,171,252,.75))}
+.st-namefx.st-fx-metal{animation:stFxGlint 5.5s ease-in-out infinite}
+.st-namefx.st-fx-silver{animation:stFxGlint 6.5s ease-in-out infinite}
+.st-namefx.st-fx-neon{animation:stFxNeon 2.2s ease-in-out infinite}
+.st-namefx.st-fx-ice{animation:stFxShimmer 4.2s linear infinite}
+.st-namefx.st-fx-cosmic{animation:stFxShimmer 6.5s linear infinite}
+.st-namefx.st-fx-energy{animation:stFxFlow 2.4s linear infinite}
+.st-namefx.st-fx-royal{animation:stFxGlint 5s ease-in-out infinite}
+.st-namefx.st-fx-emerald{animation:stFxGlint 6s ease-in-out infinite}
+.st-namefx.st-fx-scholar{animation:stFxGlint 6.8s ease-in-out infinite}
+@keyframes stFxGlint{0%,100%{filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 5px var(--kglow,transparent))}50%{filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 12px var(--kglow,transparent)) brightness(1.16)}}
+@keyframes stFxNeon{0%,100%{opacity:1;filter:drop-shadow(0 0 4px var(--kc,#22d3ee)) drop-shadow(0 0 8px rgba(217,70,239,.35))}50%{opacity:.92;filter:drop-shadow(0 0 10px var(--kc,#22d3ee)) drop-shadow(0 0 16px rgba(217,70,239,.6)) brightness(1.2)}}
+@keyframes stFxShimmer{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+@keyframes stFxFlow{0%{background-position:0% 50%}100%{background-position:230% 50%}}
+
+/* Ürün detayı: hareketli arka plan medyası */
+.std-media img.std-bg-media{object-fit:cover}
+.std-anim-live{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#a7f3d0}
+
+/* Stüdyo v4: çoklu deneme çipleri ve kayıtlı kombinasyonlar */
+.studio-trybar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.studio-try-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;border:1px solid var(--kc,#c084fc);background:rgba(255,255,255,.06);color:#fff;font:800 10.5px var(--font,system-ui);cursor:pointer;max-width:100%}
+.studio-try-chip small{opacity:.75;font-weight:800}
+.studio-try-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.studio-looks{display:flex;flex-direction:column;gap:8px}
+.studio-look-form{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.studio-look-form input{flex:1 1 150px;min-width:0;min-height:38px;border-radius:11px;border:1px solid rgba(167,139,250,.35);background:rgba(8,4,22,.65);color:#fff;padding:8px 11px;font:700 12px var(--font,system-ui)}
+.studio-look-row{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:13px;border:1px solid rgba(167,139,250,.24);background:linear-gradient(160deg,rgba(28,18,64,.72),rgba(12,8,30,.9));flex-wrap:wrap}
+.studio-look-row>div{flex:1 1 140px;min-width:0}
+.studio-look-row b{display:block;font-size:12px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-look-row small{display:block;font-size:10px;color:#b8aade;line-height:1.45}
+.studio-look-thumbs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.studio-look-thumbs img{width:26px;height:26px;border-radius:7px;object-fit:cover;border:1px solid rgba(167,139,250,.3);background:#0c0722}
+.studio-look-acts{display:flex;gap:6px;flex-wrap:wrap}
+.studio-temp-badge{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.4px;padding:2px 6px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.42);color:#fde68a;vertical-align:middle}
+.studio-soon{font-size:8.5px}
+.st-empty-slot{font-size:11px;color:#b8aade;padding:14px 10px;border:1px dashed rgba(167,139,250,.28);border-radius:14px;text-align:center;line-height:1.6}
+.st-set-complete{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;font-weight:800;color:#fde68a}
+
+@media (max-width:520px){
+  .profile-header.st-has-crown{padding-top:44px}
+  .avatar-container .st-crown-ov{top:-50%;width:82%}
+  .st-orn-layer{width:76px;height:76px;opacity:.85}
+  .profile-header.st-has-orn>.profile-info{padding-right:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-namefx{animation:none!important}
+  .st-bg-layer .st-bg-anim{display:none!important}
+  .st-crown-ov,.st-frame-ov,.st-anim-ov{animation:none!important}
+}
+
+/* Koleksiyon vitrini (tam set) */
+.st-set-case{border-radius:16px;border:1px solid rgba(167,139,250,.28);background:linear-gradient(160deg,rgba(24,15,58,.8),rgba(10,6,26,.92));padding:11px;margin:0 0 11px;position:relative}
+.st-set-case.complete{border-color:var(--kc,#fbbf24);box-shadow:0 0 0 1.5px var(--kc,#fbbf24),0 0 26px var(--kglow,rgba(251,191,36,.3))}
+.st-set-case-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#fff;margin-bottom:8px}
+.st-set-case-h b{font-weight:900}
+.st-set-case-count{font-size:10px;color:#b8aade;font-weight:800}
+.st-set-case-need{font-size:10px;color:#b8aade;font-weight:800;margin-left:auto}
+.st-set-case-h .st-set-banner{margin-left:auto}
+.st-set-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.st-set-tile{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(167,139,250,.22);background:rgba(255,255,255,.04);color:#e9d5ff;font:800 9.5px var(--font,system-ui);cursor:pointer;text-align:left;min-width:0;overflow:hidden}
+.st-set-tile.owned{border-color:rgba(53,212,154,.5);background:rgba(53,212,154,.08)}
+.st-set-tile.eq{border-color:var(--kc,#fbbf24);box-shadow:0 0 10px var(--kglow,transparent)}
+.st-set-tile-media{display:block;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:#0c0722}
+.st-set-tile-media img{width:100%;height:100%;object-fit:cover;display:block}
+.st-set-tile small{display:flex;align-items:center;gap:3px;color:#b8aade;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-set-tile span:last-child{display:flex;align-items:center;gap:3px;font-size:9px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soc-prof-card{position:relative}
+.soc-prof-card.st-has-crown{padding-top:26px}
+.soc-prof-card .st-bg-layer{border-radius:16px;overflow:hidden;opacity:.9}
+.soc-prof-card>*:not(.st-bg-layer):not(.st-orn-layer){position:relative;z-index:2}
+@media (min-width:560px){.st-set-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
