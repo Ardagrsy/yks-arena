@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - id: cap
+        run: echo "java=$(node -p "parseInt(require('./node_modules/@capacitor/core/package.json').version)>=7?21:17")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.cap.outputs.java }}
+      - run: npm run mobile:sync
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yks-arena-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
