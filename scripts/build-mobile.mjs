@@ -34,17 +34,18 @@ function main() {
   fs.rmSync(wwwDir, { recursive: true, force: true });
   fs.mkdirSync(wwwDir, { recursive: true });
 
-  const filesToCopy = ['index.html', 'mobile-bridge.js', 'manifest.json', 'sw.js'];
+  const filesToCopy = ['index.html', 'mobile-bridge.js', 'manifest.json', 'manifest.webmanifest', 'sw.js'];
   for (const f of filesToCopy) {
     const src = path.join(root, f);
     if (!fs.existsSync(src)) throw new Error('Missing required web file: ' + src);
     fs.copyFileSync(src, path.join(wwwDir, f));
   }
 
-  // Copy vendor/supabase.js and public/icons/
+  // Copy vendor/supabase.js, assets/, and public/icons/
   fs.mkdirSync(path.join(wwwDir, 'vendor'), { recursive: true });
   fs.copyFileSync(sbSrc, path.join(wwwDir, 'vendor', 'supabase.js'));
 
+  copyDirRecursive(path.join(root, 'assets'), path.join(wwwDir, 'assets'));
   copyDirRecursive(path.join(root, 'public', 'icons'), path.join(wwwDir, 'icons'));
 
   console.log('Mobile web bundle built in www/ (' + fs.readdirSync(wwwDir).join(', ') + ')');

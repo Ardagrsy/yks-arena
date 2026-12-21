@@ -10,6 +10,7 @@
     "build": "node --check server.js",
     "lint": "node --check server.js",
     "mobile:assets": "node scripts/generate-mobile-assets.mjs",
+    "build:www": "node scripts/build-www.mjs",
     "build:mobile": "node scripts/build-mobile.mjs",
     "mobile:sync": "npm run build:mobile && npx cap sync && node scripts/apply-native-assets.mjs",
     "mobile:android": "npm run mobile:sync && npx cap open android",

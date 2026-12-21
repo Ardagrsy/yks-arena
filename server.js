@@ -28,9 +28,9 @@ const isPreviewEnv =
 const CSP_BASE =
   "default-src 'self'; " +
   "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; " +
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data: blob: https:; " +
-  "font-src 'self' data: https://fonts.gstatic.com; " +
+  "font-src 'self' data:; " +
   "connect-src 'self' https://asmqlxnlftwshlprdfus.supabase.co wss://asmqlxnlftwshlprdfus.supabase.co; " +
   "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; ";
 
@@ -41,7 +41,11 @@ const CSP_VALUE = CSP_BASE + (
 );
 
 app.use((req, res, next) => {
-  const isCacheableStatic = !isPreviewEnv && (req.path.startsWith('/icons/') || req.path === '/vendor/supabase.js');
+  const isCacheableStatic = !isPreviewEnv && (
+    req.path.startsWith('/assets/') ||
+    req.path.startsWith('/icons/') ||
+    req.path === '/vendor/supabase.js'
+  );
   if (isCacheableStatic) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
   } else {
@@ -61,6 +65,59 @@ app.use((req, res, next) => {
   next();
 });
 
+/* ===== Sunucu Taraflı IAP Doğrulama (Supabase Edge Function: iap-verify) =====
+   Güvenlik mimarisi gereği SUPABASE_SERVICE_ROLE_KEY, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+   ve APPLE_IAP_SHARED_SECRET yalnızca Supabase Edge Function Secrets içinde tutulur;
+   Express statik sunucusu veya istemci/mobil paketi hiçbir gizli anahtar barındırmaz. */
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://asmqlxnlftwshlprdfus.supabase.co').replace(/\/+$/, '');
+
+function isAllowedApiOrigin(origin) {
+  if (!origin) return false;
+  if (origin === 'https://localhost' || origin === 'http://localhost' || origin === 'capacitor://localhost') return true;
+  if (process.env.APP_URL) {
+    try {
+      if (origin === new URL(process.env.APP_URL).origin) return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+app.use('/api/iap', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && isAllowedApiOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  next();
+}, express.json({ limit: '16kb' }));
+
+app.get('/api/iap/status', (_req, res) => {
+  res.json({
+    mode: 'supabase_edge_function',
+    functionName: 'iap-verify',
+    edgeEndpoint: `${SUPABASE_URL}/functions/v1/iap-verify`,
+    secretsHeldByExpress: false
+  });
+});
+
+app.post('/api/iap/verify', (_req, res) => {
+  res.status(410).json({
+    ok: false,
+    error: 'moved_to_supabase_edge_function',
+    message: 'Satın alma makbuzu doğrulaması artık yalnızca Supabase Edge Function (iap-verify) üzerinden yapılır.'
+  });
+});
+
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  etag: !isPreviewEnv,
+  lastModified: !isPreviewEnv,
+  index: false,
+  dotfiles: 'deny'
+}));
+
 app.use('/icons', express.static(path.join(__dirname, 'public', 'icons'), {
   etag: !isPreviewEnv,
   lastModified: !isPreviewEnv,
@@ -74,21 +131,27 @@ app.get('/vendor/supabase.js', (req, res) => {
 
 const publicRootFiles = {
   '/manifest.json': 'manifest.json',
+  '/manifest.webmanifest': 'manifest.webmanifest',
   '/mobile-bridge.js': 'mobile-bridge.js',
   '/sw.js': 'sw.js'
 };
-app.get(['/manifest.json', '/mobile-bridge.js', '/sw.js'], (req, res) => {
+app.get(['/manifest.json', '/manifest.webmanifest', '/mobile-bridge.js', '/sw.js'], (req, res) => {
   const fileName = publicRootFiles[req.path];
   if (!fileName) return res.status(404).end();
+  if (req.path === '/manifest.webmanifest') {
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  }
   res.sendFile(path.join(__dirname, fileName));
 });
 
-const STATIC_EXT_RE = /\.(?:js|mjs|cjs|json|css|map|sql|md|txt|xml|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf|eot|gradle|properties|plist|java|swift|sh)$/i;
+const STATIC_EXT_RE = /\.(?:js|mjs|cjs|ts|tsx|json|toml|yaml|yml|css|map|sql|md|txt|xml|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf|eot|gradle|properties|plist|java|swift|sh|jks|keystore|p8|p12|example)$/i;
 app.use((req, res) => {
   if (
     req.path.startsWith('/vendor/') ||
     req.path.startsWith('/icons/') ||
     req.path.startsWith('/assets/') ||
+    req.path.startsWith('/supabase/') ||
+    req.path.startsWith('/scripts/') ||
     req.path.startsWith('/.') ||
     STATIC_EXT_RE.test(req.path)
   ) {
@@ -100,3 +163,4 @@ app.use((req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`YKS ARENA listening on http://0.0.0.0:${PORT}`);
 });
+

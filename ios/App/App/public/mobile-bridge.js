@@ -470,7 +470,10 @@
         checkNetworkNow(false);
         try {
           if (typeof window.focusTick === 'function') window.focusTick();
-          if (typeof window.roomBoardTickUI === 'function') window.roomBoardTickUI();
+          if (typeof window.roomFocusTickUI === 'function') window.roomFocusTickUI();
+          if (typeof window.roomHeartbeat === 'function') window.roomHeartbeat();
+          if (typeof window.roomReloadMembers === 'function' && window.roomCurrent) window.roomReloadMembers(true);
+          if (typeof window.roomLoadList === 'function' && window.activeTab === 'rooms' && !window.roomCurrent) window.roomLoadList();
           if (typeof window.npCheckLocalReminders === 'function') window.npCheckLocalReminders();
         } catch (_) {}
       }
@@ -671,6 +674,75 @@
     bootstrap();
   }
 
+  /* ===== Mağaza Uygulama İçi Satın Alma (Google Play / Apple IAP Köprüsü) ===== */
+  async function purchaseStoreItem(opts) {
+    opts = opts || {};
+    var productId = String(opts.productId || '').trim();
+    if (!productId) {
+      return { ok: false, available: false, reason: 'missing_product_id' };
+    }
+    if (!ensureOnline('Satın alma')) {
+      return { ok: false, available: true, reason: 'offline' };
+    }
+    if (!isNative) {
+      return {
+        ok: false,
+        available: false,
+        reason: 'native_store_required',
+        message: 'TL ile satın alma Google Play (Android) veya App Store (iOS) mobil uygulamasında yapılır.'
+      };
+    }
+
+    try {
+      var NativeBilling = Plugins.NativePurchases || Plugins.InAppPurchases || Plugins.Billing || null;
+      if (NativeBilling && typeof NativeBilling.purchaseProduct === 'function') {
+        var res = await NativeBilling.purchaseProduct({
+          productIdentifier: productId,
+          productId: productId,
+          quantity: 1
+        });
+        return {
+          ok: true,
+          available: true,
+          platform: platform,
+          transactionId: (res && (res.transactionId || res.orderId)) || '',
+          purchaseToken: (res && (res.purchaseToken || res.token)) || '',
+          receiptData: (res && (res.receiptData || res.appStoreReceipt || res.receipt)) || ''
+        };
+      }
+      if (Plugins.Purchases && typeof Plugins.Purchases.purchaseProduct === 'function') {
+        var rc = await Plugins.Purchases.purchaseProduct({ productIdentifier: productId });
+        var tx = rc && rc.transaction;
+        return {
+          ok: true,
+          available: true,
+          platform: platform,
+          transactionId: (tx && tx.transactionIdentifier) || '',
+          purchaseToken: (tx && tx.purchaseToken) || '',
+          receiptData: (tx && tx.receipt) || ''
+        };
+      }
+    } catch (err) {
+      var msg = String((err && (err.message || err.code)) || err || '');
+      if (/cancel|user_canceled|USER_CANCELED|2|E_USER_CANCELLED/i.test(msg)) {
+        return { ok: false, available: true, cancelled: true, reason: 'cancelled' };
+      }
+      return {
+        ok: false,
+        available: true,
+        failed: true,
+        reason: msg || 'native_iap_failed'
+      };
+    }
+
+    return {
+      ok: false,
+      available: false,
+      reason: 'iap_plugin_not_linked',
+      message: 'Cihazda uygulama içi ödeme modülü henüz aktif değil; ödeme alınmadı.'
+    };
+  }
+
   window.YksMobile = {
     get isNative() { return state.isNative; },
     get platform() { return state.platform; },
@@ -683,6 +755,7 @@
     ensureOnline: ensureOnline,
     checkNetworkNow: checkNetworkNow,
     pickImage: pickImage,
+    purchaseStoreItem: purchaseStoreItem,
     initNotifications: initNotifications,
     requestNotificationPermission: requestNotificationPermission,
     notifyLocal: notifyLocal,

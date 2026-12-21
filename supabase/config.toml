@@ -1,0 +1,7 @@
+# Supabase CLI proje yapılandırması (YKS ARENA)
+project_id = "asmqlxnlftwshlprdfus"
+
+[functions.iap-verify]
+# Tarayıcı/Capacitor CORS preflight (OPTIONS) geçişi için gateway kontrolünü kapatıp
+# JWT doğrulamasını fonksiyon içinde /auth/v1/user üzerinden zorunlu olarak yapıyoruz.
+verify_jwt = false

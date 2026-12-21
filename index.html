@@ -27,18 +27,23 @@ window.bootLog = function (t) {
 };
 bootLog('1/5 Sayfa yüklendi');
 window.addEventListener('error', function (e) {
-  if (e.target && e.target.src && /supabase/.test(e.target.src)) return;
+  var tgt = e.target;
+  if (tgt && tgt.src && /supabase/.test(tgt.src)) return;
+  // IMG yedek gorsel (onerror fallback) denemelerinde kirmizi uyari kutusu gosterme.
+  if (tgt && tgt.tagName === 'IMG' && (tgt.hasAttribute('onerror') || tgt.dataset && tgt.dataset.fb)) return;
   // fix58: dis kaynakli (baska alan adi) betik yukleme hatalarini gosterme.
   // On izleme/barindirma altyapisi kendi analiz betigini (orn. cloudflareinsights beacon) ekliyor;
   // CSP bunu engellediginde kullaniciya anlamsiz kirmizi uyari cikiyordu. Yalniz kendi kaynagimiz raporlanir.
-  if (e.target && e.target.src) {
-    try { if (new URL(e.target.src, location.href).origin !== location.origin) return; } catch (_) { return; }
+  if (tgt && tgt.src) {
+    try { if (new URL(tgt.src, location.href).origin !== location.origin) return; } catch (_) { return; }
   }
-  var msg = e.target && e.target.src ? 'Yüklenemedi: ' + e.target.src : (e.message || 'bilinmeyen hata') + (e.lineno ? ' (satır ' + e.lineno + ')' : '');
+  var msg = tgt && tgt.src ? 'Yüklenemedi: ' + tgt.src : (e.message || 'bilinmeyen hata') + (e.lineno ? ' (satır ' + e.lineno + ')' : '');
   var old = document.getElementById('errbox'); if (old) old.remove();
   var d = document.createElement('div'); d.id = 'errbox';
-  d.style.cssText = 'position:fixed;left:10px;right:10px;top:10px;z-index:99999;background:#400;color:#fff;padding:12px;border-radius:10px;font:12px sans-serif;word-break:break-all';
+  d.style.cssText = 'position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:99999;background:#400;color:#fff;padding:12px 36px 12px 12px;border-radius:10px;font:12px sans-serif;word-break:break-word;cursor:pointer';
+  d.title = 'Kapatmak için dokun';
   d.textContent = 'Hata: ' + msg;
+  d.onclick = function () { d.remove(); };
   document.documentElement.appendChild(d);
 }, true);
 </script>
@@ -2008,7 +2013,7 @@ body{
 .std-pricebox{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .std-pricebox .std-chip{font-size:11px}
 .std-actions .std-btn-row .std-btn{min-height:44px}
-.studio-*{box-sizing:border-box}
+[class^="studio-"],[class*=" studio-"]{box-sizing:border-box}
 
 /* ---------- Koleksiyonlar (katalog) ---------- */
 .st-coll-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
@@ -2282,6 +2287,118 @@ body{
 
 </style>
 
+<style id="yks-mobile-compat-fix">
+/* ===== Mobil Uyumluluk & Güvenli Alan (Safe Area) Düzeltmeleri ===== */
+html{overflow-x:clip;max-width:100%}
+body{overflow-x:clip;padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+img,svg,video,canvas{max-width:100%}
+
+/* Yatay çentik / güvenli alan kenarları */
+.header,.hm-top{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.bottom-nav{
+  padding-left:max(4px,env(safe-area-inset-left,0px));
+  padding-right:max(4px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+}
+.modal-content{
+  max-height:85vh;
+  max-height:85dvh;
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  overscroll-behavior:contain;
+}
+.drw{
+  padding-left:env(safe-area-inset-left,0px);
+  padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));
+}
+#toast{
+  max-width:min(92vw,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+}
+
+/* Genel Sohbet: alt menü + jest çubuğuyla çakışmayan dinamik yükseklik */
+.gc-page{
+  height:calc(100vh - 172px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  height:calc(100dvh - 172px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  min-height:320px;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+}
+.gc-part-overlay{
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px));
+  padding-bottom:max(12px,env(safe-area-inset-bottom,0px));
+}
+
+/* iOS/Android sabit arka plan titreşimi ve yumuşak kaydırma */
+@media(max-width:900px){
+  body{background-attachment:scroll!important}
+  .gc-msgs,.st-cats,.st-feat-row,.st-coll-row,.st-tabs{-webkit-overflow-scrolling:touch}
+}
+
+/* iOS otomatik yakınlaştırmayı (zoom) önlemek için 16px giriş alanları */
+@media(max-width:767px){
+  .gc-input,.st-search,.adm2-in,.soc-in,.gc-mod-input,.nb-write,.nb-title,.studio-look-form input{
+    font-size:16px!important;
+  }
+}
+
+/* Mağaza sekmeleri ve listeleri dar ekran taşma koruması */
+.st-tabs{
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.st-tabs::-webkit-scrollbar{display:none}
+.st-tab{flex:1 0 auto;min-width:0}
+
+@media(max-width:480px){
+  .gc-page{
+    height:calc(100vh - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    height:calc(100dvh - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    min-height:300px;
+    padding-left:max(8px,env(safe-area-inset-left,0px));
+    padding-right:max(8px,env(safe-area-inset-right,0px));
+    padding-bottom:8px;
+  }
+  .profile-header.st-has-crown{padding-top:52px}
+  .profile-header.st-has-orn>.profile-info{padding-right:32px}
+  .st-orn-layer{width:68px;height:68px;opacity:.82}
+  .st-tabs{gap:3px;padding:4px}
+  .st-tab{padding:9px 10px;font-size:11.5px;min-height:40px}
+  .st-hero-top{flex-direction:column;align-items:stretch}
+  .st-bal{align-self:flex-start}
+  .std-media img{max-height:36vh;max-height:36dvh}
+  .modal-content{padding:18px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .prof-actions{max-width:100%;flex-wrap:wrap}
+}
+
+@media(max-width:430px){
+  .st-inv-row-card{flex-wrap:wrap;align-items:flex-start}
+  .st-inv-thumb{width:66px;height:54px}
+  .st-inv-act{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end}
+  .st-inv-act .st-mini-btn{flex:1 1 auto;min-width:96px;text-align:center}
+  .st-prow{flex-wrap:wrap;row-gap:6px}
+  .st-prow-amt{margin-left:auto}
+  .st-prow-cancel{width:100%;text-align:center}
+  .st-set-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .studio-look-row{gap:6px}
+  .studio-look-acts{width:100%;justify-content:flex-end}
+}
+
+@media(max-width:360px){
+  .nav-item{font-size:9.5px;padding:6px 2px;gap:2px}
+  .nav-item svg{width:20px;height:20px}
+  .hm-hi h1{font-size:18px}
+  .hm-cd b{font-size:28px}
+  .gc-head h1{font-size:17px}
+  .gc-compose{gap:6px;padding:8px 8px 6px}
+  .gc-send{padding:0 11px;font-size:11px}
+}
+</style>
 
 <!-- Gizli Dosya Yükleyici (Kesinlikle Ekranda Görünmez) -->
 <input type="file" id="avatar-uploader" accept="image/*" onchange="handleAvatarChange(event)">
@@ -2498,6 +2615,7 @@ async function init() {
     }
     bootLog('5/5 Profil yüklendi');
     loadRewardCfg();
+    try{ admLoadMe().then(async()=>{ await admRefreshMyProfileTag(); if(typeof admIsStaff==='function'&&admIsStaff()){ try{ renderApp(); }catch(_){} } }); }catch(_){}
     renderApp();
   } else {
     currentUser = null;
@@ -3976,18 +4094,20 @@ function socRoleClass(pr,uid){
   return '';
 }
 async function admLoadMe(force){
+  const uid=socUid();
+  if(!uid) return null;
   if(admLoading&&!force) return admMe;
   admLoading=true;
-  try{ const {data,error}=await sbClient.from('profiles').select('role,profile_theme').eq('id',socUid()).maybeSingle();
-    if(error||!data){ admMe=null; try{ console.warn('[rol56] admLoadMe basarisiz:', error&&error.message); }catch(_){} setTimeout(function(){ try{ if(!admMe||!admMe.role){ admLoadMe(true).then(function(){ try{ seedCurrentChatProfile(); }catch(_){} if(activeTab==='clan'||activeTab==='social') renderApp(); }); } }catch(_){} },4000); }
-    else { admMe=data; try{ socCacheRole(socUid(), data.role); }catch(_){} }
+  try{ const {data,error}=await sbClient.from('profiles').select('role,profile_theme').eq('id',uid).maybeSingle();
+    if(error||!data){ admMe=null; try{ console.warn('[rol56] admLoadMe basarisiz:', error&&error.message); }catch(_){} setTimeout(function(){ try{ if(socUid()&&(!admMe||!admMe.role)){ admLoadMe(true).then(function(){ try{ seedCurrentChatProfile(); }catch(_){} if(activeTab==='clan'||activeTab==='social') renderApp(); }); } }catch(_){} },4000); }
+    else { admMe=data; try{ socCacheRole(uid, data.role); }catch(_){} }
     if(force&&admMe&&typeof admPatchMyRow==='function') admPatchMyRow();
   }catch(_){ admMe=null; }
   admLoading=false; return admMe;
 }
 function admPatchMyRow(){}
 /* Benim satirima rol etiketi icin: socProfiles cache'ini tazele */
-async function admRefreshMyProfileTag(){ try{ await socLoadProfiles([socUid()]); if(socProfiles[socUid()]&&admMe) socProfiles[socUid()].role=admMe.role; }catch(_){} }
+async function admRefreshMyProfileTag(){ const uid=socUid(); if(!uid) return; try{ await socLoadProfiles([uid]); if(socProfiles[uid]&&admMe) socProfiles[uid].role=admMe.role; }catch(_){} }
 let _admPanelAt=0;
 async function admLoadPanel(force){
   if(!admIsStaff()) return;

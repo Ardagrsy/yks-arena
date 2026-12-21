@@ -12,9 +12,11 @@ function socRoleBadge(uid){
   return '';
 }
 async function admLoadMe(force){
+  const uid=socUid();
+  if(!uid) return null;
   if(admLoading&&!force) return admMe;
   admLoading=true;
-  try{ const {data,error}=await sbClient.from('profiles').select('role,profile_theme').eq('id',socUid()).maybeSingle();
+  try{ const {data,error}=await sbClient.from('profiles').select('role,profile_theme').eq('id',uid).maybeSingle();
     if(error||!data) admMe=null; else admMe=data;
     if(force&&admMe&&typeof admPatchMyRow==='function') admPatchMyRow();
   }catch(_){ admMe=null; }
@@ -22,7 +24,7 @@ async function admLoadMe(force){
 }
 function admPatchMyRow(){}
 /* Benim satirima rol etiketi icin: socProfiles cache'ini tazele */
-async function admRefreshMyProfileTag(){ try{ await socLoadProfiles([socUid()]); if(socProfiles[socUid()]&&admMe) socProfiles[socUid()].role=admMe.role; }catch(_){} }
+async function admRefreshMyProfileTag(){ const uid=socUid(); if(!uid) return; try{ await socLoadProfiles([uid]); if(socProfiles[uid]&&admMe) socProfiles[uid].role=admMe.role; }catch(_){} }
 async function admLoadPanel(){
   if(!admIsStaff()) return;
   try{ const {data}=await sbClient.from('profiles').select('id,username,display_name,xp,level,coins,role,banned_until,chat_banned_until,created_at').order('xp',{ascending:false}).limit(300);
